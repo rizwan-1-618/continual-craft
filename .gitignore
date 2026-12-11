@@ -1,0 +1,8 @@
+/node_modules/
+/.DS_Store
+/.env
+/.benchmark/
+/.learning/
+/test-server/*
+!/test-server/server.properties.example
+!/test-server/start.sh

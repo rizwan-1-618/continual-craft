@@ -1,0 +1,17 @@
+{
+  "name": "minecraft-research-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "server": "sh test-server/start.sh",
+    "bot": "node --env-file-if-exists=.env src/bot.ts",
+    "benchmark": "node --env-file-if-exists=.env benchmark/run.ts",
+    "train": "node training/train.ts"
+  },
+  "dependencies": {
+    "mineflayer": "4.39.0",
+    "mineflayer-pathfinder": "2.4.5"
+  }
+}
