@@ -1,10 +1,6 @@
 # Continual Craft
 
-**What helped a Minecraft agent recover after an interruption?**
-
-On one Survival course, the agent reached a chest with berries in hand and failed to deposit them twice. Its usual controller sent it exploring 11 times. It finished in 110 seconds. A second run with the same learned weights and a different retry rule also hit two failed deposits. That agent tried the chest again and finished in 47 seconds.
-
-Continual Craft is a set of experiments on that distinction. **CLA-Craft** is a small continual learner that ranks available skills, remembers individual outcomes and updates its weights during development. The experiments separate what the network learns from what its memory retrieves and what the movement and task controllers do for it.
+Continual Craft is a research project on **continual learning in Minecraft Survival**. We built **CLA-Craft**, an agent that uses a 1,704-parameter neural network and up to 64 stored experiences to choose its next action. When a familiar route closes or a crafting table moves halfway through an order, what helps the agent recover? We replay its decisions and rerun the same challenges to separate the effects of learned weights, episodic memory and hand-written rules.
 
 [Architecture](#how-the-agent-works) · [Training](#training-the-three-checkpoints) · [Route experiment](#experiment-1-can-the-agent-remember-a-reversed-route) · [Delivery experiment](#experiment-2-what-helped-the-agent-finish-an-order) · [Reproduce the analysis](#reproduce-the-analysis) · [Run the agent](RUNNING.md)
 
