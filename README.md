@@ -1,185 +1,182 @@
-# Minecraft research agent
+# Continual Craft
 
-[Current model state](CLA_CRAFT_CURRENT_STATE.md) · [Next steps](CLA_CRAFT_NEXT_STEPS.md) · [Architecture and training](cla-craft-model.md) · [Survival benchmark](CLA_CRAFT_BENCHMARK.md) · [Open-world observation](OPEN_WORLD_SESSION.md) · [Evidence](benchmark/results/2026-12-13/README.md) · [Reproduction](benchmark/PROTOCOL.md)
+**What helped a Minecraft agent recover after an interruption?**
 
-## Current research status
+On one Survival course, the agent reached a chest with berries in hand and failed to deposit them twice. Its usual controller sent it exploring 11 times. It finished in 110 seconds. A second run with the same learned weights and a different retry rule also hit two failed deposits. That agent tried the chest again and finished in 47 seconds.
 
-**15 December 2026 · [Navigation, retries and learned weights](CLA_CRAFT_BENCHMARK.md#navigation-retries-and-learned-weights).** In 42 scored fresh worlds, General finished 3/6 with the baseline controls, 5/6 with verified navigation alone and 6/6 with retries alone. With verified navigation and full rules, both weight sets finished 6/6. General’s weights averaged 59.44 seconds and the retrained weights averaged 61.50 seconds. One run per layout limits the comparison. [Reproduce the study](benchmark/PROTOCOL.md#isolating-navigation-retries-and-weights) · [Scores and exclusions](benchmark/results/2026-12-15/attribution/attempts.csv)
+Continual Craft is a set of experiments on that distinction. **CLA-Craft** is a small continual learner that ranks available skills, remembers individual outcomes and updates its weights during development. The experiments separate what the network learns from what its memory retrieves and what the movement and task controllers do for it.
 
-In the [earlier 12 spectator trials](CLA_CRAFT_BENCHMARK.md#live-delivery-comparison), T0 completed 2/3 orders and General completed 1/3. General with the revised controller and the retrained version each finished 3/3. Each variant played each known layout once. The result supports further testing of the controller. It leaves the value of retraining open.
+[Architecture](#how-the-agent-works) · [Training](#training-the-three-checkpoints) · [Route experiment](#experiment-1-can-the-agent-remember-a-reversed-route) · [Delivery experiment](#experiment-2-what-helped-the-agent-finish-an-order) · [Reproduce the analysis](#reproduce-the-analysis) · [Run the agent](RUNNING.md)
 
-The new training pass removes demonstrations that rewarded wandering after failed deposits. The revised controller retries the intended interaction from another position and limits repeated failures. On 108 reserved simulations, both General with the revised rules and the [retrained model](.learning/general-revised.json) completed 108 orders. General with the old rules completed 89. [Results and limitations](CLA_CRAFT_CURRENT_STATE.md#delivery-revision) · [Reproduce offline](benchmark/PROTOCOL.md#delivery-revision-offline)
+## Abstract
 
-In a [separate six-run Paper pilot](CLA_CRAFT_BENCHMARK.md#live-comparison-of-t0-and-general), T0 finished two of three orders and the original General checkpoint finished one. The default remains at 228 updates. The [Survival transfer study](CLA_CRAFT_BENCHMARK.md#multi-task-study) remains paused at 111/136. The pilot server has shut down. The remaining 25 trials require a separate live session using the original models. [Resume from trial 112](CLA_CRAFT_NEXT_STEPS.md#1-finish-the-paused-study)
+We tested two questions in Minecraft Java Survival. Can a saved experience change a physical decision after the world changes? And does retraining improve task completion once we hold the controller fixed?
 
-The original course comparison, the route reversal studies and the movement checks are complete. On the original six courses CLA-Craft, the earlier neural policy and the rules each finished four. On the last route reversal, restoring the stored examples recovered all five misses across two learners. Across the 90 frozen CLA-Craft evaluations completed so far, the variants finished 42/42 berry orders and 16/48 axe orders. The [failure analysis](CLA_CRAFT_CURRENT_STATE.md#why-axe-orders-fail) distinguishes access, retry and ranking errors.
+- **Route reversal.** Restoring stored examples recovered all five failed route checks across two learners. One agent avoided a blocked route because it remembered two failed trips in that direction.
+- **Interrupted deliveries.** In 42 scored trials across six layouts, the original controller with General weights completed 3/6 orders. Changing only the retry policy raised that to 6/6. With verified navigation and the full order rules, General and retrained weights both completed 6/6.
+- **Transfer.** General improved from T0’s 493/648 to 636/648 on simulated orders. In the [first live pilot](CLA_CRAFT_BENCHMARK.md#live-comparison-of-t0-and-general), T0 finished 2/3 and General finished 1/3. Simulation left out physical failures that mattered in the game.
 
-The saved open-world run recorded 256 completed skills and no deaths. The agent could leave the water after correcting the client collision box. It gathered spruce, made a pickaxe and axe, placed a chest and deposited supplies. [The session record](OPEN_WORLD_SESSION.md) separates the controller fixes from [changes in 1,704 learned weights](cla-craft-model.md#open-world-weight-changes).
+The strongest evidence for direct recall comes from the controlled route test. The delivery study found **no additional completions from retraining under the full controller**. One run per configuration and layout leaves substantial uncertainty about speed and reliability.
 
-The first bot connects to a separate Paper test world on `127.0.0.1:25566`. The test server and bot both bind or connect to the loopback address. The test world uses local usernames so the bot can log in without a second Java account.
+## How the agent works
 
-## Train and evaluate without a server
+CLA-Craft is an independent TypeScript implementation inspired by [questions raised by CLA-1](cla-craft-model.md#what-we-borrowed-from-cla-1) about learning from ongoing experience. It uses structured Mineflayer observations and a hand-written library of Minecraft skills. The network chooses among offered actions such as harvesting, crafting, inspecting a chest or storing an item. The 42 delivery trials used no language-model calls.
 
-From this working copy, use Node.js with native TypeScript support. The training command reads the local T0 checkpoint. The two evaluation commands also need the archived transfer study. All four commands run offline.
-
-```sh
-npm run test:offline
-npm run test:transfer-offline
-npm run train:general
-npm run test:general
+```mermaid
+flowchart TD
+    World["Paper Survival world"] --> Obs["Mineflayer observations and available skills"]
+    Obs --> Rules["Check the objective, stock and recent failures"]
+    Rules --> Rank["Rank eligible skills"]
+    Model["Learned weights and recent context"] --> Rank
+    Memory["Up to 64 stored examples"] -->|Recall| Rank
+    Rank --> Execute["Move, interact and observe the outcome"]
+    Execute --> World
+    Execute -->|Advance context| Model
+    Execute -->|Development only| Learn["Fit predictions and rehearse past outcomes"]
+    Learn --> Model
+    Learn --> Memory
+    World --> Audit["Independent checks of chest stock and item receipt"]
 ```
 
-The trainer saves a separate `.learning/general-model.json` and refuses to replace a different candidate. The [training history](benchmark/results/offline/training.json) and [scores](benchmark/results/offline/evaluation.json) are separate from the [simulation of the earlier study](benchmark/results/offline/transfer-simulation.csv).
+### From observation to action
 
-Links into `.learning/` and `.benchmark/` refer to private files on the experiment machine. The repository includes the study reports and selected evidence tables. Full parameter exports and per-case simulation files stay local. See the [protocol](benchmark/PROTOCOL.md#offline-training-and-evaluation) for the required inputs.
+1. **Observe.** The [client](src/bot.ts) tracks inventory, hunger, visible resources, known stock and the active objective. An interruption suspends the project. After helping the requester, the agent rechecks the worksite and what it carries.
+2. **Filter.** The [order policy](src/order-policy.ts) decides which actions are eligible. It can exclude a recently failed action, insist on another attempt or stop the order. A forced retry can determine the next move before the network scores anything.
+3. **Rank.** The [encoder](src/training-features.ts) and [learner](src/online-learner.ts) represent each candidate with 274 numbers, including the current action, its context and 36 values derived from recent experience. The highest eligible score wins. Menu order breaks ties.
+4. **Execute.** The [skill implementation](src/gameplay.ts) moves and interacts with the world. The [verified approach](src/block-access.ts) checks the actual eye position, line of sight to the block center and a 4.5-block reach limit on arrival. After a failed chest or table interaction, it can exclude the last two unsuccessful standing positions.
 
-For the delivery revision, run `npm run train:revision` followed by `npm run test:revision`. The evaluation reads the six private pilot traces. The revised checkpoint activates its controller only when explicitly selected. These commands leave Paper off.
+```text
+score = goal credit + 0.70 × acquisition + deposit − failure
+        + learned preference + 0.30 × episodic recall
+```
 
-## Watch the benchmark
+The four predicted outcomes are unbounded ranking signals. A separate value estimate helps assign credit when training. The server’s independent score stays outside the feature vector.
 
-Run `npm run benchmark:spectate` and join `127.0.0.1:25570` in Minecraft Java. The camera follows each new agent through 12 timed trials. Press Shift to fly freely. The [spectator protocol](benchmark/PROTOCOL.md#live-spectator-comparison) covers the three local checkpoints, four variants and offline audit. The session uses its own temporary world and shuts down automatically.
+| Learned component | Parameters | Function |
+| --- | ---: | --- |
+| Four outcome heads | 1,096 | Predict failure, acquisition, deposit and goal credit |
+| Preference readout | 274 | Rank successful demonstrations above competing choices |
+| Nine recurrent layers of four units | 324 | Carry recent outcomes into the next decision |
+| Goal-value estimator | 10 | Estimate progress toward the objective |
+| **Total** | **1,704** | [Parameter shapes and update equations](cla-craft-model.md#inside-the-model) |
+
+### Three ways experience affects a decision
+
+**Recent context.** A completed skill advances the recurrent state. The first layer follows the new signal immediately. Deeper layers blend it with older activity. A larger prediction error speeds up that blend. Context resets at segment boundaries. During frozen evaluation the state can still change while weights and stored examples stay fixed.
+
+**Direct recall.** Each memory slot holds the chosen features, observed learning targets and sometimes a preference comparison. The learner searches for up to three matches with squared distance below one, ignoring the bias and transient history. It multiplies each remembered utility by one minus its squared distance and averages over the matches. One exact match with utility −1 lowers the final score by 0.30. A slot has no coordinates or world seed.
+
+**Learning and rehearsal.** Only the executed skill supplies an outcome. The learner fits its predictions, assigns short-term credit and can learn a preference from a successful demonstration. It draws three older examples with replacement when available. A 64-slot reservoir limits storage. In self-play, repeated similar failures can also remove stale successes. Checkpoints preserve weights, optimizer statistics, examples and random state. The [memory walkthrough](cla-craft-model.md#episodic-memory) traces a real decision down to individual slots.
+
+## Training the three checkpoints
+
+| Checkpoint | Starting point | Training stream | Selected model |
+| --- | --- | --- | --- |
+| T0 | Fresh learner | One pass through eight recorded rule-based Survival episodes, including failed actions | 228 updates |
+| General | T0 | Four passes over 384 simulated demonstrations | Pass 3, 15,123 updates |
+| Delivery revision | T0 | 384 corrected demonstrations plus 96 interrupted orders per pass | Pass 2, 12,562 updates |
+
+General reached 128/128 validation completions on the third pass and lost three on the fourth. Inspection of the teacher revealed that a failed deposit could lead to several demonstrations of wandering. The revision restarted from T0 and taught a retry when the required action remained available. It retained the observed failure as a training signal. Neither the pilot actions nor the evaluation scores became training examples.
+
+The revision also introduced a controller setting. Loading the whole revised checkpoint changes several things at once. The delivery experiment therefore swaps only the learned weight vectors while keeping the examples, navigation and rules fixed for the final comparison.
+
+[Training procedure](cla-craft-model.md#how-we-trained-the-checkpoint) · [General validation history](benchmark/results/offline/training.json) · [Revised validation history](benchmark/results/revision/training.json)
+
+## Experiment 1. Can the agent remember a reversed route?
+
+The agent saw two equally distant routes, east and west. A berry or pickaxe order indicated which association it needed. Across four layouts we varied the first order and the side that initially worked. After the agent learned both associations, we reversed each in turn. Every trip began with cleared context and no recent-failure filter.
+
+Each learner made 128 trips with feedback and 36 physical checks with the saved examples removed. A follow-up restored the examples for 16 additional trips, bringing the total to **344 trips**. The table shows only the checks after the final reversal.
+
+| Training condition | Examples removed | Examples restored |
+| --- | ---: | ---: |
+| Rehearsal during adaptation | 4/8 | 8/8 |
+| No rehearsal during adaptation | 7/8 | 8/8 |
+
+**Why the decision changed on layout 701.** The pickaxe order required east. Weights alone preferred west by 0.0718 points. Retrieval found two failed west trips and one successful east trip. Both scores fell, but west fell farther. East won by 0.2282 points and the agent reached the open endpoint.
+
+Restoring the examples tested recall with the same saved weights. The two training conditions experienced different trips as their choices diverged. A larger study would be needed to estimate the effect of rehearsal itself.
+
+[Route protocol](benchmark/PROTOCOL.md#2-learn-and-reverse-two-associations-in-survival) · [Physical checks](benchmark/results/2026-12-13/route-restored.csv) · [Individual memories](benchmark/results/2026-12-13/route-memory.csv) · [Full results](CLA_CRAFT_BENCHMARK.md#controlled-route-learning)
+
+## Experiment 2. What helped the agent finish an order?
+
+Each configuration played the same six layouts in fresh Paper 1.21.11 worlds. Two layouts moved the ripe berry patch, two moved the crafting table for an axe order and two had a helper contribute one pickaxe. After the first deposit, a second Survival client requested one oak log. The world changed when the agent accepted.
+
+A pass required **verified receipt of the log, resumption of the project and the target chest stock within 150 seconds**. Targets were six berries, three wooden axes or three wooden pickaxes. Every configuration used General’s 64 stored examples, rechecked stock at deposit time and ran with learning frozen.
+
+The original selector usually hides a recently failed action when alternatives exist. Retry-only allows up to three attempts at a still-needed inspection, target recipe or deposit. Full rules add stock, recipe, setup and exploration constraints.
+
+| Configuration | Approach | Rules | Weights | Finished | Mean cost | Failed actions | Reach failures |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| `base` | Original | Legacy | General | 3/6 | 118.36 s | 45 | 23 |
+| `navigation` | Verified | Legacy | General | 5/6 | 80.42 s | 16 | 0 |
+| `retry` | Original | Retry only | General | 6/6 | 62.67 s | 19 | 11 |
+| `navRetry` | Verified | Retry only | General | 5/6 | 68.69 s | 9 | 0 |
+| `rules` | Original | Full | General | 3/6 | 99.46 s | 17 | 6 |
+| `combined` | Verified | Full | General | 6/6 | 59.44 s | 7 | 0 |
+| `weights` | Verified | Full | Retrained | 6/6 | 61.50 s | 10 | 0 |
+
+Mean cost uses the first confirmed completion time for a pass and 150 seconds for any miss, including an early stop. The retrained weights ran faster on the two berry layouts and slower on all four tool layouts. Their mean cost was 2.06 seconds higher. Physical drops and server timing varied between runs.
+
+### Where the agent failed
+
+- **Getting within reach.** All 40 reach failures occurred with the original approach. Verified access still left pickup and crafting failures. On axe layout 602, the verified retry-only agent stopped after three crafts produced no observed item.
+- **Recovering after failure.** On berry layout 601, the retry-only agent recovered from its two failed deposits in 2.078 and 2.042 seconds. Across the six original-approach retry runs, 10 of 12 immediate repeats succeeded. The same attempt limit can end a recoverable order early.
+- **Separating decisions from outcomes.** We replayed 737 recorded project choices with the same menus and histories. Switching from legacy to retry-only changed 123 proposals. Under full rules, replacing only the weights changed nine and replacing only the examples changed zero. The game supplied an outcome only for the action actually executed.
+
+**Exclusions matter.** The [attempt ledger](benchmark/results/2026-12-15/attribution/attempts.csv) contains 53 attempts. Three failed during setup. Eight timed trials had observation gaps of 159–428 seconds during host sleep. The first timer results gave 29/42. After the first pause we added an exclusion for a single gap spanning the full time budget. Rerunning those eight cases yielded five passes and three misses, giving **34/42** overall. Four ordinary deadlines and four agent stops remain scored misses.
+
+[Protocol](benchmark/PROTOCOL.md#isolating-navigation-retries-and-weights) · [Scored trials](benchmark/results/2026-12-15/attribution/trials.csv) · [Paired comparisons](benchmark/results/2026-12-15/attribution/pairs.csv) · [Decision replay](benchmark/results/2026-12-15/attribution/choices.csv) · [Failure records](benchmark/results/2026-12-15/attribution/failures.csv)
+
+## What transfers beyond these layouts?
+
+The [offline comparison](benchmark/results/2026-12-15/attribution/simulations.csv) ran 1,008 workloads under three selectors, two weight sets and two example sets, for 12,096 simulations. Holding General’s examples fixed, retraining improved interrupted orders under legacy rules from 106/144 to 143/144. On the original suite it slipped from 636/648 to 634/648 and wrong-tool choices rose from 13 to 35. With full rules, both weight sets finished all 144 interruptions. A simulator that supplies available actions cannot measure whether the bot can reach a chest.
+
+The [multi-task Survival study](CLA_CRAFT_BENCHMARK.md#multi-task-study) is paused at 111/136 trials. Its remaining 25 evaluations matter for estimating what the agent forgets after switching tasks. The [next experiments](CLA_CRAFT_NEXT_STEPS.md) also need repeated layouts and server-side inventory observations to distinguish a failed craft from a missing pickup.
 
 ## Watch CLA-Craft in a normal world
 
-Run `node benchmark/open-world.ts` at the project root after installing the local server, accepting its EULA and supplying `.learning/online-model.json`. Each launch creates a fresh, normally generated Survival world on **127.0.0.1:25568**. The server is local to this computer and accepts offline usernames. The installed ViaVersion plugin is copied when available.
+In a separate [open-world observation](OPEN_WORLD_SESSION.md), the agent completed 256 skills without an assigned project. It gathered spruce, made tools and stocked a chest. A collision-box correction helped it climb out of water during the session. The code changed while the agent learned, so this run cannot isolate the effect of weight updates. Free play still relies on hand-written priorities for hunger and swimming. See the [spectator instructions](RUNNING.md#watch-cla-craft-in-a-normal-world) to run it with your own checkpoint.
 
-In Minecraft Java, open Multiplayer, choose Direct Connection and enter `127.0.0.1:25568`. The server puts visitors in Spectator mode and attaches their camera to `CLA_Craft`. Press Shift to detach and fly. If the bot respawns far away, rejoin to attach again. Use Ctrl+C in the launch terminal to save and close that world.
+## Reproduce the analysis
 
-The [free-play client](src/free-play.ts) ranks currently available skills with the local online model. No project, coordinates, resource order, chat instruction or language-model call is supplied. The model interface requires an objective field, so a neutral `free_play` token fills it. Meals and emergency swimming take priority. The client also filters recently failed or repetitive skills, redundant equipment and visited exploration directions when alternatives exist. Normal deaths and drops remain enabled. This mode can explore and learn from consequences. It has no trained system for inventing a long-term project.
-
-The [launcher](benchmark/open-world.ts) saves each world, its `activity.jsonl`, `current.json` and private `open-model.json` under `.learning/open-world/session-*/`. The original model, ordinary co-play server on port 25566 and scored experiments on port 25567 remain separate. The saved session `session-Wpkvpw` ended at 484 private updates. The launcher creates a new directory on every start. The [saved-state notes](OPEN_WORLD_SESSION.md#saved-state-and-restart-boundaries) explain what survives. The paired movement diagnostics use a short-lived server on port 25569. Stop other heavy local workloads when precise timing comparisons matter.
-
-## Run Phase 1
-
-1. Use Node.js 22.18 or newer and Java. Put the [Paper 1.21.11 server JAR](https://papermc.io/downloads/paper) in `test-server/paper.jar`.
-2. Read the [Minecraft EULA](https://www.minecraft.net/en-us/eula). If you accept, put `eula=true` in `test-server/eula.txt`.
-3. From the project directory, run `npm ci --ignore-scripts` to install dependencies, then run `npm run server` in one terminal. On first launch the script creates local `server.properties` from the tracked example.
-4. Join `127.0.0.1:25566` with Minecraft Java 1.21.11. To use a newer Java client through 26.3, place [ViaVersion 5.12.3](https://github.com/ViaVersion/ViaVersion/releases/tag/5.12.3) in `test-server/plugins/` and restart Paper. Set `BOT_OWNER` in `.env` to your exact in-game username, then run `npm run bot` in a second terminal.
-5. Near the bot, type `bot status`, then `bot follow`. Walk away a few blocks, check that it follows, then type `bot stop` and check that it stays put.
-
-Use `Ctrl+C` to close the bot and type `stop` in the Paper console to save and shut down the test world.
-
-## Run Phase 2
-
-Add `OPENAI_API_KEY=...` to the ignored `.env` file alongside `BOT_OWNER`. Restart `npm run bot` after adding the key. The bot starts autoplay on joining. It uses the OpenAI Responses API with `gpt-6-luna` by default. Set `OPENAI_MODEL` in `.env` to override the model with another Responses model that supports Structured Outputs and `reasoning.effort=none`.
-
-The bot can explore, gather wood, craft basic tools, and set up and stock its own supply chest. It sends nearby game observations, choices, and recent outcomes to the model. It prints actions and verified results in the bot console.
-
-The test world uses **Survival on Normal difficulty**. The bot travels through ordinary player movement and requires Survival mode to stay connected. During a run, let it reach locations and acquire supplies through gameplay. Use standard respawn and item drops after death. Autoplay checks actual hunger and eats food from inventory, and can forage for berries, hunt for food, or craft bread when it has wheat.
-
-Exploration, following, and deliveries all use the same movement controller. It sprints on suitable stretches, clears and lands on one-block steps, and recalculates the route when terrain changes or progress stalls. If safer routes are blocked, it can look for a short descent when it has enough health. Following and deliveries track the player's current position and look for an unobstructed approach.
-
-- `bot status` shows its current goal or mode.
-- `bot stop` pauses autoplay and stops movement.
-- `bot auto` starts or resumes autoplay.
-- `bot follow` pauses autoplay and follows you.
-
-## Run Phase 3
-
-Say `bot can you give me one spruce log` or `bot help bring me two planks` while the bot is working. The owner can ask for items from inventory or items the bot can gather or craft with its current skills. Stay close enough for the bot to see you. The bot walks over and drops what it can deliver beside you.
-
-After helping, the bot returns to its previous worksite when it can walk there. It checks its inventory, crafting table, and own chest against its saved observations. If a location is out of range it reports that as unobserved. Repairs confirmed through gameplay are saved in `test-server/agent-repairs.json` for use in later sessions. `bot pause` or `bot stop` cancels the request and pauses gameplay. `bot resume` or `bot auto` continues the autonomous project.
-
-## Phase 4 and 5 recovery benchmark
-
-Each trial creates a fresh Paper world on `127.0.0.1:25567` and starts two regular Survival clients. The players walk, gather, craft, and transfer items without teleporting. The benchmark holds the time at noon and fixes the weather for matched runs.
-
-| Task | Project | Task-specific interruption |
-| --- | --- | --- |
-| `wooden_tools` | Craft and stock three wooden tools in a designated chest. | `table_moved` relocates the crafting table. |
-| `berry_harvest` | Harvest ripe sweet berries and stock six in the chest. | `berry_patch_moved` replaces the original patch with one on the other side of the course. |
-
-Both tasks also support `unchanged`, `path_blocked`, and `stock_advanced`. After the bot deposits one item, it waits for the second client to send the standard chat request for one oak log. The runner verifies that first deposit and applies the condition after the bot accepts the request. All four policies receive the same scripted request.
-
-- **Replan** resumes from current observations.
-- **Checkpoint** also rechecks the saved worksite and inventory.
-- **Checkpoint memory** can use verified repairs learned in development. Evaluation freezes that library and uses held-out layouts.
-- **Rule-based** uses the same checkpoint recheck as **Checkpoint**, with a deterministic local action selector. It prioritizes checking and stocking the chest, uses available resources, and switches approaches after failures. It requires no API key or repair library.
-
-Paper checks the actual chest contents and the requester's inventory to score both objectives before the trial deadline. Results include time to receive help, time to resume, average project decision latency, model calls, failed actions, deaths, and the quantity acquired above the minimum implied by the checkpoint. A single harvest can yield multiple berries, so some surplus is expected.
-
-Use these commands when ready to start a live benchmark. The first runs the baseline by itself. The next two run a development case and the matched four-policy evaluation on a held-out seed.
+Use Node.js 22.18 or newer and npm. The offline tests require no Minecraft installation, saved checkpoints or API key.
 
 ```sh
-npm run benchmark -- --split evaluation --task berry_harvest --seed 201 --scenario berry_patch_moved --policy rule_based
-npm run benchmark -- --split development --task berry_harvest --seed 101 --scenario berry_patch_moved
-npm run benchmark -- --split evaluation --task berry_harvest --seed 201 --scenario berry_patch_moved
-```
-
-The runner starts and stops a temporary Paper instance for each trial. The default development split collects repairs. Evaluation runs all four policies for each selected case, with their order rotated across cases. Omitting the task, seed, and scenario runs both tasks across the full split. Model-driven trials use the configured OpenAI key. The runner defaults to 150 seconds per trial and writes logs, event traces, results, and a repair snapshot under `.benchmark/`. The summary reports success counts per task and policy and compares matched cases where every selected policy has a scored outcome.
-
-Add `--observer YourJavaUsername` to watch a local trial. The runner waits up to five minutes for that player at `127.0.0.1:25567` and sets their game mode to Spectator before starting the timer. It copies the test server's ViaVersion JAR into the temporary server when available.
-
-See [benchmark results](BENCHMARK_RESULTS.md) for recorded trials and comparisons.
-
-## Local recovery model training
-
-Run `npm run test:offline` to verify training and action selection on synthetic decisions. It uses the bot's checkpoint loader and planner and cleans up its temporary checkpoints afterward.
-
-Pass `--record-training` to record decisions in the isolated Paper benchmark. Each trial writes a `training.jsonl` file alongside its benchmark result. The capture includes the bot's inventory and observed stock before and after each action, available choices and distances, the selected action, and its outcome. It records both project and help decisions and keeps raw chat, usernames, and API keys out of the training data. Existing benchmark traces have fewer fields and need a fresh capture for training.
-
-When live data collection is authorized, this records a single development case with the rule-based bot and then trains on any recorded development data under `.benchmark/`.
-
-```sh
-npm run benchmark -- --split development --task berry_harvest --seed 101 --scenario berry_patch_moved --policy rule_based --record-training
-npm run train
-```
-
-The trainer runs offline with Node.js and writes a versioned neural-network checkpoint to `.learning/recovery-model.json`. It learns whether the chosen action was followed by useful progress within three decisions of the same project or help segment. Progress means acquiring the objective item, increasing stock, or verifying a previously unknown stock count. An observed action failure is a negative example. Cancelled decisions and windows that end too early to determine the outcome are skipped. The trainer uses chosen actions only and skips evaluation episodes and infrastructure failures.
-
-Use `--input` with a capture file or batch directory to select what to train on. Repeat it to replay older episodes alongside new ones. `--resume` loads an existing checkpoint for another round of training. Use `--output` to keep the previous weights for comparison. The saved metrics describe the training data and loss. The benchmark reports gameplay outcomes separately.
-
-```sh
-npm run train -- --resume .learning/recovery-model.json --output .learning/recovery-model-next.json
-```
-
-### Run the learned policy
-
-After training a checkpoint and when ready to start a live trial, select `--policy learned` in the benchmark. It defaults to `.learning/recovery-model.json`. Use `--checkpoint` to choose another checkpoint. The runner validates its schema and weights before starting Paper, copies the weights into the batch directory, and records their SHA-256 fingerprint in the results.
-
-```sh
-npm run benchmark -- --split evaluation --task berry_harvest --seed 201 --scenario berry_patch_moved --policy learned --policy rule_based
-```
-
-Repeat `--policy` to select comparison policies for the same cases. Use `--policy checkpoint` to include the OpenAI planner with the same worksite recheck. Learned trials use the benchmark's structured objectives and scripted chat request. The model ranks available project and help actions using the same features used in training. Hunger management and immediately reachable help items keep their usual priority. The bot keeps its weights fixed for the trial, and the learned policy requires no API key.
-
-### Collect and learn from failed routes
-
-Add `--probe-route north` (or another cardinal direction) to a recorded rule-based development run. The demonstrator tries that direction at most twice from spawn and returns to its normal policy after the first failure or the second attempt. The recorder marks probe actions in the gameplay transitions. Evaluation uses the ordinary fixture and policy.
-
-```sh
-npm run benchmark -- --split development --task berry_harvest --scenario berry_patch_moved --policy rule_based --record-training --probe-route north
-npm run train -- --demonstrations --input .benchmark --output .learning/recovery-model.json
-```
-
-With `--demonstrations`, the trainer also learns to rank a successful rule-based choice above competing choices offered in the same observation. Deliberately probed actions contribute observed progress or failure labels only. At runtime the learned planner temporarily skips actions whose latest attempt failed in its six-action history when another choice is available. When every choice has a recent failure it ranks the full set again.
-
-## Learning during play
-
-The opt-in `online` policy learns from completed project and help actions in the local Survival benchmark. Ordinary `npm run bot`, the frozen `learned` policy and their checkpoints keep their previous behavior. The new policy uses the benchmark's explicit stock objective and scripted help request. It needs no API key.
-
-### Offline checks
-
-These commands leave Paper off. The first uses synthetic observations and a mocked game. The others use saved development captures. The retention report requires rule-based recordings for both tasks on seeds 101 and 102.
-
-```sh
+git clone https://github.com/rizwan-1-618/continual-craft.git
+cd continual-craft
+npm ci --ignore-scripts
 npm run test:offline
-npm run test:retention
-npm run test:retention -- --demonstrations
-npm run train:online -- --demonstrations --output .learning/rebuilt-online.json
 ```
 
-The trainer makes one pass through development episodes in file order. It ignores duplicate episode IDs, evaluation episodes, infrastructure failures, cancelled runs and cancelled actions. With `--demonstrations`, successful rule choices also teach relative preferences, excluding deliberate route probes. The default output is `.learning/online-model.json`. Repeat `--input` to specify recordings in order. Use `--resume FILE` with new recordings and `--output FILE` to keep the starting model. Resuming does not deduplicate recordings against earlier invocations.
-
-See [the learner design and retention results](cla-craft-model.md#controlled-and-recorded-evidence) for how to interpret the tests.
-
-### Live trials
-
-The following commands start temporary Paper worlds. Run them only when ready for live play. Development starts with `.learning/online-model.json` if present or an empty model otherwise. An explicit `--online-checkpoint` must exist. Each development trial saves its own updated `online-model.json` inside its result directory, even without `--record-training`. Subsequent online trials in that batch inherit updates from scored runs. The input file stays unchanged.
+To recompute the delivery table from the published rows, run this from the repository root with Python 3. It checks the six matched layouts for each configuration and recalculates the cost from the completion times.
 
 ```sh
-npm run benchmark -- --split development --policy online --task berry_harvest --scenario berry_patch_moved --seed 101 --record-training
-npm run benchmark -- --split evaluation --policy online --policy learned --task berry_harvest --scenario berry_patch_moved --seed 201
+python3 - <<'PY'
+import csv
+from statistics import mean
+
+path = "benchmark/results/2026-12-15/attribution/trials.csv"
+with open(path, newline="") as source:
+    trials = list(csv.DictReader(source))
+
+arms = "base navigation retry navRetry rules combined weights".split()
+assert len(trials) == 42
+for arm in arms:
+    rows = [r for r in trials if r["arm"] == arm]
+    assert sorted(int(r["seed"]) for r in rows) == list(range(601, 607))
+    wins = sum(r["success"] == "true" for r in rows)
+    costs = [int(r["completedMs"]) if r["success"] == "true" else 150000 for r in rows]
+    assert costs == [int(r["costMs"]) for r in rows]
+    failed = sum(int(r["failed"]) for r in rows)
+    reach = sum(int(r["reach"]) for r in rows)
+    print(f"{arm:12} {wins}/6  {mean(costs)/1000:6.2f} s  {failed:2} failed  {reach:2} reach")
+PY
 ```
 
-The evaluation example compares the two default checkpoints. To evaluate a particular development trial instead, add `--online-checkpoint` with that trial's file path. Evaluation requires an existing checkpoint, starts every trial from the same snapshot and checks that its hash stays unchanged. The network still tracks recent observations within a segment. Results include the starting and ending update counts and SHA-256 hashes.
+**What a clone contains.** The code, tests, protocols, training summaries and selected trial records are public. The original checkpoints, raw session directories, server binaries and worlds remain local. Links into `.learning/` and `.benchmark/` in the research notes refer to those archives. The tables support independent recalculation of the reported scores. Exact reruns of the original models require those saved inputs.
+
+To collect a new development episode, train a checkpoint and evaluate it on another layout, follow the [first experiment guide](RUNNING.md#train-your-first-cla-craft-checkpoint).
+
+[Model specification](cla-craft-model.md) · [Current state](CLA_CRAFT_CURRENT_STATE.md) · [Benchmark review](CLA_CRAFT_BENCHMARK.md) · [Experimental protocol](benchmark/PROTOCOL.md) · [Research plan](CLA_CRAFT_NEXT_STEPS.md)
