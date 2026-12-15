@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import type { Bot } from 'mineflayer'
-import pathfinding, { type Move } from 'mineflayer-pathfinder'
+import pathfinding, { type Move, type PartiallyComputedPath } from 'mineflayer-pathfinder'
 
 type Position = Bot['entity']['position']
 type Goal = Parameters<Bot['pathfinder']['goto']>[0]
@@ -94,7 +94,7 @@ export function createNavigation(bot: Bot) {
   async function plan(goal: Goal, signal: AbortSignal) {
     // Use pathfinder's search. Its stock movement controller recenters the
     // player by writing position and velocity, so we execute the route ourselves.
-    const search = bot.pathfinder.getPathFromTo(movements, bot.entity.position.clone(), goal, {
+    const search: Iterable<{ result: PartiallyComputedPath }> = bot.pathfinder.getPathFromTo(movements, bot.entity.position.clone(), goal, {
       optimizePath: false,
       tickTimeout: 12,
       timeout: 900,
@@ -322,9 +322,11 @@ export function createNavigation(bot: Bot) {
   }
 
   function move(goal: Goal, signal: AbortSignal) {
+    // These position goals read only the coordinates of the arrival cell.
+    const destination: { isEnd(node: Cell): boolean } = goal
     return travel(
       () => ({ goal }),
-      () => goal.isEnd(bot.entity.position.floored() as Move) && (
+      () => destination.isEnd(bot.entity.position.floored()) && (
         bot.entity.onGround || bot.entity.isInWater || movements.climbables.has(bot.blockAt(bot.entity.position, false)?.type ?? -1)
       ),
       signal,

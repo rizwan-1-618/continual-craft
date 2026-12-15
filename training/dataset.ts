@@ -1,10 +1,9 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { trainingDataVersion, type TrainingEpisode, type TrainingObservation, type TrainingTransition } from '../src/training-data.ts'
+import { progressHorizon, trainingDataVersion, type TrainingEpisode, type TrainingObservation, type TrainingTransition } from '../src/training-data.ts'
 import { trainingFeatures } from '../src/training-features.ts'
 
-export const progressHorizon = 3
-export type TrainingExample = { features: number[]; target: 0 | 1 }
+export type TrainingExample = { features: number[]; target: 0 | 1; alternatives?: number[][] }
 
 function trainingFiles(path: string): string[] {
   if (statSync(path).isFile()) return [path]
@@ -52,12 +51,10 @@ function progressTarget(rows: TrainingTransition[], start: number): 0 | 1 | unde
   return 0
 }
 
-export function loadTrainingData(inputs: string[]) {
+export function loadDevelopmentEpisodes(inputs: string[]) {
   const files = new Set(inputs.flatMap(input => trainingFiles(resolve(input))))
-  const episodes = new Set<string>()
+  const episodes = new Map<string, { header: TrainingEpisode; rows: TrainingTransition[] }>()
   let skippedFiles = 0
-  let censoredDecisions = 0
-  const examples: TrainingExample[] = []
 
   for (const file of files) {
     const lines = readFileSync(file, 'utf8').trimEnd().split('\n')
@@ -70,7 +67,6 @@ export function loadTrainingData(inputs: string[]) {
       skippedFiles++
       continue
     }
-    episodes.add(header.id)
     const rows = lines.slice(1).map((line, index) => {
       const row = parseRow(line, file, index + 1) as (TrainingTransition & { type: string }) | null
       if (row?.type !== 'transition' || !Number.isSafeInteger(row.segment) || row.segment < 1 ||
@@ -78,11 +74,22 @@ export function loadTrainingData(inputs: string[]) {
         !row.objective || typeof row.objective.item !== 'string' || !Number.isSafeInteger(row.objective.quantity) || row.objective.quantity < 1 ||
         !isObservation(row.before) || !isObservation(row.after) || !numericCount(row.nearbyHostiles) ||
         !Array.isArray(row.candidates) || typeof row.selected !== 'string' ||
+        row.candidates.some(c => !c || typeof c.id !== 'string' || (c.distance !== undefined && !numericCount(c.distance))) ||
         !row.candidates.some(candidate => candidate?.id === row.selected)) {
         throw new Error(`Invalid decision in ${file} at line ${index + 2}`)
       }
       return row
     })
+    episodes.set(header.id, { header, rows })
+  }
+  return { episodes: [...episodes.values()], skippedFiles }
+}
+
+export function loadTrainingData(inputs: string[], useDemonstrations = false) {
+  const { episodes, skippedFiles } = loadDevelopmentEpisodes(inputs)
+  let censoredDecisions = 0
+  const examples: TrainingExample[] = []
+  for (const { header, rows } of episodes) {
     for (const [index, row] of rows.entries()) {
       const target = progressTarget(rows, index)
       if (target === undefined) {
@@ -91,9 +98,17 @@ export function loadTrainingData(inputs: string[]) {
       }
       const selected = row.candidates.find(candidate => candidate?.id === row.selected)!
       const features = trainingFeatures(row, selected)
-      if (features.some(value => !Number.isFinite(value))) throw new Error(`Invalid features in ${file} at line ${index + 2}`)
-      examples.push({ features, target })
+      if (features.some(value => !Number.isFinite(value))) throw new Error(`Invalid features in episode ${header.id} at line ${index + 2}`)
+      // An unchosen action has no observed outcome. Use it only for a relative
+      // preference when the demonstrator's chosen action actually succeeded.
+      let alternatives: number[][] | undefined
+      if (useDemonstrations && header.policy === 'rule_based' && row.outcome === 'succeeded' && !row.routeProbe) {
+        alternatives = row.candidates.filter(candidate => candidate.id !== selected.id)
+          .map(candidate => trainingFeatures(row, candidate))
+          .filter(other => other.some((value, i) => value !== features[i]))
+      }
+      examples.push({ features, target, alternatives })
     }
   }
-  return { examples, episodeIds: [...episodes], skippedFiles, censoredDecisions }
+  return { examples, episodeIds: episodes.map(({ header }) => header.id), skippedFiles, censoredDecisions }
 }

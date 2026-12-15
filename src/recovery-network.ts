@@ -34,6 +34,10 @@ function forward(network: RecoveryNetwork, features: number[]) {
   return { hidden, score }
 }
 
+export function scoreRecoveryAction(network: RecoveryNetwork, features: number[]) {
+  return forward(network, features).score
+}
+
 export function trainingLoss(network: RecoveryNetwork, features: number[], target: number) {
   const { score } = forward(network, features)
   return Math.max(score, 0) - score * target + Math.log1p(Math.exp(-Math.abs(score)))
@@ -42,14 +46,33 @@ export function trainingLoss(network: RecoveryNetwork, features: number[], targe
 export function trainExample(network: RecoveryNetwork, features: number[], target: number, rate: number) {
   const { hidden, score } = forward(network, features)
   const outputError = 1 / (1 + Math.exp(-score)) - target
+  applyGradient(network, features, hidden, outputError, network.outputWeights, rate)
+}
+
+function applyGradient(network: RecoveryNetwork, features: number[], hidden: number[], outputError: number, outputWeights: number[], rate: number) {
   for (const [unit, activation] of hidden.entries()) {
-    const hiddenError = outputError * network.outputWeights[unit] * (1 - activation ** 2)
+    const hiddenError = outputError * outputWeights[unit] * (1 - activation ** 2)
     const weights = network.inputWeights[unit]
     for (const [input, value] of features.entries()) weights[input] -= rate * hiddenError * value
     network.hiddenBias[unit] -= rate * hiddenError
     network.outputWeights[unit] -= rate * outputError * activation
   }
   network.outputBias -= rate * outputError
+}
+
+// Rank a successful demonstration above the strongest competing action in the same state.
+export function trainPreference(network: RecoveryNetwork, chosen: number[], alternatives: number[][], rate: number) {
+  const preferred = forward(network, chosen)
+  let rival: { features: number[]; hidden: number[]; score: number } | undefined
+  for (const features of alternatives) {
+    const prediction = forward(network, features)
+    if (!rival || prediction.score > rival.score) rival = { features, ...prediction }
+  }
+  if (!rival) return
+  const error = 1 / (1 + Math.exp(preferred.score - rival.score))
+  const outputWeights = [...network.outputWeights]
+  applyGradient(network, chosen, preferred.hidden, -error, outputWeights, rate)
+  applyGradient(network, rival.features, rival.hidden, error, outputWeights, rate)
 }
 
 export function matchesNetworkShape(value: unknown, inputs: number, units: number): value is RecoveryNetwork {

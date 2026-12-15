@@ -8,7 +8,20 @@
     "server": "sh test-server/start.sh",
     "bot": "node --env-file-if-exists=.env src/bot.ts",
     "benchmark": "node --env-file-if-exists=.env benchmark/run.ts",
-    "train": "node training/train.ts"
+    "benchmark:attribution": "node benchmark/attribution.ts",
+    "benchmark:audit-attribution": "node benchmark/attribution-audit.ts",
+    "test:attribution": "node training/attribution.ts",
+    "benchmark:spectate": "node benchmark/spectate.ts",
+    "benchmark:audit-spectator": "node benchmark/spectator-audit.ts",
+    "train": "node training/train.ts",
+    "train:online": "node training/online.ts",
+    "train:general": "node training/general.ts",
+    "train:revision": "node training/revision.ts",
+    "test:revision": "node training/revision-eval.ts",
+    "test:general": "node training/evaluate.ts",
+    "test:transfer-offline": "node training/transfer-offline.ts",
+    "test:retention": "node training/retention.ts",
+    "test:offline": "node --test training/*.test.ts"
   },
   "dependencies": {
     "mineflayer": "4.39.0",

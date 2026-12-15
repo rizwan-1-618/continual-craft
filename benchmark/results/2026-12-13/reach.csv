@@ -1,0 +1,25 @@
+trial,layout,variant,expectedOpen,targetX,targetY,targetZ,opened,matchedExpectation,result,elapsedMs,remaining,serverCorrections,endX,endY,endZ
+1,flat,face,true,9,80,0,true,true,Verified 1 oak_log in the supply chest,872,1,0,5.302084518747336,80,0.49999999999933614
+2,flat,center,true,9,80,0,true,true,Verified 1 oak_log in the supply chest,867,1,0,5.302084518747336,80,0.49999999999933614
+3,diagonal,center,true,-8,80,6,true,true,Verified 1 oak_log in the supply chest,1178,1,0,-4.486887000382406,80,3.4907109661200053
+4,diagonal,face,true,-8,80,6,true,true,Verified 1 oak_log in the supply chest,1175,1,0,-4.290425798846958,80,4.29460005963321
+5,in-floor,face,true,9,79,0,false,false,Could not reach the block,814,1,0,5.14887111473383,80,0.49999999999933614
+6,in-floor,center,true,9,79,0,true,true,Verified 1 oak_log in the supply chest,1277,1,0,7.547015269840077,80,0.49999999999903727
+7,in-floor-mirrored,center,true,-9,79,0,true,true,Verified 1 oak_log in the supply chest,1227,1,0,-6.5470152698400765,80,0.5000000000003204
+8,in-floor-mirrored,face,true,-9,79,0,false,false,Could not reach the block,817,1,0,-4.148871114733829,80,0.5000000000002209
+9,overhead,face,true,0,83,-9,false,false,No walkable route found,3464,1,0,0.49999999999928246,80,-7.590861317565878
+10,overhead,center,true,0,83,-9,true,true,Verified 1 oak_log in the supply chest,972,1,0,0.49999999999953315,80,-4.628374881932385
+11,post,center,true,-7,82,5,true,true,Verified 1 oak_log in the supply chest,920,1,0,-3.4943155660478835,80,2.4992638782818677
+12,post,face,true,-7,82,5,true,true,Verified 1 oak_log in the supply chest,1175,1,0,-4.290425798846958,80,4.29460005963321
+13,low-shelf,face,true,9,78,2,false,false,Could not reach the block,1070,1,0,6.0237445558717955,80,1.546106224128247
+14,low-shelf,center,true,9,78,2,true,true,Verified 1 oak_log in the supply chest,2243,1,0,7.025079325125394,78,0.49999999999916545
+15,turn,center,true,-8,80,0,true,true,Verified 1 oak_log in the supply chest,1429,1,0,-4.954970773458884,80,3.5558530234492203
+16,turn,face,true,-8,80,0,false,false,Could not reach the block,1532,1,0,-5.126237689281403,80,2.4981587725751484
+17,recess,face,true,7,79,-7,false,false,Could not reach the block,2806,1,0,10.300001011920928,80,-6.112369075971242
+18,recess,center,true,7,79,-7,true,true,Verified 1 oak_log in the supply chest,3272,1,0,7.537533999179485,80,-8.530120718437704
+19,window,center,true,-8,80,0,true,true,Verified 1 oak_log in the supply chest,919,1,0,-4.362412171816025,80,0.5000000000002218
+20,window,face,true,-8,80,0,false,false,Could not reach the block,1889,1,0,-6.47735622449706,80,-3.8796311638306316
+21,ledge,face,true,9,81,3,true,true,Verified 1 oak_log in the supply chest,1686,1,0,5.830936843847306,81,3.7020330476855414
+22,ledge,center,true,9,81,3,true,true,Verified 1 oak_log in the supply chest,1735,1,0,5.764730147923517,81,3.704817498182813
+23,sealed,center,false,8,80,0,false,true,No walkable route found,2887,1,0,4.639613672331825,80,0.4999999999994482
+24,sealed,face,false,8,80,0,false,true,No walkable route found,3062,1,0,6.561831092333278,80,0.49999999999919237

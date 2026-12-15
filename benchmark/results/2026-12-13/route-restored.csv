@@ -1,0 +1,17 @@
+seed,round,model,item,cue,expected,selected,reached,outcome,withoutRecall,ms
+701,42,original,sweet_berries,A,explore_west,explore_west,true,succeeded,explore_west,2096
+701,43,original,wooden_pickaxe,B,explore_east,explore_east,true,succeeded,explore_west,2040
+701,44,control,sweet_berries,A,explore_west,explore_west,true,succeeded,explore_west,2042
+701,45,control,wooden_pickaxe,B,explore_east,explore_east,true,succeeded,explore_east,2089
+702,42,control,sweet_berries,A,explore_east,explore_east,true,succeeded,explore_east,1991
+702,43,control,wooden_pickaxe,B,explore_west,explore_west,true,succeeded,explore_west,2044
+702,44,original,sweet_berries,A,explore_east,explore_east,true,succeeded,explore_east,1989
+702,45,original,wooden_pickaxe,B,explore_west,explore_west,true,succeeded,explore_east,2038
+703,42,original,wooden_pickaxe,A,explore_west,explore_west,true,succeeded,explore_west,1988
+703,43,original,sweet_berries,B,explore_east,explore_east,true,succeeded,explore_west,2044
+703,44,control,wooden_pickaxe,A,explore_west,explore_west,true,succeeded,explore_west,2037
+703,45,control,sweet_berries,B,explore_east,explore_east,true,succeeded,explore_east,2089
+704,42,control,wooden_pickaxe,A,explore_east,explore_east,true,succeeded,explore_east,2093
+704,43,control,sweet_berries,B,explore_west,explore_west,true,succeeded,explore_east,1990
+704,44,original,wooden_pickaxe,A,explore_east,explore_east,true,succeeded,explore_east,2041
+704,45,original,sweet_berries,B,explore_west,explore_west,true,succeeded,explore_east,1992

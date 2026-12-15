@@ -1,0 +1,45 @@
+{
+  "session": "session-Wpkvpw",
+  "lastActionUTC": "2026-12-13T14:14:34.821Z",
+  "updates": 484,
+  "gameType": 0,
+  "health": 20,
+  "hunger": 18,
+  "position": [
+    -60.49215985864236,
+    84,
+    47.63146361128006
+  ],
+  "inventory": {
+    "sweet_berries": 6,
+    "dirt": 3,
+    "wooden_axe": 1,
+    "wooden_pickaxe": 1,
+    "spruce_planks": 4
+  },
+  "savedChest": {
+    "x": -61,
+    "y": 85,
+    "z": 44,
+    "chunk": [
+      -4,
+      2
+    ],
+    "region": "region/r.-1.0.mca",
+    "items": {
+      "spruce_planks": 48,
+      "stick": 56,
+      "spruce_log": 2
+    }
+  },
+  "evidence": {
+    "agentPlayerDataSha256": "f37049f7373aec87b3318df433bbe5ddbf0d95c1c153438e5e982329696cc66c",
+    "regionSha256": "e3cfbe7af04a3bfddc43bb116dec30272f29a4e3cdd868f90e37f3309095c31a",
+    "activitySha256": "36336d5efde661ea9e2cbfa92bebb2e648221ef459dd7be92249e4a80370eaba"
+  },
+  "matches": {
+    "playerRecord": true,
+    "positionCell": true,
+    "depositTotals": true
+  }
+}

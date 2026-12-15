@@ -1,4 +1,5 @@
 export const trainingDataVersion = 1
+export const progressHorizon = 3
 
 export type TrainingPhase = 'project' | 'help'
 export type TrainingObjective = { item: string; quantity: number }
@@ -19,7 +20,7 @@ export type TrainingCandidate = {
 }
 type BlockStatus = 'present' | 'missing' | 'untracked' | 'unobserved'
 
-export type TrainingDecision = {
+export type DecisionContext = {
   segment: number
   phase: TrainingPhase
   objective: TrainingObjective
@@ -29,8 +30,9 @@ export type TrainingDecision = {
   nearbyHostiles: number
   recovery?: { craftingTable: BlockStatus; supplyChest: BlockStatus; berrySource?: BlockStatus; returned: boolean }
   candidates: TrainingCandidate[]
-  selected: string
 }
+
+export type TrainingDecision = DecisionContext & { selected: string; routeProbe?: boolean }
 
 export type TrainingTransition = TrainingDecision & {
   outcome: 'succeeded' | 'failed' | 'cancelled'
@@ -47,5 +49,7 @@ export type TrainingEpisode = {
   scenario: string
   policy: string
   model: string | null
+  recoveryCheckpoint?: { sha256: string; updates: number }
+  onlineCheckpoint?: { sha256: string; updates: number }
   status: 'joint_success' | 'deadline' | 'agent_stopped' | 'error' | 'cancelled'
 }

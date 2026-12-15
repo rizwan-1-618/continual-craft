@@ -1,0 +1,102 @@
+{
+  "base": "4a0aeefae84eb51b6902d143cbd1431ec1b8fd8d6b8951bd9d4f8bc947bb2937",
+  "candidate": "84057c93a4a6f951e16899b8eb8dd28b65223d822c729f4768e49ad850aa74d6",
+  "revision": "610acf171df6faca4dc11dc3bfb65b549e3ce7e3677fadae4643c9b6de1c5bff",
+  "profile": "verified-delivery-v2",
+  "train": "9990b36106e6fa5a8544dffed56b2b06c46612092e16acc0be131d95ca06f5d2",
+  "validation": "1f6de116072060eac6e81f213b61460f4a9772cb8a563780ad6bb5f8e04dfd41",
+  "trainCases": 480,
+  "validationCases": 164,
+  "bestEpoch": 2,
+  "updates": 12562,
+  "memory": 64,
+  "history": [
+    {
+      "epoch": 0,
+      "updates": 228,
+      "failures": 0,
+      "walks": 0,
+      "cases": 164,
+      "successes": 152,
+      "steps": 3137,
+      "extraCrafts": 2,
+      "wrongTools": 0,
+      "helpCases": 84,
+      "delivered": 83
+    },
+    {
+      "epoch": 1,
+      "updates": 6395,
+      "failures": 256,
+      "walks": 0,
+      "cases": 164,
+      "successes": 164,
+      "steps": 2664,
+      "extraCrafts": 1,
+      "wrongTools": 0,
+      "helpCases": 84,
+      "delivered": 84
+    },
+    {
+      "epoch": 2,
+      "updates": 12562,
+      "failures": 256,
+      "walks": 0,
+      "cases": 164,
+      "successes": 164,
+      "steps": 2630,
+      "extraCrafts": 1,
+      "wrongTools": 0,
+      "helpCases": 84,
+      "delivered": 84
+    },
+    {
+      "epoch": 3,
+      "updates": 18729,
+      "failures": 256,
+      "walks": 0,
+      "cases": 164,
+      "successes": 164,
+      "steps": 2630,
+      "extraCrafts": 1,
+      "wrongTools": 0,
+      "helpCases": 84,
+      "delivered": 84
+    },
+    {
+      "epoch": 4,
+      "updates": 24896,
+      "failures": 256,
+      "walks": 0,
+      "cases": 164,
+      "successes": 164,
+      "steps": 2626,
+      "extraCrafts": 2,
+      "wrongTools": 0,
+      "helpCases": 84,
+      "delivered": 84
+    }
+  ],
+  "changesFromT0": {
+    "outcomes": {
+      "count": 1096,
+      "changed": 800,
+      "l2": 2.0778708468082376
+    },
+    "recurrent": {
+      "count": 324,
+      "changed": 320,
+      "l2": 0.9625480998752304
+    },
+    "value": {
+      "count": 10,
+      "changed": 10,
+      "l2": 0.3854011508938827
+    },
+    "policy": {
+      "count": 274,
+      "changed": 188,
+      "l2": 14.399675406360705
+    }
+  }
+}

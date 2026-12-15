@@ -1,48 +1,21 @@
 import { randomUUID } from 'node:crypto'
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { trainingDataVersion } from '../src/training-data.ts'
+import { progressHorizon, trainingDataVersion } from '../src/training-data.ts'
 import { trainingFeatureNames } from '../src/training-features.ts'
-import { loadTrainingData, progressHorizon } from './dataset.ts'
-import { initializeNetwork, matchesNetworkShape, seededRandom, trainExample, trainingLoss, type RecoveryNetwork } from './network.ts'
+import { checkpointVersion, defaultRecoveryCheckpoint, hiddenUnits, readRecoveryCheckpoint, type RecoveryCheckpoint } from '../src/recovery-model.ts'
+import { initializeNetwork, matchesNetworkShape, seededRandom, trainExample, trainingLoss, trainPreference } from '../src/recovery-network.ts'
+import { loadTrainingData } from './dataset.ts'
 
-const checkpointVersion = 1
-const hiddenUnits = 16
 const learningRate = 0.03
-
-type Checkpoint = {
-  version: number
-  dataVersion: number
-  features: string[]
-  horizon: number
-  updates: number
-  network: RecoveryNetwork
-}
-
-function readCheckpoint(path: string): Checkpoint {
-  let record: Partial<Checkpoint> | null
-  try {
-    record = JSON.parse(readFileSync(path, 'utf8'))
-  } catch {
-    throw new Error(`Could not read checkpoint ${path}`)
-  }
-  if (record?.version !== checkpointVersion || record.dataVersion !== trainingDataVersion || record.horizon !== progressHorizon ||
-    !Array.isArray(record.features) || record.features.length !== trainingFeatureNames.length ||
-    !trainingFeatureNames.every((feature, index) => record.features?.[index] === feature) ||
-    typeof record.updates !== 'number' || !Number.isSafeInteger(record.updates) || record.updates < 0 ||
-    !matchesNetworkShape(record.network, trainingFeatureNames.length, hiddenUnits)) {
-    throw new Error(`Incompatible recovery model checkpoint ${path}`)
-  }
-  return { version: record.version, dataVersion: record.dataVersion, features: record.features,
-    horizon: record.horizon, updates: record.updates, network: record.network }
-}
 
 function main() {
   const { values } = parseArgs({ options: {
     input: { type: 'string', multiple: true, default: ['.benchmark'] },
-    output: { type: 'string', default: '.learning/recovery-model.json' },
+    output: { type: 'string', default: defaultRecoveryCheckpoint },
     resume: { type: 'string' },
+    demonstrations: { type: 'boolean', default: false },
     epochs: { type: 'string', default: '25' },
     seed: { type: 'string', default: '42' },
   } })
@@ -52,9 +25,9 @@ function main() {
   if (!Number.isSafeInteger(seed) || seed < 0 || seed >= 2 ** 32) throw new Error('Use a nonnegative 32-bit seed')
 
   const input = values.input ?? ['.benchmark']
-  const { examples, episodeIds, skippedFiles, censoredDecisions } = loadTrainingData(input)
+  const { examples, episodeIds, skippedFiles, censoredDecisions } = loadTrainingData(input, values.demonstrations)
   if (!examples.length) throw new Error('No labelled development decisions found. Record benchmark data with --record-training first.')
-  const source = values.resume ? readCheckpoint(resolve(values.resume)) : undefined
+  const source = values.resume ? readRecoveryCheckpoint(resolve(values.resume)) : undefined
   const random = seededRandom(seed)
   const network = source?.network ?? initializeNetwork(trainingFeatureNames.length, hiddenUnits, random)
   const meanLoss = () => examples.reduce((total, example) =>
@@ -70,22 +43,24 @@ function main() {
       order[other] = previous
     }
     for (const index of order) {
-      const { features, target } = examples[index]
+      const { features, target, alternatives } = examples[index]
       trainExample(network, features, target, learningRate)
+      if (alternatives?.length) trainPreference(network, features, alternatives, learningRate)
     }
   }
   const after = meanLoss()
-  const updates = (source?.updates ?? 0) + epochs * examples.length
+  const preferences = examples.filter(example => example.alternatives?.length).length
+  const updates = (source?.updates ?? 0) + epochs * (examples.length + preferences)
   if (!Number.isFinite(before) || !Number.isFinite(after) || !Number.isSafeInteger(updates) ||
     !matchesNetworkShape(network, trainingFeatureNames.length, hiddenUnits)) throw new Error('Training produced invalid weights or loss')
 
   const positive = examples.filter(example => example.target === 1).length
   const metrics = { episodes: episodeIds.length, skippedFiles, censoredDecisions, examples: examples.length,
-    positives: positive, negatives: examples.length - positive, epochs, seed, learningRate,
+    positives: positive, negatives: examples.length - positive, preferences, epochs, seed, learningRate,
     trainingLossBefore: before, trainingLossAfter: after }
-  const checkpoint: Checkpoint = { version: checkpointVersion, dataVersion: trainingDataVersion,
+  const checkpoint: RecoveryCheckpoint = { version: checkpointVersion, dataVersion: trainingDataVersion,
     features: trainingFeatureNames, horizon: progressHorizon, updates, network }
-  const output = resolve(values.output ?? '.learning/recovery-model.json')
+  const output = resolve(values.output ?? defaultRecoveryCheckpoint)
   mkdirSync(dirname(output), { recursive: true })
   const temporary = `${output}.${randomUUID()}.tmp`
   try {

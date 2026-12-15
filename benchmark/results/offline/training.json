@@ -1,0 +1,96 @@
+{
+  "base": "4a0aeefae84eb51b6902d143cbd1431ec1b8fd8d6b8951bd9d4f8bc947bb2937",
+  "candidate": "84057c93a4a6f951e16899b8eb8dd28b65223d822c729f4768e49ad850aa74d6",
+  "trainSha256": "9db63cf85d2511dbb071b91d228524ec0b6a1d80f9a2c582f081e58ae876229b",
+  "validationSha256": "f987912c662213dd61a597bdb513f0483ac149cff40d86b8e30eb16628860d12",
+  "trainCases": 384,
+  "validationCases": 128,
+  "weights": {
+    "outcomes": {
+      "count": 1096,
+      "changed": 828,
+      "l2": 1.7256104170333237
+    },
+    "recurrent": {
+      "count": 324,
+      "changed": 313,
+      "l2": 0.3812271751591302
+    },
+    "value": {
+      "count": 10,
+      "changed": 10,
+      "l2": 0.3948674499469042
+    },
+    "policy": {
+      "count": 274,
+      "changed": 191,
+      "l2": 17.5330368410843
+    }
+  },
+  "originalExamples": 2,
+  "selectedEpoch": 3,
+  "newUpdates": 14895,
+  "memory": 64,
+  "history": [
+    {
+      "epoch": 0,
+      "updates": 228,
+      "demonstrationFailures": 0,
+      "cases": 128,
+      "successes": 103,
+      "steps": 2941,
+      "extraCrafts": 14,
+      "wrongTools": 0,
+      "helpCases": 48,
+      "delivered": 48
+    },
+    {
+      "epoch": 1,
+      "updates": 5193,
+      "demonstrationFailures": 48,
+      "cases": 128,
+      "successes": 126,
+      "steps": 2258,
+      "extraCrafts": 2,
+      "wrongTools": 1,
+      "helpCases": 48,
+      "delivered": 48
+    },
+    {
+      "epoch": 2,
+      "updates": 10158,
+      "demonstrationFailures": 48,
+      "cases": 128,
+      "successes": 127,
+      "steps": 2218,
+      "extraCrafts": 0,
+      "wrongTools": 2,
+      "helpCases": 48,
+      "delivered": 48
+    },
+    {
+      "epoch": 3,
+      "updates": 15123,
+      "demonstrationFailures": 48,
+      "cases": 128,
+      "successes": 128,
+      "steps": 2173,
+      "extraCrafts": 1,
+      "wrongTools": 2,
+      "helpCases": 48,
+      "delivered": 48
+    },
+    {
+      "epoch": 4,
+      "updates": 20088,
+      "demonstrationFailures": 48,
+      "cases": 128,
+      "successes": 125,
+      "steps": 2316,
+      "extraCrafts": 1,
+      "wrongTools": 0,
+      "helpCases": 48,
+      "delivered": 48
+    }
+  ]
+}

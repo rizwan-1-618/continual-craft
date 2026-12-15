@@ -13,7 +13,7 @@ export async function waitUntil<T>(read: () => T | undefined, signal: AbortSigna
   }
 }
 
-export function launchPaper(source: string, scratch: string, port: number, seed: number, allowNewerClient = false) {
+export function launchPaper(source: string, scratch: string, port: number, seed: number, allowNewerClient = false, onLine?: (line: string) => void) {
   if (!/^eula=true$/m.test(readFileSync(join(source, 'eula.txt'), 'utf8'))) {
     throw new Error('The local test server EULA must be accepted before a benchmark can start')
   }
@@ -47,7 +47,11 @@ export function launchPaper(source: string, scratch: string, port: number, seed:
   child.on('close', () => { closed = true })
   child.stdin.on('error', error => { processError = error })
   for (const stream of [child.stdout, child.stderr]) {
-    createInterface({ input: stream }).on('line', line => lines.push(line.replace(/\x1b\[[0-9;]*m/g, '')))
+    createInterface({ input: stream }).on('line', raw => {
+      const line = raw.replace(/\x1b\[[0-9;]*m/g, '')
+      lines.push(line)
+      onLine?.(line)
+    })
   }
 
   async function waitForLine(pattern: RegExp, from: number, signal: AbortSignal) {
@@ -100,6 +104,11 @@ export function launchPaper(source: string, scratch: string, port: number, seed:
     batch,
     countItems,
     waitForChunk,
+    async playerInBox(player: string, x: number, dx: number, signal: AbortSignal) {
+      const from = lines.length
+      write([`execute if entity @a[name=${player},x=${x},y=79,z=-2,dx=${dx},dy=4,dz=4]`])
+      return /Test passed/i.test(await waitForLine(/Test passed|Test failed/i, from, signal))
+    },
     async stop() {
       if (closed) return
       if (!processError) write(['stop'])

@@ -1,0 +1,12 @@
+before,after,paired,gained,lost,sharedSuccess,sharedMiss,meanCostChangeMs,sharedWinTimeChangeMs,failedActionChange,reachChange,pickupChange,failedStoreChange,blockedStoreChange
+base,navigation,6,2,0,3,1,-37939,-30603,-29,-23,-2,-4,-16
+retry,navRetry,6,0,1,5,0,6013,-4525,-10,-11,0,-5,0
+rules,combined,6,3,0,3,0,-40014,-1895,-10,-6,2,-3,0
+base,retry,6,3,0,3,0,-55685,-38274,-26,-12,-8,1,-16
+navigation,navRetry,6,0,0,5,1,-11732,-14078,-7,0,-6,0,0
+retry,rules,6,0,3,3,0,36784,473,-2,-5,0,-2,0
+navRetry,combined,6,1,0,5,0,-9243,388,-2,0,2,0,0
+base,rules,6,0,0,3,3,-18900,-37801,-28,-17,-8,-1,-16
+navigation,combined,6,1,0,5,0,-20975,-13690,-9,0,-4,0,0
+base,combined,6,3,0,3,0,-58915,-39696,-38,-23,-6,-4,-16
+combined,weights,6,0,0,6,0,2059,2059,3,0,-2,0,0

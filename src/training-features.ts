@@ -1,4 +1,4 @@
-import type { TrainingCandidate, TrainingDecision } from './training-data.ts'
+import type { DecisionContext, TrainingCandidate } from './training-data.ts'
 
 const actionKinds = [
   'explore', 'gather_log', 'craft_tool', 'craft_planks', 'craft_stick', 'craft_table', 'craft_other',
@@ -35,7 +35,7 @@ export const trainingFeatureNames = [
 
 const scaled = (value: number, maximum: number) => Math.max(0, Math.min(1, value / maximum))
 
-export function trainingFeatures(decision: TrainingDecision, candidate: TrainingCandidate): number[] {
+export function trainingFeatures(decision: DecisionContext, candidate: TrainingCandidate): number[] {
   const { objective, before, recovery } = decision
   const held = before.inventory[objective.item] ?? 0
   let logs = 0

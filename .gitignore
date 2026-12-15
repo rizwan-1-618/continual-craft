@@ -1,8 +1,22 @@
-/node_modules/
-/.DS_Store
-/.env
-/.benchmark/
+# Dependencies, local configuration and temporary files
+node_modules/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.tsbuildinfo
+/coverage/
+
+# Private checkpoints, session recordings and benchmark worlds
 /.learning/
+/.benchmark/
 /test-server/*
 !/test-server/server.properties.example
 !/test-server/start.sh
+
+# Per-case simulation dumps and full weight / optimizer exports
+/benchmark/results/offline/episodes.csv
+/benchmark/results/revision/cases.csv
+/benchmark/results/**/parameters.csv

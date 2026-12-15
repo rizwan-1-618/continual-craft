@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import type { Bot } from 'mineflayer'
 import pathfinding from 'mineflayer-pathfinder'
+import { createVerifiedAccess, InteractionGoal } from './block-access.ts'
 import { createNavigation } from './navigation.ts'
 import type { Coordinates } from './benchmark-protocol.ts'
 import type { TrainingObservation } from './training-data.ts'
@@ -44,9 +45,13 @@ const huntableAnimals = new Map([
 const isLog = (name: string) => name.endsWith('_log')
 const isSupply = (name: string) => isLog(name) || name.endsWith('_planks') || name === 'stick'
 
-export function createGameplay(bot: Bot) {
+export function createGameplay(bot: Bot, options: { verifiedAccess?: boolean; recheckStock?: boolean } = {}) {
   const navigation = createNavigation(bot)
   const { move, stop: stopMovement, approachPlayer } = navigation
+  const verify = options.verifiedAccess ? createVerifiedAccess(bot, move) : undefined
+  function interact<T>(position: Position | undefined, signal: AbortSignal, action: () => Promise<T>) {
+    return verify && position ? verify(position, signal, action) : action()
+  }
   let supplyChest: Position | undefined
   let chestDimension: string | undefined
   let storedSupplies: Record<string, number> | undefined
@@ -98,7 +103,7 @@ export function createGameplay(bot: Bot) {
     signal.throwIfAborted()
     const nearby = bot.blockAt(position)
     if (nearby && canReach(nearby)) return nearby
-    await move(new GoalLookAtBlock(position, bot.world), signal)
+    await move(verify ? new InteractionGoal(bot, position) : new GoalLookAtBlock(position, bot.world), signal)
     const block = bot.blockAt(position)
     if (!block || !canReach(block)) {
       throw new Error('Could not reach the block')
@@ -232,7 +237,7 @@ export function createGameplay(bot: Bot) {
     if (!recipe) throw new Error('Recipe ingredients are unavailable')
     const before = inventory()[name] ?? 0
     signal.throwIfAborted()
-    await bot.craft(recipe, 1, table)
+    await bot.craft(recipe, 1, table ?? undefined)
     // Table crafting closes a separate inventory window. Give the server time
     // to send the updated player inventory before verifying the result.
     for (let attempt = 0; attempt < 12; attempt++) {
@@ -274,7 +279,7 @@ export function createGameplay(bot: Bot) {
     return `Placed ${name} at ${site.target}`
   }
 
-  async function deposit(name: string, chest: Block, signal: AbortSignal, limit = Infinity) {
+  async function deposit(name: string, chest: Block, signal: AbortSignal, limit = Infinity, target?: number) {
     const block = await approach(chest.position, signal)
     const item = bot.inventory.items().find(stack => stack.name === name)
     if (block.name !== 'chest' || !item) throw new Error('Chest or items are unavailable')
@@ -285,6 +290,12 @@ export function createGameplay(bot: Bot) {
         .filter(stack => stack.name === name)
         .reduce((total, stack) => total + stack.count, 0)
       const before = stored()
+      if ((options.recheckStock ?? options.verifiedAccess) && target !== undefined) {
+        // A previous transfer may have committed before its response failed.
+        storedSupplies = countItems(window.containerItems())
+        if (before >= target) throw new Error('Supply target already met on reinspection')
+        limit = Math.min(limit, target - before)
+      }
       signal.throwIfAborted()
       await window.deposit(item.type, item.metadata, Math.min(limit, item.count), item.nbt)
       const count = stored() - before
@@ -305,7 +316,11 @@ export function createGameplay(bot: Bot) {
     storedSupplies = undefined
   }
 
-  async function readStock(position: Position, signal: AbortSignal) {
+  function readStock(position: Position, signal: AbortSignal) {
+    return interact(position, signal, () => readContainer(position, signal))
+  }
+
+  async function readContainer(position: Position, signal: AbortSignal) {
     const block = await approach(position, signal)
     if (block.name !== 'chest') throw new Error('The supply chest moved')
     const window = await bot.openContainer(block)
@@ -496,7 +511,7 @@ export function createGameplay(bot: Bot) {
         withinReach: !workstation || canReach(workstation),
         usesCraftingTable: Boolean(workstation),
         distance: workstation ? feet.distanceTo(workstation.position) : 0,
-        run: signal => craft(name, workstation, signal),
+        run: signal => interact(workstation?.position, signal, () => craft(name, workstation, signal)),
       })
     }
 
@@ -529,7 +544,8 @@ export function createGameplay(bot: Bot) {
           id: `store_${name}`,
           description: `Store ${stock ? 'one ' : ''}${name} in my own supply chest at ${chest.position}`,
           distance: feet.distanceTo(chest.position),
-          run: signal => deposit(name, chest, signal, stock ? 1 : Infinity),
+          run: signal => interact(chest.position, signal,
+            () => deposit(name, chest, signal, stock ? 1 : Infinity, stock?.quantity)),
         })
       }
     }
@@ -570,16 +586,17 @@ export function createGameplay(bot: Bot) {
         run: signal => collectDrop(name, inventory()[name] ?? 0, entity.position.clone(), signal),
       })
     }
-    const animal = nearby.find(entity => huntableAnimals.has(entity.name))
-    const meat = animal && huntableAnimals.get(animal.name)
-    if (animal && meat) {
+    const animal = nearby.find(entity => entity.name && huntableAnimals.has(entity.name))
+    const name = animal?.name
+    const meat = name && huntableAnimals.get(name)
+    if (animal && name && meat) {
       actions.push({
         id: 'hunt_for_food',
-        description: `Hunt a ${animal.name} for food near ${animal.position.floored()}`,
+        description: `Hunt a ${name} for food near ${animal.position.floored()}`,
         produces: meat,
         withinReach: bot.entity.position.distanceTo(animal.position) <= 3,
         distance: feet.distanceTo(animal.position),
-        run: signal => huntAnimal(animal.id, animal.name, meat, signal),
+        run: signal => huntAnimal(animal.id, name, meat, signal),
       })
     }
 
@@ -589,7 +606,7 @@ export function createGameplay(bot: Bot) {
         health: bot.health,
         hunger: bot.food,
         difficulty: bot.game.difficulty,
-        nearbyHostiles: nearby.filter(entity => bot.registry.entitiesByName[entity.name]?.type === 'hostile')
+        nearbyHostiles: nearby.filter(entity => entity.name && bot.registry.entitiesByName[entity.name]?.type === 'hostile')
           .slice(0, 6).map(entity => ({ name: entity.name, position: entity.position.floored().toString() })),
         inventory: counts,
         craftingTable: table?.position.toString(),

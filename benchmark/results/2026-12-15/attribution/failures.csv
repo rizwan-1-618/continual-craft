@@ -1,0 +1,124 @@
+id,ms,phase,action,reason,message,distanceBefore,reachableBefore,item,heldBefore,heldAfter,heldAtNextChoice,nextAction,nextOutcome,afterResume
+01-601-base,5934,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,8.54400374531753,false,sweet_berries,0,0,0,pickup_4,succeeded,false
+01-601-base,19994,help,gather_log_1,pickup,Failed: Did not pick up oak_log,3,true,oak_log,0,0,0,gather_log_1,succeeded,false
+01-601-base,37389,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,4.123105625617661,true,sweet_berries,0,0,0,pickup_18,succeeded,true
+01-601-base,42603,project,store_sweet_berries,reach,Failed: Could not reach the block,5,,sweet_berries,2,2,2,forage_berries,succeeded,true
+01-601-base,56236,project,explore_east,navigation,Failed: No walkable route found,14,,sweet_berries,5,5,5,explore_north,succeeded,true
+01-601-base,72733,project,store_sweet_berries,reach,Failed: Could not reach the block,9.433981132056603,,sweet_berries,5,5,5,explore_west,succeeded,true
+01-601-base,82635,project,explore_west,navigation,Failed: No walkable route found,14,,sweet_berries,5,5,5,explore_east,succeeded,true
+02-602-retry,22573,project,craft_wooden_axe,reach,Failed: Could not reach the block,6.082762530298219,false,wooden_axe,0,0,0,craft_wooden_axe,failed,false
+02-602-retry,25878,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,4.123105625617661,true,wooden_axe,0,0,0,craft_wooden_axe,succeeded,false
+02-602-retry,77575,project,gather_log_1,pickup,Failed: Did not pick up oak_log,3,true,oak_log,0,0,0,pickup_19,succeeded,true
+02-602-retry,84939,project,craft_wooden_axe,reach,Failed: Could not reach the block,6,false,wooden_axe,0,0,0,craft_wooden_axe,succeeded,true
+03-603-rules,19176,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,0,pickup_14,failed,false
+03-603-rules,23238,project,pickup_14,pickup,Failed: Did not pick up oak_log,1.138424264102886,true,oak_log,0,0,0,gather_log_1,succeeded,false
+03-603-rules,34137,project,craft_wooden_pickaxe,reach,Failed: Could not reach the block,7.280109889280518,false,wooden_pickaxe,0,0,0,craft_wooden_pickaxe,failed,false
+03-603-rules,37570,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,4,true,wooden_pickaxe,0,0,0,craft_wooden_pickaxe,failed,false
+03-603-rules,40849,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,4,true,wooden_pickaxe,0,0,,,,false
+05-606-navigation,39472,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,5,false,wooden_axe,0,0,0,craft_wooden_pickaxe,succeeded,true
+07-601-navigation,15260,help,gather_log_1,pickup,Failed: Did not pick up oak_log,2.23606797749979,true,oak_log,0,0,0,gather_log_1,succeeded,false
+07-601-navigation,42075,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,3.1622776601683795,true,sweet_berries,0,0,0,pickup_21,succeeded,true
+08-602-navRetry,23767,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,6.082762530298219,false,wooden_axe,0,0,0,craft_wooden_axe,succeeded,false
+08-602-navRetry,61088,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,0,pickup_18,succeeded,true
+08-602-navRetry,78533,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2.23606797749979,true,oak_log,0,0,0,pickup_19,succeeded,true
+08-602-navRetry,87631,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,2,true,wooden_axe,0,0,0,craft_wooden_axe,failed,true
+08-602-navRetry,92110,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,2,true,wooden_axe,0,0,0,craft_wooden_axe,failed,true
+08-602-navRetry,96580,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,3,true,wooden_axe,0,0,,,,true
+10-604-combined,16426,help,gather_log_1,pickup,Failed: Did not pick up oak_log,3,true,oak_log,0,0,0,gather_log_1,succeeded,false
+10-604-combined,35342,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,5.0990195135927845,false,sweet_berries,0,0,0,pickup_31,succeeded,true
+11-606-base,27546,help,gather_log_1,reach,Failed: Could not reach the block,5.385164807134504,false,oak_log,0,0,0,gather_log_2,succeeded,false
+11-606-base,43580,project,gather_log_1,reach,Failed: Could not reach the block,8.246211251235321,false,oak_log,0,0,0,gather_log_1,succeeded,true
+11-606-base,79695,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,3.1622776601683795,true,wooden_axe,0,0,0,gather_log_1,failed,true
+11-606-base,87661,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2.23606797749979,true,oak_log,0,0,0,pickup_21,succeeded,true
+11-606-base,94940,project,craft_chest,reach,Failed: Could not reach the block,5.0990195135927845,false,chest,0,0,0,gather_log_1,succeeded,true
+11-606-base,106114,project,craft_wooden_axe,reach,Failed: Could not reach the block,5.0990195135927845,false,wooden_axe,0,0,0,craft_wooden_pickaxe,failed,true
+11-606-base,109418,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,4.123105625617661,true,wooden_pickaxe,0,0,0,craft_crafting_table,succeeded,true
+11-606-base,118464,project,gather_log_1,reach,Failed: Could not reach the block,9.055385138137417,false,oak_log,0,0,0,gather_log_1,succeeded,true
+11-606-base,129911,project,craft_wooden_axe,reach,Failed: Could not reach the block,9.486832980505138,false,wooden_axe,0,0,0,gather_log_1,succeeded,true
+12-605-retry,27721,help,gather_log_1,reach,Failed: Could not reach the block,5.385164807134504,false,oak_log,0,0,0,gather_log_2,succeeded,false
+12-605-retry,39855,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,3.1622776601683795,true,wooden_pickaxe,0,0,0,craft_wooden_pickaxe,failed,true
+12-605-retry,43141,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,3.1622776601683795,true,wooden_pickaxe,0,0,0,craft_wooden_pickaxe,succeeded,true
+13-601-retry,26871,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,4.123105625617661,true,sweet_berries,0,0,0,pickup_17,succeeded,true
+13-601-retry,32831,project,store_sweet_berries,reach,Failed: Could not reach the block,6.082762530298219,,sweet_berries,2,2,2,store_sweet_berries,succeeded,true
+13-601-retry,43935,project,store_sweet_berries,reach,Failed: Could not reach the block,7.0710678118654755,,sweet_berries,1,1,1,store_sweet_berries,succeeded,true
+14-602-rules,21647,project,craft_wooden_axe,reach,Failed: Could not reach the block,5.0990195135927845,false,wooden_axe,0,0,0,craft_wooden_axe,failed,false
+14-602-rules,25032,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,4.123105625617661,true,wooden_axe,0,0,0,craft_wooden_axe,failed,false
+14-602-rules,28315,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,4.123105625617661,true,wooden_axe,0,0,,,,false
+15-603-weights,19295,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,0,pickup_14,succeeded,false
+15-603-weights,28280,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,7.0710678118654755,false,wooden_pickaxe,0,0,0,craft_wooden_pickaxe,failed,false
+15-603-weights,31795,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,4.123105625617661,true,wooden_pickaxe,0,0,0,craft_wooden_pickaxe,succeeded,false
+15-603-weights,49523,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,1.4142135623730951,true,wooden_pickaxe,0,0,0,craft_wooden_pickaxe,succeeded,true
+16-604-rules,23496,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,5.0990195135927845,false,sweet_berries,0,0,0,pickup_31,succeeded,true
+16-604-rules,29558,project,store_sweet_berries,reach,Failed: Could not reach the block,7,,sweet_berries,2,2,2,store_sweet_berries,succeeded,true
+17-606-weights,19336,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,0,pickup_14,succeeded,false
+18-605-navigation,39973,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,3,true,wooden_pickaxe,0,0,0,craft_wooden_axe,failed,true
+18-605-navigation,43972,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,3,true,wooden_axe,0,0,0,gather_log_1,succeeded,true
+18-605-navigation,60837,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,0,pickup_18,succeeded,true
+19-601-navRetry,43362,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,4.123105625617661,true,sweet_berries,0,0,0,pickup_20,succeeded,true
+20-602-combined,19208,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,0,pickup_15,succeeded,false
+20-602-combined,42934,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,5,false,wooden_axe,0,0,0,craft_wooden_axe,succeeded,true
+20-602-combined,70364,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,0,pickup_19,succeeded,true
+21-603-base,22353,project,craft_wooden_pickaxe,reach,Failed: Could not reach the block,6.082762530298219,false,wooden_pickaxe,0,0,0,gather_log_1,succeeded,false
+21-603-base,33190,project,craft_chest,reach,Failed: Could not reach the block,5.385164807134504,false,chest,0,0,0,craft_wooden_axe,failed,false
+21-603-base,35231,project,craft_wooden_axe,reach,Failed: Could not reach the block,4.123105625617661,false,wooden_axe,0,0,0,gather_log_1,succeeded,false
+21-603-base,47236,project,craft_wooden_pickaxe,reach,Failed: Could not reach the block,7.615773105863909,false,wooden_pickaxe,0,0,0,gather_log_1,failed,false
+21-603-base,49427,project,gather_log_1,reach,Failed: Could not reach the block,5,false,oak_log,0,0,0,gather_log_1,succeeded,false
+21-603-base,73576,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2.23606797749979,true,oak_log,0,0,0,craft_crafting_table,succeeded,false
+21-603-base,81655,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,2,true,wooden_pickaxe,0,0,0,pickup_19,succeeded,false
+21-603-base,103307,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,3.1622776601683795,true,wooden_pickaxe,0,0,0,craft_chest,succeeded,false
+21-603-base,122473,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2.23606797749979,true,oak_log,0,0,0,craft_crafting_table,succeeded,false
+21-603-base,147287,help,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,,,,false
+24-605-base,19411,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,0,pickup_14,succeeded,false
+24-605-base,43624,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,2.23606797749979,true,wooden_pickaxe,0,0,0,craft_wooden_axe,failed,true
+24-605-base,46906,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,2.23606797749979,true,wooden_axe,0,0,0,gather_log_1,failed,true
+24-605-base,49818,project,gather_log_1,reach,Failed: Could not reach the block,8.54400374531753,false,oak_log,0,0,0,gather_log_1,succeeded,true
+24-605-base,66026,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2.23606797749979,true,oak_log,0,0,0,pickup_18,succeeded,true
+25-601-rules,32447,project,store_sweet_berries,reach,Failed: Could not reach the block,6.082762530298219,,sweet_berries,1,1,1,store_sweet_berries,succeeded,true
+25-601-rules,45766,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,5.830951894845301,false,sweet_berries,0,0,0,pickup_20,succeeded,true
+25-601-rules,52185,project,store_sweet_berries,reach,Failed: Could not reach the block,9.055385138137417,,sweet_berries,3,3,3,store_sweet_berries,succeeded,true
+26-602-weights,38309,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,5,false,wooden_axe,0,0,0,craft_wooden_axe,failed,true
+26-602-weights,41952,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,4.242640687119285,true,wooden_axe,0,0,0,craft_wooden_axe,succeeded,true
+26-602-weights,79112,project,gather_log_1,pickup,Failed: Did not pick up oak_log,3,true,oak_log,0,0,0,pickup_19,succeeded,true
+26-602-weights,88015,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,4.123105625617661,true,wooden_axe,0,0,0,craft_wooden_axe,succeeded,true
+27-603-navigation,23990,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,6.082762530298219,false,wooden_pickaxe,0,0,0,gather_log_1,succeeded,false
+27-603-navigation,52285,project,gather_log_1,pickup,Failed: Did not pick up oak_log,3,true,oak_log,0,0,0,craft_wooden_pickaxe,succeeded,false
+28-604-retry,33212,project,store_sweet_berries,reach,Failed: Could not reach the block,5,,sweet_berries,1,1,1,store_sweet_berries,succeeded,true
+28-604-retry,40508,project,store_sweet_berries,reach,Failed: Could not reach the block,5.0990195135927845,,sweet_berries,1,1,1,store_sweet_berries,succeeded,true
+29-606-rules,24259,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,7.810249675906654,false,wooden_axe,0,0,0,craft_wooden_axe,failed,false
+29-606-rules,27525,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,3.605551275463989,true,wooden_axe,0,0,0,craft_wooden_axe,failed,false
+29-606-rules,30793,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,3.605551275463989,true,wooden_axe,0,0,,,,false
+31-601-combined,31021,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,4.47213595499958,false,sweet_berries,0,0,0,pickup_18,failed,true
+31-601-combined,36658,project,pickup_18,pickup,Failed: Did not pick up sweet_berries,2.00395142532548,true,sweet_berries,0,0,0,forage_berries,succeeded,true
+32-602-base,19118,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,0,pickup_14,succeeded,false
+32-602-base,26754,project,craft_wooden_axe,reach,Failed: Could not reach the block,7.0710678118654755,false,wooden_axe,0,0,0,gather_log_1,succeeded,false
+32-602-base,37600,project,craft_chest,reach,Failed: Could not reach the block,5.385164807134504,false,chest,0,0,0,craft_wooden_pickaxe,failed,false
+32-602-base,39655,project,craft_wooden_pickaxe,reach,Failed: Could not reach the block,4.123105625617661,false,wooden_pickaxe,0,0,0,gather_log_1,succeeded,false
+32-602-base,51661,project,craft_wooden_axe,reach,Failed: Could not reach the block,7.615773105863909,false,wooden_axe,0,0,0,gather_log_1,failed,false
+32-602-base,53826,project,gather_log_1,reach,Failed: Could not reach the block,5,false,oak_log,0,0,0,gather_log_1,succeeded,false
+32-602-base,79205,project,craft_wooden_axe,reach,Failed: Could not reach the block,9.219544457292887,false,wooden_axe,0,0,0,craft_oak_planks,succeeded,false
+32-602-base,95931,project,gather_log_1,pickup,Failed: Did not pick up oak_log,7,false,oak_log,0,0,0,pickup_20,succeeded,false
+32-602-base,108387,project,gather_log_1,reach,Failed: Could not reach the block,8,false,oak_log,0,0,0,gather_log_1,failed,false
+32-602-base,116046,project,gather_log_1,pickup,Failed: Did not pick up oak_log,4,true,oak_log,0,0,0,pickup_21,succeeded,false
+32-602-base,127986,project,store_wooden_axe,reach,Failed: Could not reach the block,11.704699910719626,,wooden_axe,1,1,1,craft_wooden_axe,succeeded,false
+32-602-base,148925,project,explore_south,navigation,Failed: No walkable route found,14,,wooden_axe,2,2,,,,false
+33-603-retry,22386,project,craft_wooden_pickaxe,reach,Failed: Could not reach the block,6.082762530298219,false,wooden_pickaxe,0,0,0,craft_wooden_pickaxe,succeeded,false
+34-604-navigation,6600,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,8.54400374531753,false,sweet_berries,0,0,0,pickup_16,succeeded,false
+34-604-navigation,40812,project,forage_berries,pickup,Failed: Did not pick up sweet_berries,3.605551275463989,true,sweet_berries,0,0,0,pickup_34,succeeded,true
+37-601-weights,15210,help,gather_log_1,pickup,Failed: Did not pick up oak_log,2.23606797749979,true,oak_log,0,0,0,gather_log_1,succeeded,false
+38-602-navigation,37609,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,5,false,wooden_axe,0,0,0,craft_wooden_pickaxe,failed,true
+38-602-navigation,41229,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,4.242640687119285,true,wooden_pickaxe,0,0,0,gather_log_1,succeeded,true
+38-602-navigation,63817,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2,true,oak_log,0,0,0,craft_wooden_axe,succeeded,true
+38-602-navigation,83587,project,gather_log_1,pickup,Failed: Did not pick up oak_log,1,true,oak_log,0,0,0,pickup_19,failed,true
+38-602-navigation,87922,project,pickup_19,pickup,Failed: Did not pick up oak_log,2.129190946565307,true,oak_log,0,0,0,gather_log_1,succeeded,true
+38-602-navigation,123544,project,gather_log_1,pickup,Failed: Did not pick up oak_log,4.47213595499958,false,oak_log,0,0,0,pickup_22,succeeded,true
+39-603-navRetry,33639,help,gather_log_1,pickup,Failed: Did not pick up oak_log,5.385164807134504,false,oak_log,0,0,0,gather_log_1,succeeded,false
+39-603-navRetry,44068,project,craft_wooden_pickaxe,noOutput,Failed: Crafting did not produce the item,2,true,wooden_pickaxe,0,0,0,craft_wooden_pickaxe,succeeded,true
+40-604-base,36759,project,store_sweet_berries,reach,Failed: Could not reach the block,6.324555320336759,,sweet_berries,1,1,1,explore_east,succeeded,true
+40-604-base,48628,project,explore_east,navigation,Failed: No walkable route found,14,,sweet_berries,1,1,1,explore_north,succeeded,true
+41-606-retry,27635,help,gather_log_1,reach,Failed: Could not reach the block,5.385164807134504,false,oak_log,0,0,0,gather_log_2,succeeded,false
+41-606-retry,39399,project,craft_wooden_axe,noOutput,Failed: Crafting did not produce the item,4.242640687119285,true,wooden_axe,0,0,0,craft_wooden_axe,succeeded,true
+41-606-retry,46882,project,gather_log_1,reach,Failed: Could not reach the block,8.246211251235321,false,oak_log,0,0,0,gather_log_1,failed,true
+41-606-retry,54595,project,gather_log_1,pickup,Failed: Did not pick up oak_log,4.123105625617661,true,oak_log,0,0,0,pickup_17,succeeded,true
+41-606-retry,72218,project,gather_log_1,pickup,Failed: Did not pick up oak_log,2.23606797749979,true,oak_log,0,0,0,pickup_18,succeeded,true
+41-606-retry,93865,project,store_wooden_axe,reach,Failed: Could not reach the block,11.045361017187261,,wooden_axe,1,1,1,store_wooden_axe,succeeded,true
+42-605-rules,27698,help,gather_log_1,reach,Failed: Could not reach the block,5.385164807134504,false,oak_log,0,0,0,gather_log_2,succeeded,false

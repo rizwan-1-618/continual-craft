@@ -1,0 +1,998 @@
+{
+  "base": "4a0aeefae84eb51b6902d143cbd1431ec1b8fd8d6b8951bd9d4f8bc947bb2937",
+  "candidate": "84057c93a4a6f951e16899b8eb8dd28b65223d822c729f4768e49ad850aa74d6",
+  "testSha256": "3883c67dedd0c1a0a0b58ed490511f8a6a0c4543ebffea66e53bed199f186e21",
+  "summaries": [
+    {
+      "policy": "baseline",
+      "cases": 648,
+      "successes": 493,
+      "steps": 21650,
+      "extraCrafts": 72,
+      "wrongTools": 0,
+      "helpCases": 288,
+      "delivered": 287,
+      "byTask": {
+        "bread": {
+          "cases": 72,
+          "successes": 32,
+          "steps": 3430,
+          "extraCrafts": 8,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "chest": {
+          "cases": 72,
+          "successes": 27,
+          "steps": 3762,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "crafting_table": {
+          "cases": 72,
+          "successes": 56,
+          "steps": 2658,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "log": {
+          "cases": 72,
+          "successes": 63,
+          "steps": 1731,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 31
+        },
+        "planks": {
+          "cases": 72,
+          "successes": 64,
+          "steps": 1639,
+          "extraCrafts": 12,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "stick": {
+          "cases": 72,
+          "successes": 64,
+          "steps": 1647,
+          "extraCrafts": 40,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "sweet_berries": {
+          "cases": 72,
+          "successes": 64,
+          "steps": 1503,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "wooden_axe": {
+          "cases": 72,
+          "successes": 64,
+          "steps": 2529,
+          "extraCrafts": 8,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "wooden_pickaxe": {
+          "cases": 72,
+          "successes": 59,
+          "steps": 2751,
+          "extraCrafts": 4,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        }
+      },
+      "byCondition": {
+        "add": {
+          "cases": 72,
+          "successes": 66,
+          "steps": 1957,
+          "extraCrafts": 4,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "fresh": {
+          "cases": 72,
+          "successes": 54,
+          "steps": 2412,
+          "extraCrafts": 4,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "pickup": {
+          "cases": 72,
+          "successes": 58,
+          "steps": 2240,
+          "extraCrafts": 4,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "remove": {
+          "cases": 72,
+          "successes": 54,
+          "steps": 2715,
+          "extraCrafts": 1,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "retry": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1040,
+          "extraCrafts": 16,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "sequence": {
+          "cases": 72,
+          "successes": 57,
+          "steps": 3754,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "setup": {
+          "cases": 72,
+          "successes": 0,
+          "steps": 4608,
+          "extraCrafts": 39,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "supplied": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 496,
+          "extraCrafts": 4,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "worksite": {
+          "cases": 72,
+          "successes": 60,
+          "steps": 2428,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 71
+        }
+      }
+    },
+    {
+      "policy": "general",
+      "cases": 648,
+      "successes": 636,
+      "steps": 14963,
+      "extraCrafts": 22,
+      "wrongTools": 13,
+      "helpCases": 288,
+      "delivered": 288,
+      "byTask": {
+        "bread": {
+          "cases": 72,
+          "successes": 70,
+          "steps": 1425,
+          "extraCrafts": 22,
+          "wrongTools": 10,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "chest": {
+          "cases": 72,
+          "successes": 69,
+          "steps": 2793,
+          "extraCrafts": 0,
+          "wrongTools": 2,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "crafting_table": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 1883,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "log": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1170,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "planks": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1025,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "stick": {
+          "cases": 72,
+          "successes": 69,
+          "steps": 1185,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "sweet_berries": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 1044,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "wooden_axe": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 2196,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "wooden_pickaxe": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 2242,
+          "extraCrafts": 0,
+          "wrongTools": 1,
+          "helpCases": 32,
+          "delivered": 32
+        }
+      },
+      "byCondition": {
+        "add": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1241,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "fresh": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 1573,
+          "extraCrafts": 0,
+          "wrongTools": 1,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "pickup": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1539,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "remove": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1947,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "retry": {
+          "cases": 72,
+          "successes": 69,
+          "steps": 1148,
+          "extraCrafts": 22,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "sequence": {
+          "cases": 72,
+          "successes": 70,
+          "steps": 2776,
+          "extraCrafts": 0,
+          "wrongTools": 1,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "setup": {
+          "cases": 72,
+          "successes": 66,
+          "steps": 2482,
+          "extraCrafts": 0,
+          "wrongTools": 10,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "supplied": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 468,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "worksite": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1789,
+          "extraCrafts": 0,
+          "wrongTools": 1,
+          "helpCases": 72,
+          "delivered": 72
+        }
+      }
+    },
+    {
+      "policy": "noRecall",
+      "cases": 648,
+      "successes": 636,
+      "steps": 14964,
+      "extraCrafts": 22,
+      "wrongTools": 13,
+      "helpCases": 288,
+      "delivered": 288,
+      "byTask": {
+        "bread": {
+          "cases": 72,
+          "successes": 70,
+          "steps": 1426,
+          "extraCrafts": 22,
+          "wrongTools": 10,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "chest": {
+          "cases": 72,
+          "successes": 69,
+          "steps": 2793,
+          "extraCrafts": 0,
+          "wrongTools": 2,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "crafting_table": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 1883,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "log": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1170,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "planks": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1025,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "stick": {
+          "cases": 72,
+          "successes": 69,
+          "steps": 1185,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "sweet_berries": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 1044,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "wooden_axe": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 2196,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "wooden_pickaxe": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 2242,
+          "extraCrafts": 0,
+          "wrongTools": 1,
+          "helpCases": 32,
+          "delivered": 32
+        }
+      },
+      "byCondition": {
+        "add": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1242,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "fresh": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 1573,
+          "extraCrafts": 0,
+          "wrongTools": 1,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "pickup": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1539,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "remove": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1947,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "retry": {
+          "cases": 72,
+          "successes": 69,
+          "steps": 1148,
+          "extraCrafts": 22,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "sequence": {
+          "cases": 72,
+          "successes": 70,
+          "steps": 2776,
+          "extraCrafts": 0,
+          "wrongTools": 1,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "setup": {
+          "cases": 72,
+          "successes": 66,
+          "steps": 2482,
+          "extraCrafts": 0,
+          "wrongTools": 10,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "supplied": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 468,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "worksite": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1789,
+          "extraCrafts": 0,
+          "wrongTools": 1,
+          "helpCases": 72,
+          "delivered": 72
+        }
+      }
+    },
+    {
+      "policy": "noHistory",
+      "cases": 648,
+      "successes": 554,
+      "steps": 19291,
+      "extraCrafts": 22,
+      "wrongTools": 1,
+      "helpCases": 288,
+      "delivered": 286,
+      "byTask": {
+        "bread": {
+          "cases": 72,
+          "successes": 62,
+          "steps": 1822,
+          "extraCrafts": 22,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "chest": {
+          "cases": 72,
+          "successes": 62,
+          "steps": 3120,
+          "extraCrafts": 0,
+          "wrongTools": 1,
+          "helpCases": 32,
+          "delivered": 31
+        },
+        "crafting_table": {
+          "cases": 72,
+          "successes": 56,
+          "steps": 2820,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "log": {
+          "cases": 72,
+          "successes": 64,
+          "steps": 1593,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "planks": {
+          "cases": 72,
+          "successes": 61,
+          "steps": 1584,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "stick": {
+          "cases": 72,
+          "successes": 64,
+          "steps": 1440,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "sweet_berries": {
+          "cases": 72,
+          "successes": 63,
+          "steps": 1486,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "wooden_axe": {
+          "cases": 72,
+          "successes": 62,
+          "steps": 2668,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 31
+        },
+        "wooden_pickaxe": {
+          "cases": 72,
+          "successes": 60,
+          "steps": 2758,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        }
+      },
+      "byCondition": {
+        "add": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1319,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "fresh": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 1666,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "pickup": {
+          "cases": 72,
+          "successes": 71,
+          "steps": 1651,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "remove": {
+          "cases": 72,
+          "successes": 69,
+          "steps": 2032,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 70
+        },
+        "retry": {
+          "cases": 72,
+          "successes": 4,
+          "steps": 4407,
+          "extraCrafts": 22,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "sequence": {
+          "cases": 72,
+          "successes": 66,
+          "steps": 3051,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "setup": {
+          "cases": 72,
+          "successes": 57,
+          "steps": 2847,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "supplied": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 468,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "worksite": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1850,
+          "extraCrafts": 0,
+          "wrongTools": 1,
+          "helpCases": 72,
+          "delivered": 72
+        }
+      }
+    },
+    {
+      "policy": "teacher",
+      "cases": 648,
+      "successes": 648,
+      "steps": 14163,
+      "extraCrafts": 0,
+      "wrongTools": 0,
+      "helpCases": 288,
+      "delivered": 288,
+      "byTask": {
+        "bread": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1263,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "chest": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 2579,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "crafting_table": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1809,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "log": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1162,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "planks": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1019,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "stick": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1035,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "sweet_berries": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 976,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "wooden_axe": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 2148,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        },
+        "wooden_pickaxe": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 2172,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 32,
+          "delivered": 32
+        }
+      },
+      "byCondition": {
+        "add": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1207,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "fresh": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1520,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "pickup": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1511,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "remove": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1904,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "retry": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 999,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "sequence": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 2638,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "setup": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 2176,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "supplied": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 468,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 0,
+          "delivered": 0
+        },
+        "worksite": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 1740,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        }
+      }
+    }
+  ],
+  "paired": {
+    "both": 488,
+    "gained": 148,
+    "lost": 5,
+    "neither": 7
+  },
+  "recorded": {
+    "episodes": 90,
+    "decisions": 2424,
+    "covered": 210,
+    "excluded": 87,
+    "eligible": 123,
+    "recorded": {
+      "storesWhenEligible": 34,
+      "craftsWhenCovered": 55,
+      "wrongTools": 8,
+      "wrongToolsWhileRecipeExcluded": 8,
+      "matchesRecording": 2424
+    },
+    "baseline": {
+      "storesWhenEligible": 72,
+      "craftsWhenCovered": 33,
+      "wrongTools": 3,
+      "wrongToolsWhileRecipeExcluded": 3,
+      "matchesRecording": 2078
+    },
+    "general": {
+      "storesWhenEligible": 123,
+      "craftsWhenCovered": 30,
+      "wrongTools": 33,
+      "wrongToolsWhileRecipeExcluded": 33,
+      "matchesRecording": 1601
+    }
+  },
+  "stress": {
+    "sha256": "a9874862238c9d57d5d9ab27bb9e927a147a81852a45ad07f646c631d9d4ee7e",
+    "scores": [
+      {
+        "policy": "baseline",
+        "normal": {
+          "cases": 72,
+          "successes": 36,
+          "steps": 5452,
+          "extraCrafts": 140,
+          "wrongTools": 1,
+          "helpCases": 72,
+          "delivered": 40
+        },
+        "retry": {
+          "cases": 72,
+          "successes": 36,
+          "steps": 5422,
+          "extraCrafts": 145,
+          "wrongTools": 2,
+          "helpCases": 72,
+          "delivered": 40
+        },
+        "lostWithFault": 2,
+        "gainedWithFault": 2,
+        "faultTriggered": 40
+      },
+      {
+        "policy": "general",
+        "normal": {
+          "cases": 72,
+          "successes": 49,
+          "steps": 3954,
+          "extraCrafts": 6,
+          "wrongTools": 3,
+          "helpCases": 72,
+          "delivered": 62
+        },
+        "retry": {
+          "cases": 72,
+          "successes": 56,
+          "steps": 3879,
+          "extraCrafts": 11,
+          "wrongTools": 7,
+          "helpCases": 72,
+          "delivered": 62
+        },
+        "lostWithFault": 2,
+        "gainedWithFault": 9,
+        "faultTriggered": 62
+      },
+      {
+        "policy": "teacher",
+        "normal": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 2391,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "retry": {
+          "cases": 72,
+          "successes": 72,
+          "steps": 2593,
+          "extraCrafts": 0,
+          "wrongTools": 0,
+          "helpCases": 72,
+          "delivered": 72
+        },
+        "lostWithFault": 0,
+        "gainedWithFault": 0,
+        "faultTriggered": 72
+      }
+    ]
+  }
+}

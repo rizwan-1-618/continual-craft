@@ -5,21 +5,26 @@ import pathfinding from 'mineflayer-pathfinder'
 import { createGameplay, type Worksite } from './gameplay.ts'
 import { chooseAction, interpretHelp } from './planner.ts'
 import { openRepairMemory, type Repair } from './repairs.ts'
-import { benchmarkHelp, sendBenchmarkEvent, type BenchmarkBotConfig } from './benchmark-protocol.ts'
+import { benchmarkHelp, sendBenchmarkEvent, usesOpenAIPlanner, type BenchmarkBotConfig } from './benchmark-protocol.ts'
 import { chooseRuleAction } from './rule-planner.ts'
-import type { TrainingDecision, TrainingObjective, TrainingPhase, TrainingTransition } from './training-data.ts'
+import { defaultRecoveryCheckpoint, loadRecoveryPlanner } from './recovery-model.ts'
+import { openOnlinePolicy } from './online-learner.ts'
+import type { DecisionContext, TrainingDecision, TrainingObjective, TrainingPhase, TrainingTransition } from './training-data.ts'
 
 const owner = process.env.BOT_OWNER
-const botName = 'AgentTestBot'
 const benchmark = process.send && process.env.PHASE4_CONFIG
   ? JSON.parse(process.env.PHASE4_CONFIG) as BenchmarkBotConfig
   : undefined
+const botName = benchmark?.agentName ?? 'AgentTestBot'
 const port = benchmark?.port ?? 25566
 if (!owner || !/^[A-Za-z0-9_]{3,16}$/.test(owner) || owner.toLowerCase() === botName.toLowerCase()) {
   console.error('Set BOT_OWNER to your Minecraft Java username in .env.')
   process.exit(1)
 }
 
+const online = benchmark?.policy === 'online' ? openOnlinePolicy(benchmark.online) : undefined
+const learnedPlanner = benchmark?.policy === 'learned'
+  ? loadRecoveryPlanner(benchmark.checkpointPath ?? defaultRecoveryCheckpoint) : online?.choose
 const bot = mineflayer.createBot({
   host: '127.0.0.1',
   port,
@@ -34,11 +39,16 @@ bot.loadPlugin(pathfinding.pathfinder)
 const apiKey = process.env.OPENAI_API_KEY?.trim()
 const model = process.env.OPENAI_MODEL?.trim() || 'gpt-6-luna'
 const ruleBased = benchmark?.policy === 'rule_based'
-const modelPlanner = apiKey ? {
+const usesLocalPlanner = ruleBased || Boolean(learnedPlanner)
+const modelPlanner = apiKey && (!benchmark || usesOpenAIPlanner(benchmark.policy)) ? {
   choose: chooseAction.bind(undefined, apiKey, model),
   help: interpretHelp.bind(undefined, apiKey, model),
 } : undefined
-const gameplay = createGameplay(bot)
+const gameplay = createGameplay(bot, { verifiedAccess: online?.verifiedAccess, recheckStock: online?.recheckStock })
+if (online && benchmark?.online?.controls) {
+  sendBenchmarkEvent({ type: 'evaluation_controls', rules: online.rules,
+    verifiedAccess: online.verifiedAccess, recheckStock: online.recheckStock })
+}
 const repairs = openRepairMemory(benchmark?.memoryFile ?? 'test-server/agent-repairs.json', !benchmark || benchmark.learnRepairs)
 type Outcome = { action: string; result: string }
 const recent: Outcome[] = []
@@ -55,6 +65,7 @@ let helpDescription = ''
 let freshReplanPending = false
 let firstDepositReported = false
 let trainingSegment = 0
+let remainingRouteProbes = benchmark?.probeRoute ? 2 : 0
 let checkpoint: { goal: string; site: Worksite; progress: Outcome[] } | undefined
 let recovery: {
   goal: string
@@ -79,10 +90,10 @@ function hintsFor(changes: NonNullable<typeof recovery>['changes']) {
 
 type GameplayObservation = ReturnType<typeof gameplay.observe>
 
-function captureTrainingDecision(
+function describeDecision(
   segment: number, phase: TrainingPhase, objective: TrainingObjective,
-  state: GameplayObservation['state'], actions: GameplayObservation['actions'], selected: string, history: Outcome[],
-): TrainingDecision {
+  state: GameplayObservation['state'], actions: GameplayObservation['actions'], history: Outcome[],
+): DecisionContext {
   const changes = phase === 'project' ? recovery?.changes : undefined
   return {
     segment, phase, objective: { item: objective.item, quantity: objective.quantity },
@@ -92,7 +103,6 @@ function captureTrainingDecision(
       returned: changes.returned, craftingTable: changes.craftingTable, supplyChest: changes.supplyChest,
       berrySource: changes.berrySource,
     } : undefined,
-    selected,
     candidates: actions.map(({ id, description, produces, withinReach, usesCraftingTable, distance }) => ({
       id, produces, withinReach, usesCraftingTable, distance,
       triedRecently: history.some(outcome => outcome.action === description),
@@ -104,7 +114,9 @@ function captureTrainingDecision(
 function recordTrainingOutcome(decision: TrainingDecision | undefined, outcome: TrainingTransition['outcome']) {
   if (!decision) return
   const after = gameplay.trainingObservation(decision.phase === 'project' ? decision.objective.item : undefined)
-  sendBenchmarkEvent({ type: 'training_transition', transition: { ...decision, after, outcome } })
+  const transition = { ...decision, after, outcome }
+  online?.observe(transition)
+  if (benchmark?.recordTraining) sendBenchmarkEvent({ type: 'training_transition', transition })
 }
 
 async function runAutoplay(signal: AbortSignal) {
@@ -150,28 +162,49 @@ async function runAutoplay(signal: AbortSignal) {
         await once(signal, 'abort')
         return
       }
-      const canUseMemory = !benchmark || benchmark.policy === 'checkpoint_memory'
       const decidingAt = performance.now()
-      const plan = ruleBased && benchmark ? {
-        goal: currentGoal,
-        action: chooseRuleAction(actions, recent, {
+      let decision: DecisionContext | undefined
+      let goal = currentGoal
+      let selectedId: string | undefined
+      const probe = remainingRouteProbes > 0 && benchmark?.probeRoute
+        ? actions.find(action => action.id === `explore_${benchmark.probeRoute}`) : undefined
+      if (probe) {
+        selectedId = probe.id
+      } else if (learnedPlanner && benchmark) {
+        decision = describeDecision(segment, 'project', benchmark.stock, state, actions, recent)
+        selectedId = learnedPlanner(decision)
+        if (!selectedId && online && online.rules !== 'legacy') {
+          throw new Error('Order blocked. No eligible skill or interaction retry remains for ' + decision.objective.item)
+        }
+      } else if (ruleBased && benchmark) {
+        selectedId = chooseRuleAction(actions, recent, {
           item: benchmark.stock.item, project: true, inventory: state.inventory, craftingTable: state.craftingTable,
-        })?.id,
-      } : await modelPlanner!.choose({
-        state, currentGoal, recent, recovery, objective: benchmark?.stock,
-        repairHints: canUseMemory && recovery ? hintsFor(recovery.changes) : undefined,
-      }, actions.map(({ id, description }) => ({ id, description })), signal)
+        })?.id
+      } else {
+        const canUseMemory = !benchmark || benchmark.policy === 'checkpoint_memory'
+        const plan = await modelPlanner!.choose({
+          state, currentGoal, recent, recovery, objective: benchmark?.stock,
+          repairHints: canUseMemory && recovery ? hintsFor(recovery.changes) : undefined,
+        }, actions.map(({ id, description }) => ({ id, description })), signal)
+        selectedId = plan.action
+        goal = plan.goal
+      }
       signal.throwIfAborted()
       sendBenchmarkEvent({ type: 'decision', phase: 'project', durationMs: performance.now() - decidingAt })
 
-      const selected = actions.find(({ id }) => id === plan.action)
+      const selected = actions.find(({ id }) => id === selectedId)
       action = gameplay.meal() ?? selected
       if (!action) throw new Error('That action is no longer available')
-      if (benchmark?.recordTraining && action === selected) {
-        training = captureTrainingDecision(segment, 'project', benchmark.stock, state, actions, action.id, recent)
+      if (benchmark && (benchmark.recordTraining || online) && action === selected) {
+        decision ??= describeDecision(segment, 'project', benchmark.stock, state, actions, recent)
+        training = { ...decision, selected: action.id }
+        if (action === probe) {
+          training.routeProbe = true
+          remainingRouteProbes--
+        }
       }
-      if (!benchmark && currentGoal !== plan.goal && (!recovery || recovery.turnsLeft < 8 || !currentGoal)) {
-        currentGoal = plan.goal
+      if (!benchmark && currentGoal !== goal && (!recovery || recovery.turnsLeft < 8 || !currentGoal)) {
+        currentGoal = goal
         console.log(`Goal: ${currentGoal}`)
       }
     }
@@ -207,6 +240,7 @@ async function runAutoplay(signal: AbortSignal) {
       signal.throwIfAborted()
       result = `Failed: ${error instanceof Error ? error.message : 'game action failed'}`
       failures++
+      if (training?.routeProbe) remainingRouteProbes = 0
     }
     signal.throwIfAborted()
     console.log(`${action.id}: ${result}`)
@@ -273,11 +307,16 @@ async function fulfillHelp(username: string, message: string, signal: AbortSigna
       const failures = new Set(helpHistory.filter(({ result }) => result.startsWith('Failed')).map(({ action }) => action))
       const untried = available.filter(action => !failures.has(action.description))
       const preferred = untried.length ? untried : available
+      let decision: DecisionContext | undefined
       const direct = preferred.find(action => action.withinReach && action.produces && gameplay.matchesItem(action.produces, item))
       if (direct) action = direct
       else {
         const decidingAt = performance.now()
-        if (ruleBased) {
+        if (learnedPlanner) {
+          decision = describeDecision(segment, 'help', request, state, preferred, helpHistory)
+          const selectedId = learnedPlanner(decision)
+          action = preferred.find(({ id }) => id === selectedId)
+        } else if (ruleBased) {
           action = chooseRuleAction(preferred, helpHistory, { item, project: false, inventory: state.inventory })
         } else {
           const plan = await modelPlanner!.choose({
@@ -289,29 +328,28 @@ async function fulfillHelp(username: string, message: string, signal: AbortSigna
         deadline.throwIfAborted()
         sendBenchmarkEvent({ type: 'decision', phase: 'help', durationMs: performance.now() - decidingAt })
       }
-      if (benchmark?.recordTraining && action) {
-        training = captureTrainingDecision(segment, 'help', request, state, preferred, action.id, helpHistory)
+      if ((benchmark?.recordTraining || online) && action) {
+        decision ??= describeDecision(segment, 'help', request, state, preferred, helpHistory)
+        training = { ...decision, selected: action.id }
       }
     }
 
     deadline.throwIfAborted()
     if (!action) throw new Error('No action is available to help')
+    let result: string
     try {
-      const result = await action.run(deadline)
+      result = await action.run(deadline)
       deadline.throwIfAborted()
-      recordTrainingOutcome(training, 'succeeded')
-      recordOutcome(helpHistory, action.description, result)
-      console.log(`Help ${action.id}: ${result}`)
-      sendBenchmarkEvent({ type: 'action', phase: 'help', id: action.id, result, success: true })
     } catch (error) {
       if (deadline.aborted) recordTrainingOutcome(training, 'cancelled')
       deadline.throwIfAborted()
-      const result = `Failed: ${error instanceof Error ? error.message : 'action failed'}`
-      recordOutcome(helpHistory, action.description, result)
-      console.log(`Help ${action.id}: ${result}`)
-      recordTrainingOutcome(training, 'failed')
-      sendBenchmarkEvent({ type: 'action', phase: 'help', id: action.id, result, success: false })
+      result = `Failed: ${error instanceof Error ? error.message : 'action failed'}`
     }
+    const success = !result.startsWith('Failed:')
+    recordTrainingOutcome(training, success ? 'succeeded' : 'failed')
+    recordOutcome(helpHistory, action.description, result)
+    console.log(`Help ${action.id}: ${result}`)
+    sendBenchmarkEvent({ type: 'action', phase: 'help', id: action.id, result, success })
   }
 
   const ready = Math.min(quantity, gameplay.availableItemCount(item))
@@ -325,7 +363,7 @@ async function fulfillHelp(username: string, message: string, signal: AbortSigna
 }
 
 function startHelp(username: string, message: string) {
-  if (!modelPlanner && !ruleBased) {
+  if (!modelPlanner && !usesLocalPlanner) {
     bot.chat('Help needs an OpenAI key in the local .env file and a bot restart.')
     return
   }
@@ -377,7 +415,7 @@ async function startAutoplay() {
     bot.chat('I am already playing on my own.')
     return
   }
-  if (!modelPlanner && !ruleBased) {
+  if (!modelPlanner && !usesLocalPlanner) {
     bot.chat('Autoplay needs an OpenAI key in the local .env file and a bot restart.')
     return
   }
@@ -450,7 +488,7 @@ bot.once('spawn', () => {
     return false
   }
   if (!checkGameMode()) return
-  bot.on('game', checkGameMode)
+  bot.on('game', () => { checkGameMode() })
 
   gameplay.configureMovement()
   console.log(`${bot.username} joined 127.0.0.1:${port}. Commands are enabled for ${owner}.`)

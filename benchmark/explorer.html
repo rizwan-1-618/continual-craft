@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLA-Craft · Survival benchmark</title>
+<style>
+  :root { color-scheme: light dark; --paper:light-dark(#f9faf7,#151916); --ink:light-dark(#182623,#edf5ed);
+    --muted:light-dark(#50605c,#b7c9c3); --line:light-dark(#ced8d1,#404d47); --ok:light-dark(#125d46,#a2e4c6);
+    --bad:light-dark(#993d1c,#ffbf90); --neutral:light-dark(#23434c,#b7dcf2); --tile:light-dark(#fff,#1e2621) }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.5 system-ui,sans-serif }
+  main { max-width:69rem; margin:auto; padding:clamp(1rem,4vw,3.5rem) }
+  h1,h2,h3,p,dl { margin:0 }
+  h1 { font-size:clamp(1.95rem,4.6vw,3.7rem); line-height:1.08; letter-spacing:-.046em; margin:.4rem 0 .9rem }
+  h2 { font-size:clamp(1.35rem,3vw,1.85rem); letter-spacing:-.035em; margin-bottom:.25rem }
+  h3 { font-size:1rem }
+  p { color:var(--muted); max-width:75ch }
+  .tag { text-transform:uppercase; font-size:.76rem; font-weight:700; letter-spacing:.12em; color:var(--ok) }
+  section,footer { margin-top:2rem; padding-top:1.4rem; border-top:1px solid var(--line) }
+  label { font-size:.86rem; color:var(--muted); font-weight:600; display:grid; gap:.25rem; max-width:100% }
+  .controls,footer { display:flex; flex-wrap:wrap; gap:.9rem 1.3rem }
+  .controls { margin:1.2rem 0 }
+  select,button { font:inherit; color:var(--ink); background:var(--tile); border-radius:.4rem; min-height:44px }
+  select { font-size:1rem; border:1px solid var(--line); padding:.4rem .6rem; max-width:100% }
+  button { cursor:pointer; border:0; width:100%; font-weight:600; padding:.25rem }
+  button[aria-pressed=true] { box-shadow:0 0 0 2px inset currentColor }
+  button:hover { text-decoration:underline }
+  .table { overflow-x:auto; padding-bottom:.35rem }
+  table { border-collapse:collapse; width:100%; font-size:.91rem; font-variant-numeric:tabular-nums }
+  th,td { padding:.3rem; text-align:center; white-space:nowrap }
+  th { font-weight:600 }
+  th:first-child { text-align:left; padding-left:0 }
+  thead th { color:var(--muted); font-size:.85rem }
+  tbody tr.group th,tbody tr.group td,tfoot th,tfoot td { border-top:1px solid var(--line) }
+  tfoot td { font-weight:650; padding-top:.65rem }
+  .pass,.miss,.neutral { color:var(--tone); background:color-mix(in srgb,var(--tone) 10%,var(--tile)) }
+  .pass { --tone:var(--ok) } .miss { --tone:var(--bad) } .neutral { --tone:var(--neutral) }
+  .meta,dt { font-size:.85rem; color:var(--muted) }
+  article { background:var(--tile); border:1px solid var(--line); border-radius:.6rem; margin:1rem 0; padding:1.15rem }
+  article > * + * { margin-top:.75rem }
+  dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:.75rem }
+  dd { font-size:1.08rem; font-weight:600; margin:0; font-variant-numeric:tabular-nums }
+  #retention { margin:.35rem 0 .6rem; color:var(--ink); font-variant-numeric:tabular-nums }
+  #shadow:empty { display:none }
+  details { border-top:1px solid var(--line); padding-top:.85rem }
+  summary { cursor:pointer; font-weight:600 }
+  #trips details { margin:1rem 0 }
+  #trips table { margin-top:.75rem }
+  details p,details dl { margin-top:.7rem }
+  details dl { grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr)) }
+  .route { display:grid; grid-template-columns:repeat(8,minmax(1.45rem,1fr)); gap:.24rem }
+  .route span { padding:.35rem 0; border-radius:.24rem; font-variant-numeric:tabular-nums; text-align:center; font-weight:600 }
+  .rounds { display:grid; align-items:center; grid-template-columns:minmax(7rem,auto) 1fr minmax(8rem,auto); gap:.55rem 1rem; margin:1rem 0 }
+  code { overflow-wrap:anywhere; color:var(--muted); font-size:.8rem }
+  a { text-underline-offset:.2rem; color:var(--ok) }
+  @media (max-width:680px) {
+    .rounds { grid-template-columns:1fr auto; gap:.4rem .5rem }
+    .route { grid-column:1 / -1; margin-bottom:.5rem }
+    .checks { grid-column:2; text-align:right; font-size:.88rem }
+    th,td { padding:.22rem; font-size:.82rem }
+    th:first-child { position:sticky; left:0; background:var(--paper) }
+    .controls label { flex:1 1 16rem }
+  }
+</style>
+<main>
+  <header>
+    <div class="tag">CLA-Craft &nbsp; / &nbsp; Survival benchmark</div>
+    <h1>What did the agent retain?</h1>
+    <p>Two copies of the same model learned the tasks in opposite orders. Each saved version then faced the same eight cases in fresh worlds, with learning frozen.</p>
+  </header>
+  <noscript>Enable JavaScript for the interactive tables, or open trials.csv for the recorded observations.</noscript>
+  <section>
+    <h2>Compare the same world across checkpoints</h2>
+    <p>A pass needs the full chest order, a verified log delivery and a return to work within 150 seconds. Select any result to inspect the trial.</p>
+    <div class="controls">
+      <label>Training order
+        <select id="order"><option value="berries-first">Berries then axes</option><option value="axes-first">Axes then berries</option></select>
+      </label>
+      <label>Stored examples during evaluation
+        <select id="recall"><option value="full">Retrieval enabled</option><option value="weights">Retrieval disabled</option></select>
+      </label>
+    </div>
+    <div class="table"><table id="matrix" aria-label="Joint completion for each matched world"></table></div>
+    <p class="meta">✓ Elapsed seconds on success &nbsp; · &nbsp; × Final stock against the order on a miss &nbsp; · &nbsp; T0 repeats measure variation with identical weights.</p>
+    <p id="retention" aria-live="polite"></p>
+    <p class="meta" id="shadow"></p>
+    <article id="trace" aria-live="polite"></article>
+  </section>
+  <section>
+    <h2>Watch two route choices change</h2>
+    <p>The learner tried a path in Survival, walked back to the same starting point and received feedback only for the direction it tried. Each stage ended with checks using an empty memory and no retry rule.</p>
+    <div class="controls"><label>Route world<select id="world"></select></label>
+      <label id="route-mode">During adaptation<select id="rehearsal"><option value="original">Replay old examples</option><option value="control">No replay</option></select></label>
+    </div>
+    <div id="trips" aria-live="polite"></div>
+    <p class="meta">E means east and W means west. A check mark means Paper confirmed arrival on the open side. Each row shows the eight learning trips followed by the independent checks.</p>
+  </section>
+  <footer>
+    <a href="trials.csv">All project trials</a><a href="failures.csv">Failed actions</a>
+    <a href="route-trips.csv">Route log</a><a href="ablations.csv">Decision replay</a>
+    <a href="scores.csv">Score contributions</a><a href="tool-decisions.csv">Tool decisions</a><a href="paired-effects.csv">Paired changes</a>
+  </footer>
+</main>
+<script type="application/json" id="evidence">__BENCHMARK_DATA__</script>
+<script>
+'use strict'
+const byId = id => document.getElementById(id)
+const { trials, trips, ablations, control, restored, storage = [], recall = [], featured = [] } = JSON.parse(byId('evidence').textContent)
+const tool = 'wooden_tools', berries = 'berry_harvest'
+const taskName = task => task === tool ? 'Axes' : 'Berries'
+const time = value => value == null ? '—' : (value / 1000).toFixed(1) + ' s'
+const mark = pass => pass ? '✓' : '×'
+const tone = pass => pass ? 'pass' : 'miss'
+const reasons = { before_request: 'No first deposit', before_change: 'Change never triggered', no_receipt: 'Log delivery unverified',
+  no_resume: 'Did not resume', no_new_stock: 'No new deposit after help', partial_stock: 'Partly stocked after help',
+  complete: 'Both goals complete', unscored: 'Unscored' }
+function el(name, text, css) {
+  const node = document.createElement(name)
+  if (text != null) node.textContent = text
+  if (css) node.className = css
+  return node
+}
+const matrix = byId('matrix')
+function selectTrial(r,button) {
+  for (const b of matrix.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button))
+  const d = byId('trace')
+  const showBreakdown = d.querySelector('details')?.open ?? false
+  const label = r.policy === 'online' ? r.stage + (r.stage === 'T0' && r.repeat === 2 ? ' repeat' : '') + (r.arm === 'no-replay' ? ' without replay' : '') : r.policy === 'learned' ? 'Earlier network' : 'Rules'
+  d.replaceChildren(el('h3', [taskName(r.task),r.seed,label,reasons[r.lastStage]].join(' · ')))
+  const stats = el('dl')
+  for (const [title,value] of [['Final stock',r.stock + ' / ' + r.stockTarget],['Log received',time(r.firstReceiptMs)],
+      ['Resumed',time(r.resumedMs)],['Next deposit',time(r.firstNewStockMs)],['Failed actions',r.failedActions + ' / ' + r.actions],
+      ['Wrong tools made',r.wrongToolMade]]) {
+    const box = el('div')
+    box.append(el('dt',title),el('dd',value))
+    stats.append(box)
+  }
+  d.append(stats)
+  const errors = [[r.reach,'reach'], [r.pickup,'pickup'], [r.noOutput,'no crafting output'], [r.navigation,'navigation'],[r.other,'other']]
+    .filter(([n]) => n).map(([n,kind]) => n + ' ' + kind)
+  const lines = ['Times run from the start of the timed trial.']
+  if (r.handoffWithoutReceipt) lines.push('The bot dropped the log at ' + time(r.handoffMs) + ' but the requester never had it in an in-budget sample.')
+  if (r.lastHeld != null && !r.success) lines.push('The last project observation recorded ' + r.lastHeld + ' requested items in hand at ' + time(r.lastProjectMs) + '.')
+  if (r.extraToolSuccesses) lines.push('The bot made ' + r.extraToolSuccesses + ' extra tools after the order was covered.')
+  if (r.reportedFixture) lines.push('Worksite recheck reported the ' + (r.task === tool ? 'table' : 'berry source') + ' as ' + r.reportedFixture + '.')
+  if (errors.length) lines.push('The bot recorded ' + errors.join(', ') + '.')
+  d.append(el('p', lines.join(' '),'meta'))
+  const a = ablations.find(a => a.dir === r.dir)
+  if (a) d.append(el('p','Across ' + a.decisions + ' project choices, removing recall changed ' + a.recallSwaps +
+    ' winners, clearing recurrent state changed ' + a.historySwaps + ', and allowing recent failures changed ' + a.guardSwaps + '. Offer order resolved ' + a.tiedTop + ' ties. These comparisons use the recorded observations.','meta'))
+  const delivery = storage.find(s => s.dir === r.dir)
+  if (delivery?.covered) {
+    const counts = [[delivery.missing,'unavailable'],[delivery.excluded,'excluded by the retry rule'],
+      [delivery.outranked,'outranked'],[delivery.attempted,'attempted']].filter(([n]) => n)
+    d.append(el('p','The bot already had enough finished axes in inventory and known stock for ' +
+      delivery.covered + (delivery.covered === 1 ? ' decision. ' : ' decisions. ') +
+      'Storage choices · ' + counts.map(([n,name]) => n + ' ' + name).join(' · ') +
+      '. Successful storage actions in those decisions · ' + delivery.stored + '.','meta'))
+  }
+  const sample = featured.find(m => m.dir === r.dir)
+  if (sample) {
+    const detail = el('details')
+    detail.open = showBreakdown
+    const signed = n => (n > 0 ? '+' : '') + n.toFixed(4)
+    const reason = sample.withoutRecall !== sample.selected ? 'First retrieval change' :
+      sample.withoutHistory !== sample.selected ? 'First history change' : 'First choice between eligible skills'
+    detail.append(el('summary',reason + ' · ' + time(sample.ms)))
+    const pair = el('p')
+    pair.append(el('code',sample.selected),' scored ' + signed(sample.selectedScore) + ' and ',
+      el('code',sample.runnerUp),' scored ' + signed(sample.nextScore) + '. The selected skill ' +
+      sample.outcome + '. ' + sample.eligible + ' of ' + sample.offered + ' options were eligible.')
+    detail.append(pair)
+    const parts = el('dl')
+    for (const [name,term] of [['Failure penalty','failure'],['Acquisition × 0.7','acquisition'],
+      ['Deposit','deposit'],['Goal credit','credit'],['Preference','preference'],['Retrieval','recall']]) {
+      const cell = el('div')
+      cell.append(el('dt',name),el('dd',signed(sample[term])))
+      parts.append(cell)
+    }
+    detail.append(parts)
+    const difference = sample.margin === 0 ? sample.topTies + ' choices tied at the top. Offer order settled the choice.' :
+      'The winning margin was ' + signed(sample.margin) + '.'
+    detail.append(el('p',difference + ' Each term is the selected score contribution minus the runner-up’s, rounded separately. Positive values favor the selection. Only the selected action was executed.','meta'))
+    if (sample.withoutRecall !== sample.selected) {
+      const note = el('p','Without the memory term the selection would be ','meta')
+      note.append(el('code',sample.withoutRecall),'. Its outcome is unknown.')
+      detail.append(note)
+    }
+    d.append(detail)
+  }
+  d.append(el('code',r.dir))
+}
+function render() {
+  const branch = byId('order').value, arm = byId('recall').value
+  const first = branch === 'berries-first' ? berries : tool
+  const columns = [['Rules','shared','T0','rule_based',1],['Earlier net','shared','T0','learned',1],
+    ['T0','shared','T0',arm,1],['T0 again','shared','T0',arm,2],
+    ['T1 · ' + taskName(first),branch,'T1',arm,1],['T2 · Both',branch,'T2',arm,1]]
+  if (arm === 'weights') columns.push(['T2 · No replay',branch,'T2','no-replay',1])
+  byId('shadow').textContent = arm === 'weights' ? 'The last column omits rehearsal during adaptation on the same logged actions.' : ''
+  const head = el('thead'), row = el('tr')
+  row.append(el('th','Task · Seed'))
+  for (const [name] of columns) row.append(el('th',name))
+  head.append(row)
+  const body = el('tbody'), total = columns.map(() => 0), counts = columns.map(() => 0)
+  const buttons = []
+  const changes = { lost: [], gained: [], repeats: 0, evaluated: 0, repeatPairs: 0 }
+  for (const task of [first, first === berries ? tool : berries]) {
+    for (const seed of [402,404,406,408]) {
+      const tr = el('tr',null,seed === 402 ? 'group' : '')
+      tr.append(el('th', taskName(task) + ' · ' + seed))
+      const observed = []
+      columns.forEach(([name,order,stage,mode,repeat],i) => {
+        const r = trials.find(t => t.task === task && t.seed === seed && t.branch === order && t.stage === stage && t.arm === mode && t.repeat === repeat)
+        observed.push(r)
+        const value = !r.scored ? '—' : r.success ? '✓ ' + time(r.completeMs) : '× ' + r.stock + '/' + r.stockTarget
+        const cell = el('td'), button = el('button',value,r.scored ? tone(r.success) : 'neutral')
+        button.setAttribute('aria-label', [taskName(task),seed,name,reasons[r.lastStage],value].join(' '))
+        button.onclick = () => selectTrial(r,button)
+        buttons.push({r,button})
+        total[i] += Number(r.success)
+        counts[i] += Number(r.scored)
+        cell.append(button)
+        tr.append(cell)
+      })
+      const [, , baseline, again, t1, t2] = observed
+      if (baseline.scored && again.scored) {
+        changes.repeatPairs++
+        if (baseline.success !== again.success) changes.repeats++
+      }
+      if (task === first && t1.scored && t2.scored) {
+        changes.evaluated++
+        if (t1.success && !t2.success) changes.lost.push(seed)
+        if (!t1.success && t2.success) changes.gained.push(seed)
+      }
+      body.append(tr)
+    }
+  }
+  const foot = el('tfoot'), sums = el('tr')
+  sums.append(el('th','Joint wins'))
+  total.forEach((n,i) => sums.append(el('td',n + ' / ' + counts[i])))
+  foot.append(sums)
+  matrix.replaceChildren(head,body,foot)
+  const cases = seeds => seeds.length ? seeds.join(', ') : 'none'
+  byId('retention').textContent = taskName(first) + ' after learning the second task · ' + changes.evaluated +
+    ' matched cases · Lost ' + cases(changes.lost) + ' · Gained ' + cases(changes.gained) +
+    '. The T0 repeats disagreed on ' + changes.repeats + ' of ' + changes.repeatPairs + ' cases across both tasks.'
+  const focus = buttons.find(x => x.r.stage === 'T2' && changes.lost.includes(x.r.seed) && x.r.task === first && x.r.arm === arm) ||
+    buttons.find(x => x.r.stage === 'T2' && !x.r.success && x.r.arm === arm) || buttons.find(x => x.r.stage === 'T2')
+  selectTrial(focus.r,focus.button)
+}
+function renderTrips() {
+  const seed = Number(byId('world').value)
+  const mode = byId('rehearsal').value
+  const rows = (mode === 'control' ? control : trips).filter(t => t.seed === seed)
+  const root = byId('trips')
+  const cueA = rows[0].first === 'sweet_berries' ? 'berries' : 'pickaxes'
+  const direction = s => s === 'explore_east' ? 'E' : 'W'
+  const probe = t => t.cue + ' ' + direction(t.selected) + ' ' + mark(t.reached)
+  root.replaceChildren(el('h3','A = ' + cueA + ' · B = ' + (cueA === 'berries' ? 'pickaxes' : 'berries')))
+  root.append(el('p','Initial checks · ' + rows.filter(t => t.stage === 'initial').map(probe).join('   /   ')))
+  const grid = el('div',null,'rounds')
+  for (const stage of ['learn-A','learn-B','reverse-A','reverse-B']) {
+    const group = rows.filter(t => t.stage === stage)
+    const label = (stage.startsWith('learn') ? 'Learn ' : 'Reverse ') + stage.at(-1)
+    const attempts = el('div',null,'route')
+    for (const t of group.filter(t => t.updating)) {
+      const cell = el('span',direction(t.selected) + ' ' + mark(t.reached),tone(t.reached))
+      cell.setAttribute('aria-label','Trip ' + t.trial + ', ' + t.selected.slice(8) + ', ' + (t.reached ? 'arrived' : 'missed'))
+      attempts.append(cell)
+    }
+    const checks = el('div',group.filter(t => !t.updating).map(probe).join('   /   '),'checks')
+    grid.append(el('strong',label + ' → ' + direction(group[0].expected)),attempts,checks)
+  }
+  root.append(grid)
+  if (restored) {
+    const final = restored.filter(t => t.seed === seed && t.model === mode)
+    root.append(el('p','Final checks with stored examples restored · ' + final.map(probe).join('   /   ')))
+    const last = final.find(t => t.cue === 'B')
+    const audit = recall.filter(t => t.seed === seed && t.round === last.round)
+    if (audit.length) {
+      const detail = el('details')
+      const label = id => id === 'explore_east' ? 'East' : 'West'
+      const data = [last.expected, last.expected === 'explore_east' ? 'explore_west' : 'explore_east']
+        .map(id => audit.filter(m => m.candidate === id))
+      const margin = key => data[0][0][key] - data[1][0][key]
+      const signed = n => (n > 0 ? '+' : '') + n.toFixed(4)
+      detail.append(el('summary','Final cue B · ' + label(last.withoutRecall) + ' without memory → ' +
+        label(last.selected) + ' with memory'))
+      const wrap = el('div',null,'table')
+      const table = el('table')
+      table.setAttribute('aria-label','Memory contribution for each direction on the final cue B check')
+      const head = el('thead'), row = el('tr')
+      for (const h of ['Route','Weights','Memory','Final score','Slots used']) row.append(el('th',h))
+      head.append(row)
+      const body = el('tbody')
+      for (const group of data) {
+        const s = group[0], line = el('tr')
+        line.append(el('th',label(s.candidate) + (s.candidate === last.expected ? ' · open' : ' · blocked')))
+        const slots = group.filter(m => m.slot != null).map(m => m.slot + (m.failure ? ' ×' : ' ✓'))
+        for (const v of [signed(s.weightScore),signed(s.recallBonus),signed(s.total),slots.join(', ') || '—']) line.append(el('td',v))
+        body.append(line)
+      }
+      table.append(head,body)
+      wrap.append(table)
+      detail.append(wrap,el('p','Open side minus blocked side went from ' + signed(margin('weightScore')) + ' to ' +
+        signed(margin('total')) + '. Slot numbers start at zero. A × marks a remembered failure and ✓ a remembered success.','meta'))
+      const source = el('a','Individual memory entries')
+      source.setAttribute('href','route-memory.csv')
+      detail.append(source)
+      root.append(detail)
+    }
+  }
+}
+for (const seed of [...new Set(trips.map(r => r.seed))]) byId('world').append(new Option('World ' + seed,seed))
+byId('order').onchange = byId('recall').onchange = render
+if (!control) byId('route-mode').style.display = 'none'
+byId('world').onchange = byId('rehearsal').onchange = renderTrips
+render()
+renderTrips()
+</script>
+</html>

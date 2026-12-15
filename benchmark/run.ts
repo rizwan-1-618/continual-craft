@@ -1,18 +1,23 @@
 import { fork, type ChildProcess } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
-import { once } from 'node:events'
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
+import { once, type EventEmitter } from 'node:events'
+import { appendFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import mineflayer, { type Bot } from 'mineflayer'
 import pathfinding from 'mineflayer-pathfinder'
-import { benchmarkHelp, benchmarkPolicies, type BenchmarkBotConfig, type BenchmarkEvent, type BenchmarkPolicy } from '../src/benchmark-protocol.ts'
+import {
+  benchmarkHelp, benchmarkPolicies, usesOpenAIPlanner, type BenchmarkBotConfig, type BenchmarkEvent, type BenchmarkPolicy, type EvaluationControls,
+} from '../src/benchmark-protocol.ts'
 import { createNavigation } from '../src/navigation.ts'
+import { defaultRecoveryCheckpoint, readRecoveryCheckpoint } from '../src/recovery-model.ts'
 import { trainingDataVersion, type TrainingEpisode, type TrainingTransition } from '../src/training-data.ts'
 import { launchPaper, waitUntil } from './paper.ts'
+import { onlineBatch } from './online.ts'
+import { defaultOnlineCheckpoint, readOnlineCheckpoint, saveOnlineCheckpoint } from '../src/online-learner.ts'
 import {
   benchmarkTasks, courseFor, developmentSeeds, evaluationSeeds, interventionCommands, scenarios, scenariosFor, setupCommands,
   type BenchmarkTask, type Scenario,
@@ -26,10 +31,16 @@ const model = process.env.OPENAI_MODEL?.trim() || 'gpt-6-luna'
 
 const { values } = parseArgs({ options: {
   split: { type: 'string', default: 'development' },
+  study: { type: 'string' },
+  'resume-study': { type: 'string' },
+  'control-for': { type: 'string' },
   task: { type: 'string' },
-  policy: { type: 'string' },
+  policy: { type: 'string', multiple: true },
+  checkpoint: { type: 'string' },
+  'online-checkpoint': { type: 'string' },
   observer: { type: 'string' },
   'record-training': { type: 'boolean' },
+  'probe-route': { type: 'string' },
   scenario: { type: 'string' },
   seed: { type: 'string' },
   budget: { type: 'string', default: '150' },
@@ -48,6 +59,7 @@ type TimedEvent = { ms: number; event: BenchmarkEvent }
 type Snapshot = { stock: number; received: number }
 type Trial = { seed: number; task: BenchmarkTask; scenario: Scenario; policy: BenchmarkPolicy }
 type TrialStatus = 'joint_success' | 'deadline' | 'agent_stopped' | 'error' | 'cancelled'
+type FrozenCheckpoint = { path: string; sha256: string; updates: number }
 
 async function stopAgent(agent: ChildProcess) {
   if (agent.exitCode !== null || agent.signalCode !== null) return
@@ -61,14 +73,35 @@ async function stopAgent(agent: ChildProcess) {
   }
 }
 
-async function runTrial(trial: Trial, config: {
+export type TrialRunner = typeof runTrial
+export async function runTrial(trial: Trial, config: {
+  session?: {
+    paper: ReturnType<typeof launchPaper>; botName: string; requesterName: string;
+    ready: () => Promise<void>; sample: (snapshot: Snapshot, elapsedMs: number) => void;
+  };
+  studyCourse?: ReturnType<typeof courseFor>;
   directory: string; paperSource: string; port: number; budgetSeconds: number;
   memoryFile: string; learnRepairs: boolean; cancelled: AbortSignal; observer?: string;
   recordTraining: boolean; split: TrainingEpisode['split'];
+  checkpoint?: FrozenCheckpoint;
+  online?: ReturnType<typeof onlineBatch>;
+  controls?: EvaluationControls;
+  probeRoute?: BenchmarkBotConfig['probeRoute'];
 }) {
-  const course = courseFor(trial.seed, trial.task)
-  const trialModel = trial.policy === 'rule_based' ? null : model
-  const scratch = mkdtempSync(join(tmpdir(), 'minecraft-benchmark-'))
+  if (config.controls && (trial.policy !== 'online' || config.split !== 'evaluation' || !config.online)) {
+    throw new Error('Controls require a frozen online policy')
+  }
+  const { session } = config
+  const botName = session?.botName ?? 'AgentTestBot'
+  const requesterName = session?.requesterName ?? 'BenchmarkPlayer'
+  const course = config.studyCourse ?? courseFor(trial.seed, trial.task)
+  const trialModel = usesOpenAIPlanner(trial.policy) ? model : null
+  const learned = trial.policy === 'learned' ? config.checkpoint : undefined
+  const recoveryCheckpoint = learned && { sha256: learned.sha256, updates: learned.updates }
+  const online = trial.policy === 'online' ? config.online?.start(config.directory) : undefined
+  const onlineCheckpoint = online?.before
+  const logStart = session?.paper.log().length ?? 0
+  const scratch = session ? undefined : mkdtempSync(join(tmpdir(), 'minecraft-benchmark-'))
   const traceFile = join(config.directory, 'events.jsonl')
   const events: TimedEvent[] = []
   const training: { ms: number; transition: TrainingTransition }[] = []
@@ -111,13 +144,17 @@ async function runTrial(trial: Trial, config: {
   }
 
   try {
-    trace({ type: 'trial_setup', ...trial, course, model: trialModel, budgetSeconds: config.budgetSeconds })
-    paper = launchPaper(config.paperSource, scratch, config.port, trial.seed, Boolean(config.observer))
+    trace({ type: 'trial_setup', ...trial, course, controls: config.controls, model: trialModel, recoveryCheckpoint, onlineCheckpoint, budgetSeconds: config.budgetSeconds })
+    paper = session?.paper ?? launchPaper(config.paperSource, scratch!, config.port, trial.seed, Boolean(config.observer))
     await paper.ready(preflight)
-    paper.write(['scoreboard objectives add phase4 dummy', 'forceload add -32 -32 31 31'])
+    if (!session) paper.write(['scoreboard objectives add phase4 dummy', 'forceload add -32 -32 31 31'])
     for (const x of [-19, 19]) {
       for (const z of [-19, 19]) await paper.waitForChunk(x, z, preflight)
     }
+    if (session) await paper.batch([
+      'fill -19 79 -19 19 95 19 minecraft:air',
+      'kill @e[type=minecraft:item]', 'kill @e[type=minecraft:experience_orb]',
+    ], preflight)
     await paper.batch(setupCommands(course), preflight)
 
     const player = mineflayer.createBot({
@@ -127,7 +164,7 @@ async function runTrial(trial: Trial, config: {
     player.on('error', err => { ownerError = err })
     player.on('end', reason => { ownerError ??= new Error(`Benchmark requester disconnected: ${reason}`) })
     player.loadPlugin(pathfinding.pathfinder)
-    await once(player, 'spawn', { signal: preflight })
+    await once(player as Bot & EventEmitter, 'spawn', { signal: preflight })
     if (player.game.gameMode !== 'survival') throw new Error('The benchmark requester must be in Survival')
     await player.waitForChunksToLoad()
     const ownerNavigation = createNavigation(player)
@@ -136,12 +173,16 @@ async function runTrial(trial: Trial, config: {
 
     const botConfig: BenchmarkBotConfig = {
       port: config.port,
+      agentName: session?.botName,
       policy: trial.policy,
       goal: course.goal,
       stock: { chest: course.chest, item: course.item, quantity: course.quantity },
       memoryFile: config.memoryFile,
       learnRepairs: config.learnRepairs,
       recordTraining: config.recordTraining,
+      probeRoute: config.probeRoute,
+      checkpointPath: learned?.path,
+      online: online && { ...online.config, controls: config.controls },
     }
     const env: NodeJS.ProcessEnv = { ...process.env, BOT_OWNER: requesterName, PHASE4_CONFIG: JSON.stringify(botConfig) }
     if (trialModel) env.OPENAI_MODEL = trialModel
@@ -174,6 +215,7 @@ async function runTrial(trial: Trial, config: {
     const initial = await measure(preflight)
     if (initial.stock !== 0 || initial.received !== 0) throw new Error('The new trial has unexpected starting supplies')
 
+    await session?.ready()
     if (config.observer) {
       console.log(`Waiting for ${config.observer} to join 127.0.0.1:${config.port} before starting the timer.`)
       const join = AbortSignal.any([config.cancelled, AbortSignal.timeout(300_000)])
@@ -230,6 +272,7 @@ async function runTrial(trial: Trial, config: {
       play.throwIfAborted()
       snapshot = measured
       trace({ type: 'server_sample', ...snapshot })
+      session?.sample(snapshot, elapsed())
       if (firstDeposit) {
         if (snapshot.stock !== 1) throw new Error('Expected exactly one item in the chest at the interruption checkpoint')
         checkpointStock = snapshot.stock
@@ -281,18 +324,23 @@ async function runTrial(trial: Trial, config: {
     requester?.quit('Benchmark finished')
     if (agent) await stopAgent(agent)
     try {
-      await paper?.stop()
+      if (!session) await paper?.stop()
     } finally {
-      if (paper) writeFileSync(join(config.directory, 'paper.log'), paper.log())
+      if (paper) writeFileSync(join(config.directory, 'paper.log'), paper.log().slice(logStart))
     }
-    rmSync(scratch, { recursive: true, force: true })
+    if (scratch) rmSync(scratch, { recursive: true, force: true })
   }
 
   const cutoff = Math.min(stopRequestedAt, config.budgetSeconds * 1_000)
   if (config.recordTraining) {
     const episode: TrainingEpisode = {
       type: 'episode', version: trainingDataVersion, id: randomUUID(), split: config.split,
-      ...trial, model: trialModel, status,
+      ...trial, model: trialModel, recoveryCheckpoint, onlineCheckpoint, status,
+    }
+    // For a study, retain the exact feedback actually seen by the adaptive
+    // process, including cancellations during shutdown. Scoring still uses cutoff.
+    if (config.studyCourse && config.split === 'development') {
+      writeFileSync(join(config.directory, 'feedback.json'), JSON.stringify(training) + '\n')
     }
     const rows = training.filter(({ ms }) => ms <= cutoff)
       .map(({ ms, transition }) => ({ type: 'transition', ms, ...transition }))
@@ -319,7 +367,8 @@ async function runTrial(trial: Trial, config: {
     : Math.max(0, course.quantity - checkpointStock - checkpointHeld - participantStock)
 
   return {
-    ...trial, model: trialModel, status, error, requestedAtMs: requestedAt, applied,
+    ...trial, model: trialModel, recoveryCheckpoint, onlineCheckpoint, onlineFinal: online?.finish(status),
+    status, error, requestedAtMs: requestedAt, applied,
     jointSuccess: status === 'joint_success', completedAtMs: completedAt, observedUntilMs: cutoff,
     stockTarget: course.quantity, receiptTarget: helpQuantity, lastInBudgetSample: snapshot,
     shutdownSample: finalSnapshot,
@@ -337,6 +386,44 @@ async function runTrial(trial: Trial, config: {
 }
 
 async function main() {
+  const port = integer(values.port, 1024, 65535, '--port')
+  if (port === 25566) throw new Error('Use a dedicated benchmark port other than the co-play server port 25566')
+  const original = values['control-for']
+  if (original !== undefined && (values.study !== 'routes' || !/^routes-[A-Za-z0-9]{6}$/.test(original) ||
+    values['online-checkpoint'] !== undefined)) {
+    throw new Error('Use --study routes --control-for routes-XXXXXX with the original study name')
+  }
+  const resume = values['resume-study']
+  if (resume !== undefined && (values.study !== 'transfer' || !/^transfer-[A-Za-z0-9]{6}$/.test(resume) ||
+    values['online-checkpoint'] !== undefined)) {
+    throw new Error('Use --study transfer --resume-study transfer-XXXXXX with the original study name')
+  }
+  if (values.study !== undefined) {
+    if (!['routes', 'transfer'].includes(values.study)) throw new Error('Use routes or transfer for --study')
+    if (values.policy || values.observer || values.scenario || values.task || values.seed || values.checkpoint ||
+        values['probe-route'] || values['record-training'] || values.budget !== '150' || values.split !== 'development') {
+      throw new Error('The study schedule defines its own tasks, policies, split, budget and recording')
+    }
+    const base = join(root, '.learning', 'experiments')
+    mkdirSync(base, { recursive: true })
+    const baseline = original && join(base, original)
+    if (baseline && !lstatSync(baseline).isDirectory()) throw new Error('Invalid control source')
+    const output = resume ? join(base, resume) : mkdtempSync(join(base, original ? 'control-' : values.study + '-'))
+    if (!lstatSync(output).isDirectory()) throw new Error('Invalid study directory')
+    const initial = join(output, 'starting-model.json')
+    if (!resume) saveOnlineCheckpoint(initial, readOnlineCheckpoint(baseline ? join(baseline, 'starting-model.json')
+      : resolve(root, values['online-checkpoint'] ?? defaultOnlineCheckpoint)))
+    const controller = new AbortController()
+    process.once('SIGINT', () => controller.abort())
+    process.once('SIGTERM', () => controller.abort())
+    console.log('Study results:', output)
+    if (values.study === 'routes') {
+      const { runRoutes } = await import('./routes.ts')
+      return runRoutes(root, output, port, initial, controller.signal, baseline)
+    }
+    const { runTransfer } = await import('./transfer.ts')
+    return runTransfer(root, output, port, initial, controller.signal, runTrial, Boolean(resume))
+  }
   if (values.split !== 'development' && values.split !== 'evaluation') throw new Error('Use development or evaluation for --split')
   const split = values.split
   const development = split === 'development'
@@ -353,20 +440,35 @@ async function main() {
     .filter(scenario => !values.scenario || scenario === values.scenario)
     .map(scenario => ({ seed, task, scenario }))))
   if (!cases.length) throw new Error('The selected scenario does not apply to this task')
-  const selectedPolicies = benchmarkPolicies.filter(policy => values.policy ? policy === values.policy
-    : !development || policy === 'checkpoint_memory')
-  if (!selectedPolicies.length) throw new Error(`Policies: ${benchmarkPolicies.join(', ')}`)
+  const requestedPolicies = values.policy ?? []
+  if (requestedPolicies.some(name => !benchmarkPolicies.some(policy => policy === name))) {
+    throw new Error(`Policies: ${benchmarkPolicies.join(', ')}`)
+  }
+  const selectedPolicies = benchmarkPolicies.filter(policy => requestedPolicies.length ? requestedPolicies.includes(policy)
+    : policy !== 'learned' && policy !== 'online' && (!development || policy === 'checkpoint_memory'))
+  const probeRoute = values['probe-route']
+  if (probeRoute !== undefined) {
+    if (probeRoute !== 'north' && probeRoute !== 'east' && probeRoute !== 'south' && probeRoute !== 'west') {
+      throw new Error('Use north, east, south or west for --probe-route')
+    }
+    if (!development || !recordTraining || selectedPolicies.length !== 1 || selectedPolicies[0] !== 'rule_based') {
+      throw new Error('--probe-route requires a recorded development run with the rule-based demonstrator')
+    }
+  }
   const observer = values.observer
   if (observer && (!/^[A-Za-z0-9_]{3,16}$/.test(observer) ||
     [botName, requesterName].some(name => name.toLowerCase() === observer.toLowerCase()))) {
     throw new Error('The observer must use a distinct Minecraft Java username')
   }
-  const usesModel = selectedPolicies.some(policy => policy !== 'rule_based')
+  const usesOpenAI = selectedPolicies.some(usesOpenAIPlanner)
   const usesMemory = selectedPolicies.includes('checkpoint_memory')
-  const port = integer(values.port, 1024, 65535, '--port')
-  if (port === 25566) throw new Error('Use a dedicated benchmark port other than the co-play server port 25566')
+  const usesCheckpoint = selectedPolicies.includes('learned')
+  const usesOnline = selectedPolicies.includes('online')
+  if (values['online-checkpoint'] !== undefined && !usesOnline) throw new Error('Select --policy online to use --online-checkpoint')
+  if (values.checkpoint !== undefined && !usesCheckpoint) throw new Error('Select --policy learned to use --checkpoint')
+  const sourceCheckpoint = usesCheckpoint ? readRecoveryCheckpoint(resolve(root, values.checkpoint ?? defaultRecoveryCheckpoint)) : undefined
   const budgetSeconds = integer(values.budget, 15, 900, '--budget')
-  if (usesModel && !process.env.OPENAI_API_KEY?.trim()) {
+  if (usesOpenAI && !process.env.OPENAI_API_KEY?.trim()) {
     throw new Error('Set OPENAI_API_KEY in the local .env to run model-driven benchmark trials')
   }
 
@@ -382,8 +484,16 @@ async function main() {
     throw new Error('The development repair library is invalid')
   }
   const batch = mkdtempSync(join(output, values.split + '-'))
+  const online = usesOnline ? onlineBatch(root, batch, split, values['online-checkpoint']) : undefined
   const memorySnapshot = join(batch, 'repair-snapshot.json')
   writeFileSync(memorySnapshot, JSON.stringify(frozenRepairs, null, 2) + '\n')
+  let checkpoint: FrozenCheckpoint | undefined
+  if (sourceCheckpoint) {
+    const path = join(batch, 'recovery-model.json')
+    const snapshot = JSON.stringify(sourceCheckpoint, null, 2) + '\n'
+    writeFileSync(path, snapshot)
+    checkpoint = { path, sha256: createHash('sha256').update(snapshot).digest('hex'), updates: sourceCheckpoint.updates }
+  }
   const controller = new AbortController()
   process.once('SIGINT', () => controller.abort())
   process.once('SIGTERM', () => controller.abort())
@@ -393,7 +503,8 @@ async function main() {
     return [...selectedPolicies.slice(order), ...selectedPolicies.slice(0, order)].map(policy => ({ ...course, policy }))
   })
   writeFileSync(join(batch, 'config.json'), JSON.stringify({
-    split, port, budgetSeconds, observer, recordTraining, model: usesModel ? model : null, initialRepairCount: frozenRepairs.length, trials,
+    split, port, budgetSeconds, observer, recordTraining, probeRoute, model: usesOpenAI ? model : null,
+    recoveryCheckpoint: checkpoint, onlineCheckpoint: online?.initial, initialRepairCount: frozenRepairs.length, trials,
   }, null, 2) + '\n')
 
   const results: Awaited<ReturnType<typeof runTrial>>[] = []
@@ -406,7 +517,7 @@ async function main() {
     const result = await runTrial(trial, {
       directory, port, budgetSeconds, paperSource: join(root, 'test-server'), cancelled: controller.signal,
       memoryFile: learnRepairs ? developmentMemory : memorySnapshot,
-      learnRepairs, observer, recordTraining, split,
+      learnRepairs, observer, recordTraining, split, checkpoint, online, probeRoute,
     })
     results.push(result)
     appendFileSync(join(batch, 'results.jsonl'), JSON.stringify(result) + '\n')
@@ -440,7 +551,7 @@ async function main() {
   console.log(`Benchmark results written to ${batch}`)
 }
 
-main().catch(error => {
+if (import.meta.main) main().catch(error => {
   console.error(error instanceof Error ? error.message : error)
   process.exitCode = 1
 })
