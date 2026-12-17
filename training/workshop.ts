@@ -1,3 +1,4 @@
+import { productionRecipes } from '../src/production.ts'
 // Server-free skill environment. No game client, server process or score
 // feedback. Policies receive only a DecisionContext, never the case or ledger.
 import { basicRecipes, buildingRecipes } from '../src/recipes.ts'
@@ -9,6 +10,8 @@ export type WorkshopCase = {
   seed: number
   wood: string
   building?: boolean
+  resources?: Record<string, number>
+  reveal?: { item: string; afterMoves: number; count: number; direction?: string }
   order: TrainingObjective
   next?: TrainingObjective
   inventory?: Record<string, number>
@@ -46,6 +49,14 @@ export function shuffle<T>(items: T[], seed: number) {
 // are not modeled. All offered interactions work except explicit faults.
 export function runWorkshop(spec: WorkshopCase, choose: Policy,
   observe?: (row: TrainingTransition) => void) {
+  const world = workshopSteps(spec, observe)
+  let turn = world.next()
+  while (!turn.done) turn = world.next(choose(turn.value))
+  return turn.value
+}
+
+// Both local and IPC policies advance the same state machine.
+export function* workshopSteps(spec: WorkshopCase, observe?: (row: TrainingTransition) => void) {
   const inventory = { ...spec.inventory }
   const stock: Record<string, number> = { [spec.order.item]: spec.initialStock ?? 0 }
   const held = (item: string) => inventory[item] ?? 0
@@ -58,6 +69,11 @@ export function runWorkshop(spec: WorkshopCase, choose: Policy,
   const log = spec.wood + '_log'
   const book = basicRecipes(spec.wood)
   if (spec.building) book.push(...buildingRecipes(spec.wood))
+  const resources = { ...spec.resources }
+  let searched = 0
+  if (spec.reveal && (![spec.reveal.count, spec.reveal.afterMoves].every(n => Number.isSafeInteger(n) && n > 0) ||
+      !spec.resources || !(spec.reveal.item in spec.resources))) throw new Error('Invalid hidden resource')
+  if (spec.resources) book.push(...productionRecipes(spec.wood))
   let logs = [...spec.logs], bushes = [...spec.bushes]
   let table = spec.table, chest = spec.chest, drop = spec.drop
   let pos: Point = [0, 0]
@@ -120,6 +136,9 @@ export function runWorkshop(spec: WorkshopCase, choose: Policy,
     }
     logs.slice(0, 5).forEach((p, i) => offer('gather_log_' + (i + 1), log, p))
     bushes.slice(0, 4).forEach((p, i) => offer(i ? 'forage_berries_' + (i + 1) : 'forage_berries', 'sweet_berries', p))
+    for (const [k, n] of Object.entries(resources)) {
+      if (n > 0) offer('harvest_' + k, k, [2 + (spec.seed + k.length) % 9, k.length % 4])
+    }
     if (drop) offer('pickup_17', drop, [1, 0])
     for (const r of book) {
       if (r.table && !table || Object.entries(r.inputs).some(([k, n]) => held(k) < n)) continue
@@ -140,7 +159,7 @@ export function runWorkshop(spec: WorkshopCase, choose: Policy,
       segment, phase: helping ? 'help' : 'project', objective: { ...objective }, before: snapshot(helping),
       candidates, tableVisible: !!table, chestVisible: !!chest, nearbyHostiles: 0, recovery,
     }
-    const id = choose(context)
+    const id: string | undefined = yield context
     if (id === undefined) break // Controller stopped. The unfinished order fails.
     if (!candidates.some(c => c.id === id)) throw new Error('Unavailable action ' + id)
     let ok = true
@@ -165,6 +184,11 @@ export function runWorkshop(spec: WorkshopCase, choose: Policy,
     } else if (id.startsWith('forage_berries')) {
       pos = bushes.splice(id === 'forage_berries' ? 0 : Number(id.split('_').at(-1)) - 1, 1)[0]
       add('sweet_berries', 2 + (spec.seed + steps) % 2)
+    } else if (id.startsWith('harvest_')) {
+      const name = id.slice(8)
+      resources[name]--
+      add(name, 1)
+      pos = [2 + (spec.seed + name.length) % 9, name.length % 4]
     } else if (id === 'pickup_17') {
       pickups++
       add(drop!, 1)
@@ -190,6 +214,12 @@ export function runWorkshop(spec: WorkshopCase, choose: Policy,
     } else {
       const [x, z] = moves.get(id)!
       pos = [pos[0] + x, pos[1] + z]
+      // An additional patch becomes visible after enough search moves
+      // while the original source is exhausted. No directional hints.
+      const hidden = spec.reveal
+      if (hidden && resources[hidden.item] === 0 && (!hidden.direction || id === hidden.direction) &&
+          ++searched === hidden.afterMoves)
+        resources[hidden.item] = hidden.count
     }
     if (!ok) failed++
     recent.push({ id, failed: !ok })

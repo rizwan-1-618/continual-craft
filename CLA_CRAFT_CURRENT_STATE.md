@@ -1,5 +1,17 @@
 # CLA-Craft | Current model state
 
+**18 December 2026 · [Model reliability checks](V51-RELIABILITY.md).** Fresh V5 and V5.1 sessions pair the live base and head, check both fingerprints after saves, and exclude unavailable alternatives from new preference examples. Retention accuracy tied the original. The experimental visit cutoff remains disabled. No model was promoted.
+
+**18 December 2026 · Delivery repaired.** The shared TypeScript sender now waits for aim to update before throwing and gives the item time to land. With V5.1 held fixed, original and revised senders each finished 4/4 orders. Pickup timeouts fell from two to zero. Direct throws to a stationary recipient improved from 3/12 to 10/12 in the first test and from 2/12 to 12/12 after a close-range adjustment in the reversed repeat. This measures pickup on level ground. The final short-range adjustment has only been tested in isolation. [Evidence and limitations](V51-SURVIVAL.md#paired-delivery-results)
+
+**18 December 2026 · V5.1 tested in Survival.** Frozen V5 completed four of four paired orders and V5.1 completed three. Both met every stock target. The V5.1 axe run missed the independent log receipt. Replaying both models on all 117 recorded decisions found no choice differences. This comparison did not test online learning or site recall. [Primary and follow-up results](V51-SURVIVAL.md)
+
+**17 December 2026 · V5.1 trained offline.** The new 316,301-parameter candidate has 68,140 continual parameters including the legacy core. It scored 522/864 on noisy four-exit decisions versus V5's 416 and a hand rule's 500. The hand rule won with clean feedback. Workshop outcomes tied and the raw inventory model regressed on stopping. Calibration restored a tie in the follow-up. The [subsequent Survival comparison](V51-SURVIVAL.md) used frozen policies. The default remains unchanged. [Study and checkpoint paths](V51.md)
+
+**17 December 2026 · Python V5 tested in Survival.** V3, V4 and V5 each completed 1,598/1,600 offline orders and two of two frozen Survival trials. The 249,865-parameter V5 matched V3 at 64/64 directional searches. Its online learning path changed all three weight matrices, but protected replay lost two net validation matches. Site memory improved synthetic probes from 9 to 18 of 27. Live adaptation and navigation recall remain unmeasured. Two additional V5 trials confirmed delayed crafting receipts correctly. Keep T0 as the default and V3 as the compact experiment control. [Results and limitations](V5.md) · [Run V5](RUNNING.md#python-v5-experiments)
+
+**17 December 2026 · Offline generalist experiment.** The 10,729-parameter v4 and a locally retrained 1,704-parameter v3 both passed 598/600 simulator orders. Two orders lacked ingredients. Their search-trained versions both reached 192/192 when any direction could reveal a resource. When direction mattered, v3 reached 64/64 and v4 18/64. The post-hoc combination reached 60/64. [Read the generalist study](GENERALIST.md) for evidence, control runs and model locations.
+
 For the separate recipe model, handoff trials and autonomous projects, see the [experiment log](EXPERIMENTS.md). The default and paused study below are unchanged.
 
 **15 December 2026 · Delivery revision tested in Survival · Transfer study paused at 111/136**

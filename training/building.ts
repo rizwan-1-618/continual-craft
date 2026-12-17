@@ -1,3 +1,4 @@
+import { productionGoals, productionItems, productionRecipes } from '../src/production.ts'
 import { seededRandom } from '../src/recovery-network.ts'
 import { basicRecipes, buildingRecipes, productItem, products, woodOf } from '../src/recipes.ts'
 import type { DecisionContext, TrainingTransition } from '../src/training-data.ts'
@@ -71,8 +72,12 @@ export function buildingTeacher(context: DecisionContext) {
   const goal = phase === 'project' && !context.chestVisible ? 'chest' : objective.item
   const wood = woodOf(objective.item) ?? candidates.map(c => woodOf(c.produces ?? '')).find(Boolean)
     ?? Object.keys(inventory).map(woodOf).find(Boolean)
+    // An established worksite may have crops but no trees. Using oak
+    // constructs a recipe list, never an inventory entry or an action.
+    ?? (productionGoals.has(goal) ? 'oak' : undefined)
   if (!wood) return undefined
   const book = [...basicRecipes(wood), ...buildingRecipes(wood)]
+  if (productionItems.has(goal)) book.push(...productionRecipes(wood))
   function produce(name: string): string | undefined {
     const direct = candidates.filter(c => c.produces === name)
       .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))[0]

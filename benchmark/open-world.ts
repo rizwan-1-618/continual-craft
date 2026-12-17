@@ -13,6 +13,9 @@ import { readOnlineCheckpoint, saveOnlineCheckpoint, defaultOnlineCheckpoint } f
 const root = fileURLToPath(new URL('../', import.meta.url))
 const { values } = parseArgs({ options: {
   'online-checkpoint': { type: 'string', default: defaultOnlineCheckpoint },
+  production: { type: 'boolean', default: false },
+  python: { type: 'boolean', default: false }, 'python-head': { type: 'string' },
+  'bounded-search': { type: 'boolean', default: false },
   projects: { type: 'boolean', default: false }, frozen: { type: 'boolean', default: false },
   'recent-memory': { type: 'boolean', default: false },
   seed: { type: 'string' }, duration: { type: 'string' },
@@ -25,9 +28,17 @@ if (duration !== undefined && (!Number.isInteger(duration) || duration < 1 || du
 }
 if (values.frozen && values['recent-memory']) throw new Error('--recent-memory requires adaptive observation')
 const initial = readOnlineCheckpoint(resolve(root, values['online-checkpoint']))
+if (values.production && (!values.projects || !initial.recipeInputs?.length))
+  throw new Error('--production requires --projects and a recipe-aware v3 or v4 checkpoint')
+if (values['bounded-search'] && !values.production) throw new Error('--bounded-search requires --production')
+const head = values['python-head']
+const python = values.python || head !== undefined
+if (python && initial.version === 'minecraft-online-v2') throw Error('--python requires a v3 or v4 checkpoint')
+if (head !== undefined && (!values.projects || !head || initial.version !== 'minecraft-online-v3' || !initial.recipeInputs?.length))
+  throw Error('--python-head requires --projects and a recipe-aware v3 checkpoint')
 if (values.projects) initial.orderProfile = orderProfile
-const settings = { projects: values.projects, frozen: values.frozen, seed: values.seed, duration,
-  recentMemory: values['recent-memory'] }
+const settings = { python, pythonHead: !!head, maskChoices: !!head, projects: values.projects, production: values.production, frozen: values.frozen, seed: values.seed, duration,
+  boundedSearch: values['bounded-search'], recentMemory: values['recent-memory'] }
 const source = join(root, 'test-server')
 const name = 'CLA_Craft'
 const port = 25568
@@ -39,6 +50,10 @@ if (!/^eula=true$/m.test(readFileSync(join(source, 'eula.txt'), 'utf8'))) throw 
 mkdirSync(base, { recursive: true })
 const world = mkdtempSync(join(base, 'session-'))
 const checkpoint = join(world, 'open-model.json')
+if (head) {
+  cpSync(resolve(root, head), join(world, 'initial-head.json'))
+  cpSync(join(world, 'initial-head.json'), join(world, 'open-head.json'))
+}
 saveOnlineCheckpoint(checkpoint, initial)
 saveOnlineCheckpoint(join(world, 'initial-model.json'), initial)
 writeFileSync(join(world, 'settings.json'), JSON.stringify(settings) + '\n')
@@ -104,6 +119,11 @@ function startAgent() {
   agent = child
   child.on('exit', () => {
     agent = undefined
+    if (python && !stopping) {
+      console.error('Python session interrupted. Ending observation to preserve its checkpoint and trace.')
+      process.exitCode = 1
+      stop()
+    }
     if (!stopping && ++retries <= 10) setTimeout(startAgent, 3000)
   })
 }
@@ -142,7 +162,7 @@ paper.on('close', code => {
   clearTimeout(timer)
   agent?.kill('SIGTERM')
   console.log('Open world closed', code)
-  process.exitCode = duration && !timer ? 1 : code ?? 1
+  if (!process.exitCode) process.exitCode = duration && !timer ? 1 : code ?? 1
 })
 process.once('SIGTERM', stop)
 process.once('SIGINT', stop)

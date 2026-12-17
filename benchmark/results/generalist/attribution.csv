@@ -1,0 +1,9 @@
+label,cases,wins,cost,decisions,forced,stopped,repairedFullControl
+teacher,600,598,14391,0,0,0,2
+v3,600,547,26224,26224,2162,0,0
+v4,600,598,14480,14480,2202,0,2
+v3_unguarded,600,546,26359,26359,0,0,
+v4_unguarded,600,598,14480,14480,0,0,
+v4_no_recall,600,598,14480,14480,2202,0,
+v4_reservation,600,598,14480,14480,2202,0,
+offline_head_only,600,598,14391,14391,0,0,

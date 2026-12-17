@@ -1,28 +1,42 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
-import { createOnlineLearner, readOnlineCheckpoint } from '../src/online-learner.ts'
+import { readOnlineCheckpoint } from '../src/online-learner.ts'
+import { sessionPolicy, verifySessionPair, type Settings } from '../src/session-policy.ts'
 import type { DecisionContext, TrainingTransition } from '../src/training-data.ts'
 import type { ProjectEvent } from '../src/projects.ts'
 import { hash, json, lines } from './evidence.ts'
 import { auditObservation } from './session-evidence.ts'
 
 type Event = ProjectEvent | { event: 'spawn' | 'death' | 'disconnected' } |
-  { event: 'decision'; context: DecisionContext; offered: string[]; selected?: string; scores: unknown; forced: boolean } |
+  { event: 'decision'; site?: string; context: DecisionContext; offered: string[]; selected?: string; scores: unknown; forced: boolean } |
   ({ event: 'skill'; updates: number } & Pick<TrainingTransition, 'selected' | 'after' | 'outcome' | 'segment'>)
 
 // Recompute the winner, eligibility, scores and all weight updates from the
 // recorded observations. An interrupted skill may lack a completion row.
-export function auditPlay(folder: string) {
+export async function auditPlay(folder: string) {
+  const settings = json<Settings>(join(folder, 'settings.json'))
   const initial = readOnlineCheckpoint(join(folder, 'initial-model.json'))
-  const { projects, frozen, seed, duration, recentMemory = false } = json<{
-    projects: boolean; frozen: boolean; seed?: string; duration?: number; recentMemory?: boolean
-  }>(join(folder, 'settings.json'))
+  const { projects, frozen, recentMemory = false, boundedSearch = false, production = false } = settings
+  assert.ok(!settings.pythonHead || (settings.python && projects && initial.version === 'minecraft-online-v3'))
   assert.equal(typeof projects, 'boolean')
   assert.equal(typeof frozen, 'boolean')
   assert.equal(typeof recentMemory, 'boolean')
+  assert.equal(typeof production, 'boolean')
+  assert.equal(typeof boundedSearch, 'boolean')
+  assert.ok(!production || (projects && initial.recipeInputs?.length))
+  assert.ok(!boundedSearch || production)
   assert.ok(!(recentMemory && frozen))
+  if (settings.pythonHead && settings.maskChoices) verifySessionPair(folder)
+  const model = await sessionPolicy(folder, settings, 'initial')
+  try { return await replay(folder, settings, initial, model) }
+  finally { model.close() }
+}
+
+async function replay(folder: string, settings: Settings, initial: ReturnType<typeof readOnlineCheckpoint>,
+  model: Awaited<ReturnType<typeof sessionPolicy>>) {
+  const { projects, frozen, seed, duration, recentMemory = false } = settings
   const { summary, actions } = auditObservation(folder, initial, frozen)
-  const model = createOnlineLearner(initial, { learn: !frozen, reserveMaterials: projects, recentMemory })
+  let lastSegment: number | undefined
   const events = lines<Event>(join(folder, 'activity.jsonl'))
   let pending: Extract<Event, { event: 'decision' }> | undefined
   let completions = 0, decisions = 0, forced = 0, replayed = 0, proposals = 0, stopped = 0
@@ -34,7 +48,8 @@ export function auditPlay(folder: string) {
     if (e.event === 'spawn' || e.event === 'disconnected' || e.event === 'death') {
       pending = undefined
       if (e.event === 'disconnected') active = undefined
-      model.resetContext()
+      await model.reset()
+      lastSegment = undefined
     } else if (e.event === 'project') {
       assert.ok(projects)
       const { item, quantity, steps } = e.project
@@ -61,13 +76,14 @@ export function auditPlay(folder: string) {
         assert.ok(c.before.hunger >= 14 && !c.nearbyHostiles)
         assert.deepEqual(c.candidates.map(x => x.id), e.offered)
       }
-      const eligible = new Set(model.eligible(c).map(x => x.id))
+      if (lastSegment !== c.segment) await model.reset()
+      lastSegment = c.segment
+      assert.equal(typeof e.site === 'string', !!settings.pythonHead)
       assert.ok(c.candidates.every(x => e.offered.includes(x.id)))
-      assert.equal(model.choose(c), e.selected)
-      assert.equal(e.forced, eligible.size === 1)
-      assert.deepEqual(e.scores, c.candidates.map(x => ({
-        id: x.id, eligible: eligible.has(x.id), ...model.explain(c, x),
-      })))
+      const choice = await model.decide(c, e.site)
+      assert.equal(choice.selected, e.selected)
+      assert.equal(choice.forced, e.forced)
+      assert.deepEqual(e.scores, JSON.parse(JSON.stringify(choice.scores)))
       decisions++
       if (e.forced) forced++
       if (!e.selected) stopped++
@@ -99,15 +115,21 @@ export function auditPlay(folder: string) {
         completions++
         claimed = undefined
       }
-      model.observe(row)
+      assert.equal(await model.observe(row, pending.site), e.updates)
       replayed++
       pending = undefined
     }
   }
   assert.equal(claimed, undefined)
   assert.equal(replayed, summary.actions)
-  assert.deepEqual(model.snapshot(), readOnlineCheckpoint(join(folder, 'open-model.json')))
-  return { projects, frozen, recentMemory, seed, duration, decisions, forced, stopped, proposals, completions, replayed,
+  const { base, head } = await model.snapshot()
+  // Compare the persisted JSON representation. JS writes -0 as 0,
+  // including negative zeros in the cross features of a new memory slot.
+  const persisted = (value: unknown) => JSON.parse(JSON.stringify(value))
+  assert.deepEqual(persisted(base), readOnlineCheckpoint(join(folder, 'open-model.json')))
+  if (settings.pythonHead) assert.deepEqual(persisted(head), json(join(folder, 'open-head.json')))
+  return { python: !!settings.python, headSha256: settings.pythonHead ? hash(join(folder, 'open-head.json')) : undefined,
+    projects, frozen, recentMemory, seed, duration, decisions, forced, stopped, proposals, completions, replayed,
     projectActions, deposits, timeline, failedSkills: actions.filter(a => a.outcome === 'failed').map(a => a.action),
     initialSha256: hash(join(folder, 'initial-model.json')), activitySha256: hash(join(folder, 'activity.jsonl')),
     ...summary }
@@ -116,5 +138,5 @@ export function auditPlay(folder: string) {
 if (import.meta.main) {
   const name = process.argv[2] ?? ''
   assert.match(name, /^session-[a-zA-Z0-9]{6}$/)
-  console.log(JSON.stringify(auditPlay(join('.learning/open-world', name)), null, 2))
+  console.log(JSON.stringify(await auditPlay(join('.learning/open-world', name)), null, 2))
 }

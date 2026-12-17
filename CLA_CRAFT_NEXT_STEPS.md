@@ -1,5 +1,20 @@
 # CLA-Craft | Next steps
 
+## After V5.1
+
+The [offline extension](V51.md) improved route recall but relied too long on obsolete evidence after a reversal. A [new test with the last-outcome control](V51-RELIABILITY.md) found that one failure was enough to improve clean reversals but hurt noisy recall. Next distinguish confirmed obstructions from failed collection and retest both feedback conditions on new layouts. Use a fresh inventory split to verify the stopping adjustment. Keep the current default. The [paired Survival study](V51-SURVIVAL.md) found a missing receipt and no action differences on replay. The [delivery repair](V51-SURVIVAL.md#paired-delivery-results) reduced pickup timeouts in a paired repeat. Both versions finished all four orders. Next evaluate the final short-range aim on fresh courses, elevation changes and moving recipients with the same server-side inventory check. Compare moving-target tracking separately so changes to requester behavior cannot mask a bad throw. Record sender and recipient positions, stack trajectory and both inventories.
+
+## After the V5 comparison
+
+The [six steps](V5.md#six-steps) are complete. Preserve the six original field results separately from the two delayed-receipt checks.
+
+1. Compare frozen V3 and V5 on unseen production orders and more seeds with the same delayed-receipt check. Counterbalance run order. Record server-confirmed items, time, failures and action choices. Include a V5 head-off control using the identical base.
+2. Test adaptive V5 in a persistent world with repeated visits, reversed routes and decoy resources. Compare the same weights with site recall enabled and suppressed. Track productive exits, unrelated pickups, deaths and movement failures separately.
+3. Isolate anchors and recent replay in a longer training stream. Measure acquisition and previously correct choices lost after each stage. Evaluate on untouched tasks across several seeds. The short protection test lost two net choices.
+4. Keep V5 optional until these comparisons show a reproducible improvement. The original 111/136 transfer study is a separate project.
+
+**17 December 2026 · Generalist follow-up.** The [offline comparison](GENERALIST.md) found a tie after matching local demonstrations. Keep the earlier study frozen. For a separate field test, compare both models under identical project menus, conditions and observation budgets. Verify real crop pickup, table access and confirmed deposits before drawing conclusions from completion rates. Use `v3-search.json` and `search-candidate.json` as the initial pair. Keep the optional six-move search cap off during attribution. Test the combined checkpoint on new layouts with counterbalanced resource directions. Record the bot’s position before and after each search, whether the resource became visible, and whether it was actually collected. The site-keyed navigation study needs real discovery signals first.
+
 For the separate recipe model, handoff trials and autonomous projects, see the [experiment log](EXPERIMENTS.md). The default and paused study below are unchanged.
 
 **Updated 15 December 2026 after the delivery revision** · [Current model state](CLA_CRAFT_CURRENT_STATE.md) · [Study protocol](benchmark/PROTOCOL.md) · [Evidence](benchmark/results/2026-12-13/README.md)

@@ -1,0 +1,258 @@
+[
+  {
+    "arm": "v3",
+    "seed": 201,
+    "item": "wooden_pickaxe",
+    "scenario": "table_moved",
+    "status": "joint_success",
+    "stock": 3,
+    "received": 1,
+    "completedMs": 67898,
+    "receiptMs": 12596,
+    "project": 18,
+    "replayed": 19,
+    "scores": 235,
+    "maxError": 8.881784197001252e-15,
+    "meanDecisionMs": 1.497,
+    "deaths": 0,
+    "confirmed": 0,
+    "laterGains": [
+      {
+        "action": "craft_wooden_pickaxe",
+        "immediate": 0,
+        "next": 1,
+        "verified": true
+      },
+      {
+        "action": "craft_wooden_pickaxe",
+        "immediate": 1,
+        "next": 2,
+        "verified": true
+      },
+      {
+        "action": "craft_wooden_pickaxe",
+        "immediate": 0,
+        "next": 1,
+        "verified": true
+      }
+    ],
+    "failures": [
+      {
+        "action": "craft_wooden_pickaxe",
+        "reason": "Failed: Recipe output changed during collection"
+      },
+      {
+        "action": "craft_wooden_pickaxe",
+        "reason": "Failed: Recipe output changed during collection"
+      },
+      {
+        "action": "craft_wooden_pickaxe",
+        "reason": "Failed: Recipe output changed during collection"
+      }
+    ],
+    "baseSha256": "3783772bdc7752de02a555a1f0bc774088df76b1e11ff2b6a8c07818429e0def",
+    "eventsSha256": "dc5a0313a93050a8070754ed6348c7651a632043fa2b053abcd46c5fe1bd9af6"
+  },
+  {
+    "arm": "v3",
+    "seed": 202,
+    "item": "oak_fence",
+    "scenario": "stock_advanced",
+    "status": "joint_success",
+    "stock": 3,
+    "received": 1,
+    "completedMs": 40704,
+    "receiptMs": 13557,
+    "project": 9,
+    "replayed": 10,
+    "scores": 120,
+    "maxError": 2.1316282072803006e-14,
+    "meanDecisionMs": 1.076,
+    "deaths": 0,
+    "confirmed": 0,
+    "laterGains": [
+      {
+        "action": "craft_oak_fence",
+        "immediate": 0,
+        "next": 3,
+        "verified": true
+      }
+    ],
+    "failures": [
+      {
+        "action": "craft_oak_fence",
+        "reason": "Failed: Recipe output changed during collection"
+      }
+    ],
+    "baseSha256": "3783772bdc7752de02a555a1f0bc774088df76b1e11ff2b6a8c07818429e0def",
+    "eventsSha256": "1e4fc56697136494c582253dcb86ffbf24c08199c61c08dd423324f64128cbda"
+  },
+  {
+    "arm": "v4",
+    "seed": 201,
+    "item": "wooden_pickaxe",
+    "scenario": "table_moved",
+    "status": "joint_success",
+    "stock": 3,
+    "received": 1,
+    "completedMs": 70389,
+    "receiptMs": 10546,
+    "project": 18,
+    "replayed": 19,
+    "scores": 235,
+    "maxError": 1.4210854715202004e-14,
+    "meanDecisionMs": 1.796,
+    "deaths": 0,
+    "confirmed": 0,
+    "laterGains": [
+      {
+        "action": "craft_wooden_pickaxe",
+        "immediate": 0,
+        "next": 1,
+        "verified": true
+      },
+      {
+        "action": "craft_wooden_pickaxe",
+        "immediate": 0,
+        "next": 1,
+        "verified": true
+      },
+      {
+        "action": "craft_wooden_pickaxe",
+        "immediate": 0,
+        "next": 1,
+        "verified": true
+      }
+    ],
+    "failures": [
+      {
+        "action": "craft_wooden_pickaxe",
+        "reason": "Failed: Recipe output changed during collection"
+      },
+      {
+        "action": "craft_wooden_pickaxe",
+        "reason": "Failed: Recipe output changed during collection"
+      },
+      {
+        "action": "craft_wooden_pickaxe",
+        "reason": "Failed: Recipe output changed during collection"
+      }
+    ],
+    "baseSha256": "1e273f57564efa1f9fd42ce631574a5d7d4712b640e2ec38ea9afc4bcdcd6a7d",
+    "eventsSha256": "a4d76984de86e8ccff95d92fe30fbb24d769b53a94ce363852bc07dcf56b91c2"
+  },
+  {
+    "arm": "v4",
+    "seed": 202,
+    "item": "oak_fence",
+    "scenario": "stock_advanced",
+    "status": "joint_success",
+    "stock": 3,
+    "received": 1,
+    "completedMs": 36629,
+    "receiptMs": 10383,
+    "project": 9,
+    "replayed": 10,
+    "scores": 114,
+    "maxError": 1.0658141036401503e-14,
+    "meanDecisionMs": 1.681,
+    "deaths": 0,
+    "confirmed": 0,
+    "laterGains": [
+      {
+        "action": "craft_oak_fence",
+        "immediate": 0,
+        "next": 3,
+        "verified": true
+      }
+    ],
+    "failures": [
+      {
+        "action": "craft_oak_fence",
+        "reason": "Failed: Recipe output changed during collection"
+      }
+    ],
+    "baseSha256": "1e273f57564efa1f9fd42ce631574a5d7d4712b640e2ec38ea9afc4bcdcd6a7d",
+    "eventsSha256": "2585bab597704e0e6eca508d2c45064ff5e8deaf492ad65347f1c0d1f8e9bcf4"
+  },
+  {
+    "arm": "v5",
+    "seed": 201,
+    "item": "wooden_pickaxe",
+    "scenario": "table_moved",
+    "status": "joint_success",
+    "stock": 3,
+    "received": 1,
+    "completedMs": 65860,
+    "receiptMs": 12394,
+    "project": 17,
+    "replayed": 18,
+    "scores": 221,
+    "maxError": 0,
+    "meanDecisionMs": 2.051,
+    "deaths": 0,
+    "confirmed": 0,
+    "laterGains": [
+      {
+        "action": "craft_wooden_pickaxe",
+        "immediate": 0,
+        "next": 1,
+        "verified": true
+      },
+      {
+        "action": "craft_wooden_pickaxe",
+        "immediate": 0,
+        "next": 1,
+        "verified": true
+      }
+    ],
+    "failures": [
+      {
+        "action": "craft_wooden_pickaxe",
+        "reason": "Failed: Recipe output changed during collection"
+      },
+      {
+        "action": "craft_wooden_pickaxe",
+        "reason": "Failed: Recipe output changed during collection"
+      }
+    ],
+    "baseSha256": "3783772bdc7752de02a555a1f0bc774088df76b1e11ff2b6a8c07818429e0def",
+    "headSha256": "c2db07e7718d6b3646fc9d35b5d247ac0f871cb0fcac1c5c6c9a5c33734ff80a",
+    "eventsSha256": "f9d4516aead43b5f614bfcb25d55b2055b34a6d2751609aff9695eb78066b57b"
+  },
+  {
+    "arm": "v5",
+    "seed": 202,
+    "item": "oak_fence",
+    "scenario": "stock_advanced",
+    "status": "joint_success",
+    "stock": 3,
+    "received": 1,
+    "completedMs": 38612,
+    "receiptMs": 12375,
+    "project": 9,
+    "replayed": 10,
+    "scores": 114,
+    "maxError": 0,
+    "meanDecisionMs": 2.008,
+    "deaths": 0,
+    "confirmed": 0,
+    "laterGains": [
+      {
+        "action": "craft_oak_fence",
+        "immediate": 0,
+        "next": 3,
+        "verified": true
+      }
+    ],
+    "failures": [
+      {
+        "action": "craft_oak_fence",
+        "reason": "Failed: Recipe output changed during collection"
+      }
+    ],
+    "baseSha256": "3783772bdc7752de02a555a1f0bc774088df76b1e11ff2b6a8c07818429e0def",
+    "headSha256": "c2db07e7718d6b3646fc9d35b5d247ac0f871cb0fcac1c5c6c9a5c33734ff80a",
+    "eventsSha256": "6e77b0f5913e57f9f975148f73832d3cad0b1b6887f13ac9f7c382d01bc48739"
+  }
+]

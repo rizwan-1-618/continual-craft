@@ -23,7 +23,7 @@ export type BenchmarkBotConfig = {
   recordTraining?: boolean
   probeRoute?: 'north' | 'east' | 'south' | 'west'
   checkpointPath?: string
-  online?: { split: 'development' | 'evaluation'; path: string; controls?: EvaluationControls }
+  online?: { split: 'development' | 'evaluation'; path: string; controls?: EvaluationControls; pythonHead?: string }
 }
 
 export function usesOpenAIPlanner(policy: BenchmarkPolicy) {

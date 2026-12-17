@@ -47,6 +47,24 @@ export function parameterLedger(start: OnlineCheckpoint, end: OnlineCheckpoint) 
         'prior_state_1', 'prior_state_2', 'prior_state_3', 'prior_state_4'])),
   ]
   assert.equal(records.length, 1704)
+  // v4 keeps its offline head frozen. There are no online optimizer
+  // accumulators for these weights, so leave those ledger fields empty.
+  assert.deepEqual(start.ranker, end.ranker)
+  if (start.ranker) {
+    let names = start.ranker.features
+    for (const [i, layer] of start.ranker.layers.entries()) {
+      for (const [j, weights] of layer.weights.entries()) {
+        const row = { w: [...weights, layer.bias[j]], mean: [], power: [] }
+        const path = 'ranker.layers[' + i + ']'
+        const entries = block('general_' + i, path, row, row, [...names, 'bias'])
+        entries.forEach((entry, k) => {
+          entry.parameter = path + (k === weights.length ? '.bias[' + j + ']' : '.weights[' + j + '][' + k + ']')
+          records.push(entry)
+        })
+      }
+      names = layer.bias.map((_, j) => 'unit_' + j)
+    }
+  }
   assert.equal(new Set(records.map(row => row.parameter)).size, records.length)
   return records
 }

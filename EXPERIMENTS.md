@@ -1,5 +1,15 @@
 # Continual Craft experiments
 
+**18 December 2026 · [Worker restart, action masking and route memory](V51-RELIABILITY.md).** Corrected the live head selection and eliminated 67 forced preference updates from the 460-transition replay. Both retention scores were 3,915/3,951. An experimental cutoff after one failure helped clean reversals but reduced delayed recall under noise. The default stays unchanged.
+
+The [delivery investigation](V51-SURVIVAL.md#delivery-repair-protocol) traces the missed axe receipt to a physical handoff problem. It covers the one-tick wait before throwing, the landing delay, the stationary pickup check and the subsequent close-range adjustment. It keeps full-order and direct-delivery results separate.
+
+The [V5.1 log](V51.md) covers recurrent training, compatibility, the Plancraft stopping regression, calibration and goal-specific route reversals. The experiment used local data and no server. The subsequent [paired spectator study](V51-SURVIVAL.md) compares frozen V5 and V5.1 in a separate local Paper world.
+
+The [Python V5 log](V5.md) covers the six-step model migration, training, memory checks, four sizes and eight Survival runs. V5 and V3 tied on the full workshop and directional tests. The original default stays in place.
+
+The follow-up to local snapshot `97a684c` is in [GENERALIST.md](GENERALIST.md). It records the Plancraft importer, larger policy, matched smaller control, controller ablations, self-directed projects and route-memory study.
+
 This is the working record for the `experiments` branch. Times are UTC. Entries follow the investigation in order so that tentative explanations, failed attempts and changes of plan remain visible.
 
 

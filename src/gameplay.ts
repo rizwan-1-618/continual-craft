@@ -2,11 +2,12 @@ import { setTimeout as delay } from 'node:timers/promises'
 import type { Bot } from 'mineflayer'
 import pathfinding from 'mineflayer-pathfinder'
 import { createVerifiedAccess, InteractionGoal } from './block-access.ts'
-import { craftOnGrid } from './crafting-grid.ts'
-import { createHandoffGuard, type HandoffEvent } from './handoff.ts'
+import { craftOnGrid, confirmLateCraft } from './crafting-grid.ts'
+import { aimHandoff, createHandoffGuard, settleHandoff, type HandoffEvent } from './handoff.ts'
 import { createNavigation } from './navigation.ts'
 import { trackedPickup, type PickupEvent } from './pickup.ts'
 import { createTableMemory, type TableEvent } from './table-memory.ts'
+import { fields, harvestable, productionGoals, productionRecipes } from './production.ts'
 import { buildingRecipes, woodOf } from './recipes.ts'
 import type { Coordinates } from './benchmark-protocol.ts'
 import type { TrainingObservation } from './training-data.ts'
@@ -16,8 +17,8 @@ export type FieldEvent = TableEvent | PickupEvent | HandoffEvent | {
   after: Record<string, number>; position: Position; window: string[]; elapsedMs: number; lateCells?: number[]
 }
 export type FieldOptions = {
-  building?: boolean; trackDrops?: boolean; rememberTables?: boolean
-  protectHandoff?: boolean; verifyGrid?: boolean; gridWaitMs?: number; confirmCells?: boolean
+  production?: boolean; building?: boolean; trackDrops?: boolean; rememberTables?: boolean
+  confirmLateCraft?: boolean; protectHandoff?: boolean; preciseHandoff?: boolean; verifyGrid?: boolean; gridWaitMs?: number; confirmCells?: boolean
 }
 
 type Block = NonNullable<ReturnType<Bot['blockAt']>>
@@ -62,7 +63,7 @@ const isSupply = (name: string) => isLog(name) || name.endsWith('_planks') || na
 export function createGameplay(bot: Bot, options: FieldOptions & {
   verifiedAccess?: boolean; recheckStock?: boolean; report?: (event: FieldEvent) => void
 } = {}) {
-  const handoff = options.protectHandoff ? createHandoffGuard(bot, options.report) : undefined
+  const handoff = options.protectHandoff || options.preciseHandoff ? createHandoffGuard(bot, options.report) : undefined
   const tables = options.rememberTables ? createTableMemory(options.report) : undefined
   const navigation = createNavigation(bot)
   const { move, stop: stopMovement, approachPlayer } = navigation
@@ -155,27 +156,53 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
     return block?.name === 'sweet_berry_bush' && Number(block.getProperties().age) === 3
   }
 
-  function berryInReach(position: Position, feet = bot.entity.position) {
+  function plantInReach(position: Position, feet = bot.entity.position) {
     const eyes = feet.offset(0, bot.entity.eyeHeight, 0)
     const ray = position.offset(0.5, 0.5, 0.5).minus(eyes)
     const distance = ray.norm()
-    // Berry bushes can be clicked even though their collision shape is empty.
+    // These plants have an empty collision shape. Check the unobstructed ray.
     return distance <= 4.5 && !bot.world.raycast(eyes, ray.normalize(), distance)
   }
 
-  async function forageBerries(position: Position, signal: AbortSignal) {
+  async function approachPlant(position: Position, signal: AbortSignal) {
     signal.throwIfAborted()
-    if (!berryInReach(position)) {
+    if (!plantInReach(position)) {
       const goal = new GoalNear(position.x, position.y, position.z, 3)
       const inRange = goal.isEnd.bind(goal)
-      goal.isEnd = node => inRange(node) && berryInReach(position, position.offset(
+      goal.isEnd = node => inRange(node) && plantInReach(position, position.offset(
         node.x - position.x + 0.5, node.y - position.y, node.z - position.z + 0.5,
       ))
       await move(goal, signal)
     }
+    signal.throwIfAborted()
+    if (!plantInReach(position)) throw new Error('Could not reach the plant')
+  }
+
+  function harvestItem(block: Block | null) {
+    if (!block) return
+    const { name, position } = block
+    const cane = name === 'sugar_cane'
+    if (harvestable(name, Number(block.getProperties().age),
+      cane ? bot.blockAt(position.offset(0, -1, 0))?.name : undefined,
+      cane ? bot.blockAt(position.offset(0, 1, 0))?.name : undefined)) return fields.get(name)
+  }
+
+  async function harvest(position: Position, item: string, signal: AbortSignal) {
+    const dimension = bot.game.dimension
+    if (item === 'pumpkin') await approach(position, signal)
+    else await approachPlant(position, signal)
+    signal.throwIfAborted()
+    const block = bot.blockAt(position)
+    if (!block || dimension !== bot.game.dimension || harvestItem(block) !== item || !bot.canDigBlock(block))
+      throw new Error('Harvest source changed or out of reach')
+    return trackedPickup(bot, navigation.approachDrop, item, () => inventory()[item] ?? 0,
+      position, signal, { release: () => bot.dig(block), report: options.report })
+  }
+
+  async function forageBerries(position: Position, signal: AbortSignal) {
+    await approachPlant(position, signal)
     const block = bot.blockAt(position)
     if (!block || !ripeBerryBush(block)) throw new Error('The berry bush is no longer ripe')
-    if (!berryInReach(position)) throw new Error('Could not reach the berry bush')
 
     const before = inventory().sweet_berries ?? 0
     const result = options.trackDrops
@@ -262,6 +289,11 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
     const start = performance.now()
     const window: string[] = []
     const lateCells: number[] = []
+    const inputs: Record<string, number> = {}
+    for (const r of recipe.delta) if (r.count < 0) {
+      const input = bot.registry.items[r.id].name
+      inputs[input] = (inputs[input] ?? 0) - r.count
+    }
     const opened = () => { window.push('open') }
     const closed = () => { window.push('close') }
     if (options.report) {
@@ -285,12 +317,16 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
         await delay(100, undefined, { signal })
       }
       throw new Error('Crafting did not produce the item')
+    } catch (error) {
+      if (options.confirmLateCraft && !signal.aborted && !bot.currentWindow &&
+          await confirmLateCraft(before, inventory, name, recipe.result.count, inputs, signal)) {
+        return `Crafted ${recipe.result.count} ${name} (confirmed after a delayed inventory update)`
+      }
+      throw error
     } finally {
       if (options.report) {
         bot.removeListener('windowOpen', opened)
         bot.removeListener('windowClose', closed)
-        const inputs = Object.fromEntries(recipe.delta.filter(r => r.count < 0)
-          .map(r => [bot.registry.items[r.id].name, -r.count]))
         options.report({ skill: 'craft', item: name, inputs, before, after: inventory(), lateCells,
           position: bot.entity.position.clone(), window, elapsedMs: Math.round(performance.now() - start) })
       }
@@ -485,12 +521,17 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
       const item = bot.inventory.items().find(item => matchesItem(item.name, requested))
       if (!item) break
       const count = Math.min(item.count, quantity - delivered)
-      await bot.lookAt(player.position.offset(0, 0.35, 0), true)
+      if (options.preciseHandoff) {
+        if (!await aimHandoff(bot, player, signal)) break
+      } else {
+        await bot.lookAt(player.position.offset(0, 0.35, 0), true)
+      }
       signal.throwIfAborted()
       if (!player.isValid || !navigation.canMeetPlayer(player.position, 3)) break
 
       const before = availableItemCount(requested)
-      const cancel = handoff?.begin(item.name, player)
+      let collected = false
+      const cancel = handoff?.begin(item.name, player, () => { collected = true })
       try {
         await bot.toss(item.type, item.metadata, count)
       } catch (error) {
@@ -503,6 +544,7 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
       const dropped = before - availableItemCount(requested)
       if (dropped <= 0) break
       delivered += dropped
+      if (options.preciseHandoff) await settleHandoff(() => collected, signal)
     }
     return delivered
   }
@@ -556,6 +598,23 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
       })
     }
 
+    const fieldSupply: Record<string, number> = {}
+    const production = options.production && stock && productionGoals.has(stock.item)
+    if (options.production && (!stock || production)) {
+      const matching = [...fields.keys()].filter(name => name !== 'sand').map(name => bot.registry.blocksByName[name].id)
+      const positions = bot.findBlocks({ matching, maxDistance: 16, count: 96,
+        useExtraInfo: (block: Block | null) => !!harvestItem(block) })
+      for (const position of positions) {
+        const block = bot.blockAt(position)
+        const item = harvestItem(block)
+        if (!item || !block) continue
+        fieldSupply[item] = (fieldSupply[item] ?? 0) + 1
+        if (!production || fieldSupply[item] !== 1) continue
+        actions.push({ id: 'harvest_' + item, produces: item, description: 'Harvest ' + item + ' at ' + position,
+          withinReach: item === 'pumpkin' ? canReach(block) : plantInReach(position),
+          distance: feet.distanceTo(position), run: signal => harvest(position, item, signal) })
+      }
+    }
     const planks = Object.keys(counts).filter(isLog)
       .map(name => name.replace(/^stripped_/, '').replace(/_log$/, '_planks'))
     const building = options.building ? Array.from(new Set(Object.keys(counts).map(woodOf).filter(
@@ -563,6 +622,7 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
     ))).flatMap(wood => buildingRecipes(wood).map(r => r.product)) : []
     // A ladder can be crafted from sticks alone.
     if (options.building && counts.stick) building.push('ladder')
+    if (production) building.push(...productionRecipes('oak').map(r => r.product))
     for (const name of new Set([...planks, ...basicRecipes, ...building])) {
       const item = bot.registry.itemsByName[name]
       if (!item) continue
@@ -662,7 +722,7 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
         id: index === 0 ? 'forage_berries' : `forage_berries_${index + 1}`,
         description: `Harvest ripe sweet berries at ${berries.position}`,
         produces: 'sweet_berries',
-        withinReach: berryInReach(berries.position),
+        withinReach: plantInReach(berries.position),
         distance: feet.distanceTo(berries.position),
         run: signal => forageBerries(berries.position, signal),
       })
@@ -673,7 +733,8 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
       .sort((a, b) => feet.distanceTo(a.position) - feet.distanceTo(b.position))
     const drops = nearby.flatMap(entity => {
       const item = entity.getDroppedItem?.()
-      return item && !handoff?.reserved(entity) && (isSupply(item.name) || isFood(item.name)) ? [{ entity, name: item.name }] : []
+      return item && !handoff?.reserved(entity) && (isSupply(item.name) || isFood(item.name) ||
+        (production && productionGoals.has(item.name))) ? [{ entity, name: item.name }] : []
     }).slice(0, 5)
     for (const { entity, name } of drops) {
       actions.push({
@@ -715,7 +776,7 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
         supplyChest: localChest && chest?.name === 'chest' ? localChest.toString() : undefined,
         ...(stock ? { stocked: storedSupplies ? storedSupplies[stock.item] ?? 0 : null } : {}),
       },
-      actions,
+      actions, fieldSupply,
     }
   }
 

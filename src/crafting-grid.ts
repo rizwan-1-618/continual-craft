@@ -99,3 +99,19 @@ export async function craftOnGrid(bot: Bot, table: Block, recipe: Recipe, signal
     if (window === bot.currentWindow) await bot.closeWindow(window)
   }
 }
+
+// An output click may succeed before the updated inventory arrives. Never
+// click twice. Require both sides of the observed single-batch transaction.
+export async function confirmLateCraft(before: Record<string, number>, inventory: () => Record<string, number>,
+  product: string, quantity: number, inputs: Record<string, number>, signal: AbortSignal, polls = 12) {
+  const required = Object.entries(inputs)
+  if (!required.length || quantity <= 0 || required.some(([, n]) => n <= 0)) return false
+  for (let attempt = 0; attempt <= polls; attempt++) {
+    signal.throwIfAborted()
+    const after = inventory()
+    if ((after[product] ?? 0) - (before[product] ?? 0) === quantity &&
+        required.every(([name, n]) => (before[name] ?? 0) - (after[name] ?? 0) === n)) return true
+    if (attempt < polls) await delay(100, undefined, { signal })
+  }
+  return false
+}

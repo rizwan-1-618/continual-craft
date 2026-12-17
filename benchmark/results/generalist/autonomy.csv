@@ -1,0 +1,50 @@
+name,arm,scene,sessions,slots,started,completed,nonwood,blocked,budget,steps,items
+teacher,production,orchard,9,54,54,54,45,0,0,428,birch_fence_gate bread carrot cherry_fence_gate hay_block jungle_fence_gate potato pumpkin_seeds
+teacher,production,river,9,54,54,54,54,0,0,410,book orange_dye paper red_dye sugar yellow_dye
+teacher,production,meadow,9,54,54,54,54,0,0,293,blue_dye orange_dye pink_dye red_dye white_dye yellow_dye
+teacher,production,masonry,9,54,54,54,54,0,0,230,bricks chiseled_sandstone clay cobblestone_stairs furnace sandstone
+teacher,production,woodland,9,54,54,54,0,0,0,497,barrel birch_boat birch_fence_gate birch_slab birch_trapdoor cherry_boat cherry_fence_gate cherry_slab cherry_trapdoor composter jungle_boat jungle_fence_gate jungle_slab ladder
+teacher,production,leftovers,9,54,9,9,9,0,0,36,sugar
+teacher,production,empty,9,54,0,0,0,0,0,0,
+v3,production,orchard,9,54,54,54,45,0,0,428,birch_fence_gate bread carrot cherry_fence_gate hay_block jungle_fence_gate potato pumpkin_seeds
+v3,production,river,9,54,54,54,54,0,0,410,book orange_dye paper red_dye sugar yellow_dye
+v3,production,meadow,9,54,54,53,53,0,1,353,blue_dye orange_dye pink_dye red_dye white_dye yellow_dye
+v3,production,masonry,9,54,54,54,54,0,0,230,bricks chiseled_sandstone clay cobblestone_stairs furnace sandstone
+v3,production,woodland,9,54,54,54,0,0,0,497,barrel birch_boat birch_fence_gate birch_slab birch_trapdoor cherry_boat cherry_fence_gate cherry_slab cherry_trapdoor composter jungle_boat jungle_fence_gate jungle_slab ladder
+v3,production,leftovers,9,54,9,9,9,0,0,36,sugar
+v3,production,empty,9,54,0,0,0,0,0,0,
+v3-trained,production,orchard,9,54,54,54,45,0,0,428,birch_fence_gate bread carrot cherry_fence_gate hay_block jungle_fence_gate potato pumpkin_seeds
+v3-trained,production,river,9,54,54,54,54,0,0,410,book orange_dye paper red_dye sugar yellow_dye
+v3-trained,production,meadow,9,54,54,54,54,0,0,293,blue_dye orange_dye pink_dye red_dye white_dye yellow_dye
+v3-trained,production,masonry,9,54,54,54,54,0,0,230,bricks chiseled_sandstone clay cobblestone_stairs furnace sandstone
+v3-trained,production,woodland,9,54,54,54,0,0,0,497,barrel birch_boat birch_fence_gate birch_slab birch_trapdoor cherry_boat cherry_fence_gate cherry_slab cherry_trapdoor composter jungle_boat jungle_fence_gate jungle_slab ladder
+v3-trained,production,leftovers,9,54,9,9,9,0,0,36,sugar
+v3-trained,production,empty,9,54,0,0,0,0,0,0,
+v4,production,orchard,9,54,54,54,45,0,0,428,birch_fence_gate bread carrot cherry_fence_gate hay_block jungle_fence_gate potato pumpkin_seeds
+v4,production,river,9,54,54,54,54,0,0,410,book orange_dye paper red_dye sugar yellow_dye
+v4,production,meadow,9,54,54,54,54,0,0,293,blue_dye orange_dye pink_dye red_dye white_dye yellow_dye
+v4,production,masonry,9,54,54,54,54,0,0,230,bricks chiseled_sandstone clay cobblestone_stairs furnace sandstone
+v4,production,woodland,9,54,54,54,0,0,0,497,barrel birch_boat birch_fence_gate birch_slab birch_trapdoor cherry_boat cherry_fence_gate cherry_slab cherry_trapdoor composter jungle_boat jungle_fence_gate jungle_slab ladder
+v4,production,leftovers,9,54,9,9,9,0,0,36,sugar
+v4,production,empty,9,54,0,0,0,0,0,0,
+v4,adaptive,orchard,9,54,54,54,45,0,0,428,birch_fence_gate bread carrot cherry_fence_gate hay_block jungle_fence_gate potato pumpkin_seeds
+v4,adaptive,river,9,54,54,54,54,0,0,410,book orange_dye paper red_dye sugar yellow_dye
+v4,adaptive,meadow,9,54,54,54,54,0,0,293,blue_dye orange_dye pink_dye red_dye white_dye yellow_dye
+v4,adaptive,masonry,9,54,54,54,54,0,0,230,bricks chiseled_sandstone clay cobblestone_stairs furnace sandstone
+v4,adaptive,woodland,9,54,54,54,0,0,0,497,barrel birch_boat birch_fence_gate birch_slab birch_trapdoor cherry_boat cherry_fence_gate cherry_slab cherry_trapdoor composter jungle_boat jungle_fence_gate jungle_slab ladder
+v4,adaptive,leftovers,9,54,9,9,9,0,0,36,sugar
+v4,adaptive,empty,9,54,0,0,0,0,0,0,
+v4,wood-only,orchard,9,54,54,54,0,0,0,497,barrel birch_boat birch_fence_gate birch_slab birch_trapdoor cherry_boat cherry_fence_gate cherry_slab cherry_trapdoor composter jungle_boat jungle_fence_gate jungle_slab ladder
+v4,wood-only,river,9,54,36,36,0,0,0,365,birch_boat birch_fence_gate birch_slab cherry_boat cherry_fence_gate cherry_slab jungle_boat jungle_fence_gate jungle_slab ladder
+v4,wood-only,meadow,9,54,0,0,0,0,0,0,
+v4,wood-only,masonry,9,54,0,0,0,0,0,0,
+v4,wood-only,woodland,9,54,54,54,0,0,0,497,barrel birch_boat birch_fence_gate birch_slab birch_trapdoor cherry_boat cherry_fence_gate cherry_slab cherry_trapdoor composter jungle_boat jungle_fence_gate jungle_slab ladder
+v4,wood-only,leftovers,9,54,0,0,0,0,0,0,
+v4,wood-only,empty,9,54,0,0,0,0,0,0,
+v4-trained,production,orchard,9,54,54,54,45,0,0,428,birch_fence_gate bread carrot cherry_fence_gate hay_block jungle_fence_gate potato pumpkin_seeds
+v4-trained,production,river,9,54,54,54,54,0,0,410,book orange_dye paper red_dye sugar yellow_dye
+v4-trained,production,meadow,9,54,54,54,54,0,0,293,blue_dye orange_dye pink_dye red_dye white_dye yellow_dye
+v4-trained,production,masonry,9,54,54,54,54,0,0,230,bricks chiseled_sandstone clay cobblestone_stairs furnace sandstone
+v4-trained,production,woodland,9,54,54,54,0,0,0,497,barrel birch_boat birch_fence_gate birch_slab birch_trapdoor cherry_boat cherry_fence_gate cherry_slab cherry_trapdoor composter jungle_boat jungle_fence_gate jungle_slab ladder
+v4-trained,production,leftovers,9,54,9,9,9,0,0,36,sugar
+v4-trained,production,empty,9,54,0,0,0,0,0,0,

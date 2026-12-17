@@ -1,5 +1,11 @@
 # CLA-Craft Survival benchmark
 
+**18 December 2026 · Delivery repair.** A [second paired study](V51-SURVIVAL.md#paired-delivery-results) kept the V5.1 weights and the requester fixed. Both controllers finished 4/4 orders. Receiver movement timeouts fell from two to zero. The direct throw tests use a different success criterion and have their own denominators.
+
+**18 December 2026 · Paired spectator comparison.** V5 met both server targets in four of four runs and V5.1 in three of four. V5.1 stocked all three axes but the requester never received its log on the final course. Both frozen models agreed on all 117 recorded decisions in replay. See [the scoreboard and handoff investigation](V51-SURVIVAL.md) for separate follow-up evidence.
+
+**17 December 2026 · Separate V5 comparison.** V3, V4 and V5 each finished the moved-table pickaxe and changed-stock fence orders. The [six original trials](benchmark/results/v5/survival.json) contained eleven cursor errors even though the expected ingredients and outputs appeared in the next inventory. Two [separate V5 follow-ups](benchmark/results/v5/confirmation.json) verified delayed receipts and recorded zero failed actions. These eight trials do not count towards the paused transfer study. See the [methods and limitations](V5.md#survival-comparison).
+
 **Interim review · 15 December 2026 IST.** All three policies finished four of the original six courses. The controlled route task shows a narrower result. The learner can retain two newly taught associations in its weights. After the last reversal, direct retrieval recovered answers the weights missed. The larger comparison is paused at **111/136** completed trials. [Current model state](CLA_CRAFT_CURRENT_STATE.md) · [Next steps](CLA_CRAFT_NEXT_STEPS.md)
 
 [Current stage](#multi-task-study) · [Open-world session](OPEN_WORLD_SESSION.md) · [Evidence and parameters](benchmark/results/2026-12-13/README.md) · [What to test next](CLA_CRAFT_NEXT_STEPS.md)

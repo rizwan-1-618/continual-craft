@@ -1,0 +1,17 @@
+id,suite,cases,wins,cost,steps,gainedVsV3,lostVsV3,equalWins
+v3,added,75,72,2803,2803,0,0,72
+large-mixed-17,added,75,75,1601,1601,3,0,72
+v3,combined,75,63,4495,4495,0,0,63
+large-mixed-17,combined,75,74,2574,2574,11,0,63
+v3,fresh,75,64,3511,3511,0,0,64
+large-mixed-17,fresh,75,75,1769,1769,11,0,64
+v3,partial,75,74,1431,1431,0,0,74
+large-mixed-17,partial,75,75,599,599,1,0,74
+v3,removed,75,68,3747,3747,0,0,68
+large-mixed-17,removed,75,74,2317,2317,6,0,68
+v3,retry,75,65,3943,3943,0,0,65
+large-mixed-17,retry,75,75,1950,1950,10,0,65
+v3,setup,75,70,3565,3565,0,0,70
+large-mixed-17,setup,75,75,2503,2503,5,0,70
+v3,supplied,75,71,2729,2729,0,0,71
+large-mixed-17,supplied,75,75,1167,1167,4,0,71

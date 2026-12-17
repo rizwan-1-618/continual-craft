@@ -1,3 +1,4 @@
+import { productionItems, productionRecipes } from './production.ts'
 import type { DecisionContext, TrainingCandidate } from './training-data.ts'
 
 export type Recipe = { product: string; count: number; table: boolean; inputs: Record<string, number> }
@@ -75,6 +76,7 @@ export function recipePlan(c: DecisionContext) {
     .map(woodOf).filter((x): x is string => !!x)
     .sort((a, b) => material(b) - material(a) || a.localeCompare(b))[0] ?? 'oak'
   const book = [...basicRecipes(wood), ...buildingRecipes(wood)]
+  if (productionItems.has(goal)) book.push(...productionRecipes(wood))
   const demand = new Map<string, number>()
   const needed = new Map<string, { missing: number; depth: number; batch: number }>()
   let needsTable = false

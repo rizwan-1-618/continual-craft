@@ -8,6 +8,7 @@ import { openRepairMemory, type Repair } from './repairs.ts'
 import { benchmarkHelp, sendBenchmarkEvent, usesOpenAIPlanner, type BenchmarkBotConfig } from './benchmark-protocol.ts'
 import { chooseRuleAction } from './rule-planner.ts'
 import { defaultRecoveryCheckpoint, loadRecoveryPlanner } from './recovery-model.ts'
+import { pythonEvaluation } from './python-bridge.ts'
 import { openOnlinePolicy } from './online-learner.ts'
 import type { DecisionContext, TrainingDecision, TrainingObjective, TrainingPhase, TrainingTransition } from './training-data.ts'
 
@@ -22,7 +23,10 @@ if (!owner || !/^[A-Za-z0-9_]{3,16}$/.test(owner) || owner.toLowerCase() === bot
   process.exit(1)
 }
 
-const online = benchmark?.policy === 'online' ? openOnlinePolicy(benchmark.online, benchmark.experiment?.reserveMaterials) : undefined
+const python = benchmark?.policy === 'online' && benchmark.online?.pythonHead
+  ? await pythonEvaluation(benchmark.online, benchmark.experiment?.reserveMaterials) : undefined
+const online = python ?? (benchmark?.policy === 'online'
+  ? openOnlinePolicy(benchmark.online, benchmark.experiment?.reserveMaterials) : undefined)
 const learnedPlanner = benchmark?.policy === 'learned'
   ? loadRecoveryPlanner(benchmark.checkpointPath ?? defaultRecoveryCheckpoint) : online?.choose
 const bot = mineflayer.createBot({
@@ -45,6 +49,7 @@ const modelPlanner = apiKey && (!benchmark || usesOpenAIPlanner(benchmark.policy
   help: interpretHelp.bind(undefined, apiKey, model),
 } : undefined
 const gameplay = createGameplay(bot, {
+  preciseHandoff: !benchmark,
   verifiedAccess: online?.verifiedAccess, recheckStock: online?.recheckStock, ...benchmark?.experiment,
   report: benchmark?.experiment ? detail => sendBenchmarkEvent({ type: 'field_observation', detail }) : undefined,
 })
@@ -114,11 +119,11 @@ function describeDecision(
   }
 }
 
-function recordTrainingOutcome(decision: TrainingDecision | undefined, outcome: TrainingTransition['outcome']) {
+async function recordTrainingOutcome(decision: TrainingDecision | undefined, outcome: TrainingTransition['outcome']) {
   if (!decision) return
   const after = gameplay.trainingObservation(decision.phase === 'project' ? decision.objective.item : undefined)
   const transition = { ...decision, after, outcome }
-  online?.observe(transition)
+  await online?.observe(transition)
   if (benchmark?.recordTraining) sendBenchmarkEvent({ type: 'training_transition', transition })
 }
 
@@ -175,7 +180,7 @@ async function runAutoplay(signal: AbortSignal) {
         selectedId = probe.id
       } else if (learnedPlanner && benchmark) {
         decision = describeDecision(segment, 'project', benchmark.stock, state, actions, recent)
-        selectedId = learnedPlanner(decision)
+        selectedId = await learnedPlanner(decision)
         if (benchmark.experiment && online) {
           sendBenchmarkEvent({ type: 'field_choice', selected: selectedId, choices: online.choices(decision) })
         }
@@ -242,7 +247,7 @@ async function runAutoplay(signal: AbortSignal) {
       }
       failures = 0
     } catch (error) {
-      if (signal.aborted) recordTrainingOutcome(training, 'cancelled')
+      if (signal.aborted) await recordTrainingOutcome(training, 'cancelled')
       signal.throwIfAborted()
       result = `Failed: ${error instanceof Error ? error.message : 'game action failed'}`
       failures++
@@ -251,7 +256,7 @@ async function runAutoplay(signal: AbortSignal) {
     signal.throwIfAborted()
     console.log(`${action.id}: ${result}`)
     const success = !result.startsWith('Failed:')
-    recordTrainingOutcome(training, success ? 'succeeded' : 'failed')
+    await recordTrainingOutcome(training, success ? 'succeeded' : 'failed')
     sendBenchmarkEvent({ type: 'action', phase: 'project', id: action.id, result, success, produced })
     recordOutcome(recent, action.description, result)
     if (benchmark && !firstDepositReported && success && action.id === `store_${benchmark.stock.item}`) {
@@ -320,7 +325,8 @@ async function fulfillHelp(username: string, message: string, signal: AbortSigna
         const decidingAt = performance.now()
         if (learnedPlanner) {
           decision = describeDecision(segment, 'help', request, state, preferred, helpHistory)
-          const selectedId = learnedPlanner(decision)
+          const selectedId = await learnedPlanner(decision)
+          deadline.throwIfAborted()
           action = preferred.find(({ id }) => id === selectedId)
         } else if (ruleBased) {
           action = chooseRuleAction(preferred, helpHistory, { item, project: false, inventory: state.inventory })
@@ -347,12 +353,12 @@ async function fulfillHelp(username: string, message: string, signal: AbortSigna
       result = await action.run(deadline)
       deadline.throwIfAborted()
     } catch (error) {
-      if (deadline.aborted) recordTrainingOutcome(training, 'cancelled')
+      if (deadline.aborted) await recordTrainingOutcome(training, 'cancelled')
       deadline.throwIfAborted()
       result = `Failed: ${error instanceof Error ? error.message : 'action failed'}`
     }
     const success = !result.startsWith('Failed:')
-    recordTrainingOutcome(training, success ? 'succeeded' : 'failed')
+    await recordTrainingOutcome(training, success ? 'succeeded' : 'failed')
     recordOutcome(helpHistory, action.description, result)
     console.log(`Help ${action.id}: ${result}`)
     sendBenchmarkEvent({ type: 'action', phase: 'help', id: action.id, result, success })
@@ -363,7 +369,7 @@ async function fulfillHelp(username: string, message: string, signal: AbortSigna
   const delivered = await gameplay.deliver(username, item, ready, deadline)
   signal.throwIfAborted()
   if (!delivered) throw new Error('I did not get close enough to drop the items by you')
-  console.log(`Help delivered: dropped ${delivered}/${quantity} ${item} by ${username}.`)
+  console.log(`Help: dropped ${delivered}/${quantity} ${item} by ${username}.`)
   sendBenchmarkEvent({ type: 'help_handoff', item, quantity: delivered })
   bot.chat(`Dropped ${delivered}/${quantity} ${item.replaceAll('_', ' ')} by you.`)
 }
@@ -595,4 +601,7 @@ bot.on('error', (error) => {
   process.exitCode = 1
 })
 
-bot.on('end', () => console.log('Disconnected from the test server.'))
+bot.on('end', () => {
+  python?.close()
+  console.log('Disconnected from the test server.')
+})

@@ -72,7 +72,7 @@ test('failure and action budgets stop work and suppress immediate retries', () =
 })
 
 for (const frozen of [false, true]) {
-  test('open-world audit verifies decisions and rejects forged scores or stock, frozen=' + frozen, t => {
+  test('open-world audit verifies decisions and rejects forged scores or stock, frozen=' + frozen, async t => {
     const folder = mkdtempSync(join(tmpdir(), 'craft-audit-'))
     t.after(() => rmSync(folder, { recursive: true, force: true }))
     const initial = workshopCheckpoint(newOnlineCheckpoint())
@@ -96,16 +96,16 @@ for (const frozen of [false, true]) {
       writeFileSync(join(folder, 'activity.jsonl'), events.map(e => JSON.stringify({ time: '2026-12-16T00:00:00Z', ...e })).join('\n'))
       return auditPlay(folder)
     }
-    const result = audit()
+    const result = await audit()
     assert.equal(result.completions, 1)
     assert.equal(result.deposits, 1)
     assert.equal(result.projectActions, 1)
     assert.deepEqual(result.timeline.map(e => e.reason), ['started', 'completed'])
     assert.equal(result.updates, frozen ? 0 : 1)
     scores[0].total++
-    assert.throws(audit, assert.AssertionError)
+    await assert.rejects(audit, assert.AssertionError)
     scores[0].total--
     after.stocked = 0
-    assert.throws(audit, assert.AssertionError)
+    await assert.rejects(audit, assert.AssertionError)
   })
 }

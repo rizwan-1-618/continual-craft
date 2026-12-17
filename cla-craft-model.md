@@ -1,6 +1,8 @@
 # CLA-Craft model architecture and training
 
-**Updated 15 December 2026 IST** · Minecraft research agent · Policy `online` · Checkpoint format `minecraft-online-v2`
+**Updated 17 December 2026 IST** · Minecraft research agent · Policy `online` · [Generalist v4](#generalist-v4) · [Study results](GENERALIST.md)
+
+The original architecture and recorded examples below describe v2. See [Generalist v4](#generalist-v4) and [Python V5](#python-v5) for the experiments. The default policy remains unchanged.
 
 The bot is carrying two berries. Its chest is empty, the order calls for six, and another ripe bush is nearby. **Should it store a berry or harvest again?** CLA-Craft scores the actions the bot can currently perform. It can change those scores after seeing what happened. In this recorded situation, its learned weights favored a deposit, and recalling a similar experience added another **0.294** to that choice.
 
@@ -733,3 +735,83 @@ NODE
 ```
 
 Reproduce the two-task comparison with `npm run test:retention -- --demonstrations` or omit `--demonstrations` to use outcomes alone. Both runs evaluate replay on and off. The program accepts the same repeated `--input` paths as the trainer. For the separate live experiment and its failure analysis, see the [live benchmark review](CLA_CRAFT_BENCHMARK.md).
+
+## Generalist v4
+
+The [online learner](src/online-learner.ts) reads three checkpoint formats. v2 is the original online network. v3 reuses eight previously inactive interaction slots for recipe information and has a second random stream for replay. v4 requires a v3 recipe checkpoint and adds an offline-trained [network](src/generalist.ts) for scoring the available skills. A copy of the original checkpoint supplies all initial online weights, optimizer moments, experience entries and random state. The migration validates the exact feature names, layer shapes, finite parameters and scale.
+
+| Component | Shape or rule | Parameters | Changes during play |
+| --- | --- | ---: | --- |
+| Outcome, preference, value and recurrent components | Same as v3 | 1,704 | During adaptive play |
+| Candidate features to hidden layer | 44 × 96 plus 96 biases, ReLU | 4,320 | Frozen |
+| Second hidden layer | 96 × 48 plus 48 biases, ReLU | 4,656 | Frozen |
+| Candidate logit | 48 weights plus one bias | 49 | Frozen |
+| Total | Selected model | 10,729 | 1,704 eligible for online updates |
+
+The smaller control uses hidden widths 16 and 8 for 865 additional parameters. The replay buffer, recurrent activations, lookup tables and optimizer moments are state. They are excluded from the parameter count. The [session ledger](benchmark/session-evidence.ts) checks the offline head stayed frozen and lists every coefficient. The online update count is independent of the number of offline optimizer steps.
+
+### How an order becomes a choice
+
+1. The [project controller](src/projects.ts) proposes a goal from the observed supplies. It tracks completed items, temporary failures and a step budget. It can compare production and building proposals when field scanning is enabled. It never reads a score from an evaluator.
+2. The [executor](src/gameplay.ts) supplies the skills it can attempt. In production mode the field scan records mature sources. Harvesting rechecks maturity, identity and reach before digging. A tracked drop must increase inventory. A crafting action must be available through the installed recipe registry. A confirmed one-item deposit has to increase verified stock and lower inventory.
+3. The [recipe walk](src/recipes.ts) subtracts known stock and inventory, accounts for batches, and expands prerequisites. When the job needs storage it plans the chest first. In the workshop the simulator supplies one route per recipe. The separate inventory experiment uses a different recipe graph, with alternative ingredients.
+4. The [encoder](src/generalist.ts) produces a 44-value row for each candidate. Features cover action type, relation to the target, ingredient depth, deficit, batch size, material competition, station access, inventory and stock, recent attempts, distance and menu statistics. No item names or target class IDs are embedded in this head.
+5. The trained head assigns one logit per row, sharing the same weights across menu lengths and actions. The controller filters choices for completion and retry validity. The learner picks the largest score among eligible choices. The generic `free_play` placeholder bypasses the new branch, so a neutral walk receives no additional score.
+
+```text
+online = credit + 0.7 × acquisition + deposit − failure + preference
+score  = online + 0.3 × recall + scale × offline_logit
+```
+
+For example, to store a book when leather is already held, the recipe walk identifies three paper and three cane. With a working table and no cane, a harvest is useful. After three cane, crafting a paper batch is useful. A legal book recipe then becomes the direct target. The learned scores determine the order of eligible actions. The controller still has authority to require an inspection or deposit. No sequence of rewards can create an action missing from the menu.
+
+### Training and continual adaptation
+
+The [menu builder](training/generalist/prepare.ts) combines local teacher actions with paths reconstructed from the [Plancraft training split](https://github.com/gautierdag/plancraft/tree/7617e9ff0c68e3158e3ba8ea260e6d83c454ba6f). The [NumPy trainer](training/generalist/train.py) subtracts each menu's largest logit, computes a softmax over that menu alone, and minimizes the negative log probability of the demonstrated action. Each menu contributes equally. The sampler draws 96 menus with replacement for each of 1,344 steps. Adam uses moments 0.9 and 0.999, epsilon 1e-8, a global gradient norm cap of 3 and a learning rate of `0.003 × (1 − 0.85 × epoch / 12)` for zero-based epochs 0 through 11. The scale and layer widths were selected on validation. The exported head contains trained weights and biases, with the output neuron first in each weight matrix.
+
+During play the old learner can keep predicting acquisition, deposit, failure and credit, update its preference and recurrent weights, and refresh up to 64 experiences. A demonstration trains the original preference head against a competing action. The residual branch is frozen through these updates. Replay samples three older examples when enabled. It uses a separate random stream from memory admission. Neither the new features nor the current map become a permanent key in this original memory. Disabling recall preserved all 598 successes on the 600-order test. The [new navigation study](benchmark/results/generalist/routes.csv) separately tests a site-and-goal keyed 64-visit history. Its 417-parameter scorer runs only on abstract junctions and is excluded from the deployed model total.
+
+For model hashes, seed-level results, limitations and the two malformed fixtures see [the generalist study](GENERALIST.md).
+
+### Learning to search after a source disappears
+
+The first version of the head saw materials nearby in almost every demonstration. The [new training stream](training/generalist/search-data.ts) introduces orders with no currently visible source for one ingredient. An additional patch appears after a simulated search. The teacher uses only the visible menu when it recommends searching. Its demonstration may choose any offered heading. The simulator alone owns the reveal schedule.
+
+The [second training stage](training/generalist/search_train.py) starts with the validation-selected offline head. For one round of data aggregation, the original model acts in 150 training scenarios. When a different action is useful the teacher labels that state. Feature-identical choices are treated as equivalent. A matched control runs the same number of optimizer steps on earlier menus. The new checkpoint keeps the same layer sizes. The separate smaller control updates its original online network through the demonstration pathway.
+
+In a strict heading test, the extra head sometimes rewards repeating a recent direction enough to overwhelm a preference for a new one. The [diagnosis](benchmark/results/generalist/direction-scores.csv) separates this contribution from recall and other online scores. The [combined checkpoint](training/generalist/combined.ts) pairs the newly adapted online state, including its memory, with the frozen corrected head. It adds no new parameters and was evaluated after examining those cases.
+
+An optional [search controller](src/search-control.ts) suppresses headings already attempted in a four-heading cycle. After six search moves it allows relevant acquisitions, placement and delivery, and stops a blocked project if no such choice exists. A verified gain of a needed item resets the count. This is a controller intervention. Its benefits and early-abandonment failures are measured separately. It does not use the isolated junction scorer.
+
+### Giving items to a player
+
+The [delivery skill](src/gameplay.ts) handles the physical throw once an order is ready. The [handoff guard](src/handoff.ts) identifies a new nearby drop by item type and entity identity. It ignores stacks present before the toss and keeps the agent from treating the outgoing item as a supply to retrieve. A recipient collection event and a decrease in the sender's inventory mean different things. The former can end a short settling wait, while only the latter determines how many more items to throw. The benchmark checks the recipient's inventory directly on Paper.
+
+Ordinary play now waits one physics tick after aiming near the player's feet and rechecks the player's position before throwing. The aim point rises gradually from 0.15 to at most 0.50 blocks above the feet when the players are closer than two blocks. The sender allows up to 650 ms for the stack to settle before announcing a drop. These are shared TypeScript skill settings. They do not update policy weights, add an action to the menu or write a memory. See the [paired delivery experiment](V51-SURVIVAL.md#delivery-repair-protocol).
+
+## V5.1 recurrent extension
+
+The [temporal network](agent/temporal.py) adds 66,436 parameters without resizing the original V3 base or the V5 dense scorer. It processes eight past action and feedback records through fast and slow GRUs. A separate recurrent encoder reads signed visits to score directions. The [policy](agent/continual.py) updates these components on observed transitions and saves their weights in a versioned head. The [V5.1 report](V51.md#what-changed) details the inputs, update rules, compatibility checks and reversal tests. V5.1 remains optional.
+
+## Python V5
+
+The [V5 study](V5.md) keeps Minecraft interactions in TypeScript. The [bridge](src/python-bridge.ts) starts a local Python child for the session. It sends one JSON request per decision or observation over standard input. The [worker](agent/worker.py) returns the chosen action, the scores, or an updated state. A missing or stalled worker ends the Python session. There is no network inference service.
+
+1. TypeScript builds a menu using observed inventory, position, blocks, action history and the current objective. It calculates recipe demand, eight recipe inputs and the 44 general features per candidate. The shared [action filter](src/online-learner.ts) enforces delivery and retry rules. Open-world projects also reserve materials.
+2. [Python V3](agent/legacy.py) constructs the 274 inputs, including 36 gated temporal coordinates. It estimates failure, acquisition, deposit, future credit and learned preference. Episodic recall uses the same three nearest eligible memories as TypeScript. The V4 port also evaluates the original fixed dense network. NumPy handles these paths in float64.
+3. [V5](agent/adaptive.py) adds a separate [PyTorch scorer](agent/network.py) to a recipe-aware V3 base. The selected widths are 44 → 660 → 330 → 1 with ReLU after each hidden layer. The matrices and biases contain 248,161 float32 parameters. Adding the 1,704 legacy coefficients yields 249,865. Each candidate receives the base score plus its network output and any spatial recall. The best eligible action wins. A neutral `free_play` menu bypasses the extra scorer and site memory. Existing safety and movement routines still handle water, eating and pathfinding.
+4. Each completed skill supplies feedback. A cancellation resets transient context. In frozen mode the recurrent state can advance but learned parameters and stored experience stay fixed. In adaptive mode the base keeps its own update rule. The extra network trains on multiple-choice menus following failures, verified acquisition of a target or useful ingredient, confirmed deposits and demonstrations. A successful walk alone cannot train the head.
+
+### Spatial and goal memory
+
+The V3 reservoir stays at 64 examples. A separate list holds at most 64 visits, newest first. The open-world key uses the session name, dimension and the floor of each coordinate divided by eight. Retrieval also requires the same target item and compass action. A failed exit records −1. A gain on that exit or on the immediately following pickup, gathering, foraging or harvesting action in the same segment records +1. A reset discards pending credit. The three newest matches contribute 0.5, 0.25 and 0.125 times their signed rewards. Unseen sites contribute zero. The controlled Paper comparison supplied no site history. The paired junction study isolates this mechanism.
+
+### Online updates and persistence
+
+The additional network uses SGD at 0.0004 with global gradient norm clipped at one. A positive example minimizes negative log probability of the chosen action. A failure minimizes negative log probability of all alternatives together. This avoids inventing a specific winning action. A constant output bias cancels in the menu softmax. Its zero observed change is expected. The protected variant adds four rotating examples from 96 fixed training anchors at weight 0.25 each, and one example from a separate 64-menu replay queue at weight 0.25 when available. The comparison disables both additions together while preserving V3 replay. The observed validation losses and forgotten choices are in [the learning study](V5.md#online-learning).
+
+`open-model.json` stores the legacy weights, optimizer moments, memory and random streams. `open-head.json` stores network weights, feature names, update count, anchors, replay and visits. The session loader chooses the same prefix for both files. Live workers read the open pair and auditors start from the initial pair. Each adaptive save replaces the two files separately, then publishes both SHA-256 hashes in `open-pair.json`. A mismatched live pair is rejected. A crash between file replacements still requires recovery from a consistent copy. [Replay](benchmark/free-audit.ts) checks both against the logged decisions and feedback. A restored pair starts a new episode, without a pending walk or transient recurrent activations. Session identifiers prevent a new world from using a different world's location records.
+
+### Legal actions and online learning
+
+For new V5 and V5.1 sessions, the TypeScript controller supplies the allowed action IDs before it applies outcome feedback. The Python worker restricts route reranking to those headings. It keeps the original feature vectors, selects legal rows and remaps the chosen index when it creates preference examples. Both menu networks train on those alternatives. With only one choice, the model still records action outcomes, including site evidence, and skips the preference comparison. [Tests and limitations](V51-RELIABILITY.md) include the restart check and the experimental site-specific memory cutoff.

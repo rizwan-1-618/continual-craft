@@ -5,7 +5,7 @@ import test from 'node:test'
 import type { Bot } from 'mineflayer'
 import { Vec3 } from 'vec3'
 import { craftOnGrid, gridGroups } from '../src/crafting-grid.ts'
-import { createHandoffGuard, type HandoffEvent } from '../src/handoff.ts'
+import { aimHandoff, createHandoffGuard, settleHandoff, type HandoffEvent } from '../src/handoff.ts'
 import { PickupGoal } from '../src/navigation.ts'
 import { createOnlineLearner, newOnlineCheckpoint } from '../src/online-learner.ts'
 import { findDrop, trackedPickup, type PickupEvent } from '../src/pickup.ts'
@@ -172,9 +172,61 @@ test('bad field requests fail before setup or server launch', () => {
     [['--confirm-cells'], /requires --verify-grid/],
     [['--verify-grid', '--grid-wait-ms', '5000', '--policy', 'online'], /integer from 0 to 2000/],
     [['--study', 'routes', '--track-drops'], /outside archived studies/],
+    [['--study', 'routes', '--precise-handoff'], /outside archived studies/],
   ] as const) {
     assert.throws(() => execFileSync(process.execPath, ['benchmark/run.ts', ...args], { stdio: 'pipe' }), message)
   }
+})
+
+test('handoff waits for the look packet and rejects a player who left the aim point', async () => {
+  const bot = client(), recipient = drop(20, 'other', feet.offset(2, 0, 0))
+  const control = new AbortController()
+  const calls: string[] = []
+  bot.lookAt = async (point, force) => {
+    assert.deepEqual(point, recipient.position.offset(0, 0.15, 0))
+    assert.equal(force, true)
+    calls.push('aim')
+  }
+  bot.waitForTicks = async ticks => { calls.push('tick ' + ticks) }
+  assert.equal(await aimHandoff(bot, recipient, control.signal), true)
+  assert.deepEqual(calls, ['aim', 'tick 1'])
+  bot.waitForTicks = async () => { recipient.position.x++ }
+  assert.equal(await aimHandoff(bot, recipient, control.signal), false)
+  bot.waitForTicks = async () => { control.abort() }
+  await assert.rejects(aimHandoff(bot, recipient, control.signal), { name: 'AbortError' })
+})
+
+test('short throws raise the aim without changing it at or beyond two blocks', async () => {
+  const bot = client()
+  const signal = new AbortController().signal
+  const heights: number[] = []
+  bot.waitForTicks = async () => {}
+  bot.lookAt = async point => { heights.push(Math.round((point.y - feet.y) * 1000)) }
+  for (const distance of [1, 1.5, 2, 2.5]) {
+    const recipient = drop(20, 'other', feet.offset(distance, 0, 0))
+    assert.equal(await aimHandoff(bot, recipient, signal), true)
+  }
+  assert.deepEqual(heights, [500, 475, 150, 150])
+})
+
+test('only the intended collector ends the landing wait early and cancellation interrupts it', async () => {
+  const bot = client(), recipient = drop(20, 'other', feet.offset(2, 0, 0))
+  const guard = createHandoffGuard(bot)
+  let confirmations = 0
+  for (const who of [bot.entity, drop(30, 'other', feet), recipient]) {
+    guard.begin('oak_log', recipient, () => { confirmations++ })
+    const stack = drop(11, 'oak_log', feet)
+    bot.emit('itemDrop', stack)
+    bot.emit('playerCollect', who, stack)
+    bot.emit('playerCollect', recipient, stack)
+    assert.equal(confirmations, who === recipient ? 1 : 0)
+  }
+  const control = new AbortController()
+  const wait = settleHandoff(() => false, control.signal)
+  control.abort()
+  await assert.rejects(wait, { name: 'AbortError' })
+  await settleHandoff(() => confirmations > 0, new AbortController().signal)
+  bot.emit('end', 'test')
 })
 
 test('outgoing drops exclude only a new local match and release on actual collection', () => {

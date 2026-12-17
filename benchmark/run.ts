@@ -30,7 +30,7 @@ const requesterName = 'BenchmarkPlayer'
 const { item: helpItem, quantity: helpQuantity } = benchmarkHelp
 const model = process.env.OPENAI_MODEL?.trim() || 'gpt-6-luna'
 
-const { values } = parseArgs({ options: {
+const { values } = parseArgs({ args: import.meta.main ? process.argv.slice(2) : [], options: {
   split: { type: 'string', default: 'development' },
   study: { type: 'string' },
   'resume-study': { type: 'string' },
@@ -46,6 +46,7 @@ const { values } = parseArgs({ options: {
   'remember-tables': { type: 'boolean' },
   'reserve-materials': { type: 'boolean' },
   'protect-handoff': { type: 'boolean' },
+  'precise-handoff': { type: 'boolean' },
   'verify-grid': { type: 'boolean' },
   'grid-wait-ms': { type: 'string' },
   'confirm-cells': { type: 'boolean' },
@@ -97,6 +98,8 @@ export async function runTrial(trial: Trial, config: {
   checkpoint?: FrozenCheckpoint;
   online?: ReturnType<typeof onlineBatch>;
   controls?: EvaluationControls;
+  pythonHead?: string;
+  traceHandoff?: boolean;
   experiment?: BenchmarkBotConfig['experiment'];
   probeRoute?: BenchmarkBotConfig['probeRoute'];
 }) {
@@ -199,7 +202,7 @@ export async function runTrial(trial: Trial, config: {
       probeRoute: config.probeRoute,
       experiment,
       checkpointPath: learned?.path,
-      online: online && { ...online.config, controls: config.controls },
+      online: online && { ...online.config, controls: config.controls, pythonHead: config.pythonHead },
     }
     const env: NodeJS.ProcessEnv = { ...process.env, BOT_OWNER: requesterName, PHASE4_CONFIG: JSON.stringify(botConfig) }
     if (trialModel) env.OPENAI_MODEL = trialModel
@@ -273,14 +276,20 @@ export async function runTrial(trial: Trial, config: {
       if (applied && events.some(({ event }) => event.type === 'help_handoff') && elapsed() - lastPickup > 1_000) {
         const drop = player.nearestEntity(entity => entity.getDroppedItem?.()?.name === helpItem &&
           entity.position.distanceTo(player.entity.position) <= 4)
+        if (config.traceHandoff) {
+          const stacks = Object.values(player.entities).filter(e => e.isValid && e.getDroppedItem?.()?.name === helpItem)
+          trace({ type: 'receiver_search', position: player.entity.position.clone(), target: drop?.id,
+            stacks: stacks.map(e => ({ id: e.id, position: e.position.clone(), distance: e.position.distanceTo(player.entity.position) })) })
+        }
         if (drop?.isValid) {
           lastPickup = elapsed()
           const { x, y, z } = drop.position.floored()
           try {
             await ownerNavigation.move(new pathfinding.goals.GoalBlock(x, y, z),
               AbortSignal.any([play, AbortSignal.timeout(2_500)]))
-          } catch {
+          } catch (error) {
             play.throwIfAborted()
+            if (config.traceHandoff) trace({ type: 'receiver_move_error', reason: String(error) })
           }
         }
       }
@@ -434,11 +443,12 @@ async function main() {
   }
   if (values['confirm-cells'] && !values['verify-grid']) throw new Error('--confirm-cells requires --verify-grid')
   const experimenting = controls || product || values['trace-skills'] || values['track-drops'] ||
-    values['remember-tables'] || values['reserve-materials'] || values['protect-handoff'] || values['verify-grid']
+    values['remember-tables'] || values['reserve-materials'] || values['protect-handoff'] || values['precise-handoff'] || values['verify-grid']
   const experiment = experimenting ? {
     product, building: Boolean(product), trackDrops: !!values['track-drops'],
     rememberTables: !!values['remember-tables'], reserveMaterials: !!values['reserve-materials'],
-    protectHandoff: !!values['protect-handoff'], verifyGrid: !!values['verify-grid'],
+    protectHandoff: !!(values['protect-handoff'] || values['precise-handoff']),
+    preciseHandoff: values['precise-handoff'], verifyGrid: !!values['verify-grid'],
     gridWaitMs: integer(values['grid-wait-ms'] ?? '0', 0, 2000, '--grid-wait-ms'),
     confirmCells: !!values['confirm-cells'],
   } : undefined

@@ -1,0 +1,244 @@
+{
+  "seed": 18291,
+  "shift": 2,
+  "inputs": {
+    "v3-search.json": "3783772bdc7752de02a555a1f0bc774088df76b1e11ff2b6a8c07818429e0def",
+    "selected.json": "c2db07e7718d6b3646fc9d35b5d247ac0f871cb0fcac1c5c6c9a5c33734ff80a",
+    "candidate.json": "ffef910255e03a83089ab2040772abf222a97b273db5a8d7ed832cd746c81e79",
+    "four.json": "645ef37fc583277bfc38691c9846702a2bda41457b158a26744faa912c14b8c1"
+  },
+  "results": [
+    {
+      "arm": "v51",
+      "noise": 0.0,
+      "correctByAttempt": [
+        15,
+        28,
+        41,
+        54,
+        54,
+        54,
+        54,
+        54,
+        0,
+        0,
+        13,
+        41,
+        54,
+        54,
+        54,
+        54
+      ],
+      "attemptsPerRound": 54,
+      "delayed": [
+        54,
+        54
+      ],
+      "correct": 624,
+      "total": 864
+    },
+    {
+      "arm": "one",
+      "noise": 0.0,
+      "correctByAttempt": [
+        15,
+        28,
+        41,
+        54,
+        54,
+        54,
+        54,
+        54,
+        0,
+        13,
+        41,
+        54,
+        54,
+        54,
+        54,
+        54
+      ],
+      "attemptsPerRound": 54,
+      "delayed": [
+        54,
+        54
+      ],
+      "correct": 678,
+      "total": 864
+    },
+    {
+      "arm": "two",
+      "noise": 0.0,
+      "correctByAttempt": [
+        15,
+        28,
+        41,
+        54,
+        54,
+        54,
+        54,
+        54,
+        0,
+        0,
+        13,
+        41,
+        54,
+        54,
+        54,
+        54
+      ],
+      "attemptsPerRound": 54,
+      "delayed": [
+        54,
+        54
+      ],
+      "correct": 624,
+      "total": 864
+    },
+    {
+      "arm": "last",
+      "noise": 0.0,
+      "correctByAttempt": [
+        13,
+        26,
+        38,
+        54,
+        54,
+        54,
+        54,
+        54,
+        0,
+        15,
+        44,
+        54,
+        54,
+        54,
+        54,
+        54
+      ],
+      "attemptsPerRound": 54,
+      "delayed": [
+        54,
+        54
+      ],
+      "correct": 676,
+      "total": 864
+    },
+    {
+      "arm": "v51",
+      "noise": 0.15,
+      "correctByAttempt": [
+        15,
+        26,
+        32,
+        39,
+        42,
+        41,
+        44,
+        47,
+        2,
+        5,
+        17,
+        34,
+        40,
+        43,
+        45,
+        48
+      ],
+      "attemptsPerRound": 54,
+      "delayed": [
+        49,
+        47
+      ],
+      "correct": 520,
+      "total": 864
+    },
+    {
+      "arm": "one",
+      "noise": 0.15,
+      "correctByAttempt": [
+        15,
+        26,
+        32,
+        33,
+        34,
+        39,
+        40,
+        41,
+        5,
+        16,
+        29,
+        43,
+        40,
+        38,
+        38,
+        35
+      ],
+      "attemptsPerRound": 54,
+      "delayed": [
+        38,
+        28
+      ],
+      "correct": 504,
+      "total": 864
+    },
+    {
+      "arm": "two",
+      "noise": 0.15,
+      "correctByAttempt": [
+        15,
+        26,
+        32,
+        39,
+        42,
+        41,
+        43,
+        44,
+        2,
+        6,
+        18,
+        33,
+        40,
+        43,
+        46,
+        47
+      ],
+      "attemptsPerRound": 54,
+      "delayed": [
+        49,
+        47
+      ],
+      "correct": 517,
+      "total": 864
+    },
+    {
+      "arm": "last",
+      "noise": 0.15,
+      "correctByAttempt": [
+        13,
+        25,
+        32,
+        34,
+        38,
+        40,
+        38,
+        39,
+        7,
+        19,
+        32,
+        40,
+        43,
+        41,
+        42,
+        37
+      ],
+      "attemptsPerRound": 54,
+      "delayed": [
+        34,
+        28
+      ],
+      "correct": 520,
+      "total": 864
+    }
+  ]
+}

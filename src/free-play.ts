@@ -6,26 +6,21 @@ import pathfinding from 'mineflayer-pathfinder'
 import { configurePlayerCollision, createShoreRecovery } from './shore.ts'
 import { createGameplay } from './gameplay.ts'
 import { createProjects } from './projects.ts'
-import { createOnlineLearner, readOnlineCheckpoint, saveOnlineCheckpoint } from './online-learner.ts'
+import { sessionPolicy, siteKey, type Settings } from './session-policy.ts'
 import type { DecisionContext, TrainingTransition } from './training-data.ts'
 
 const directory = resolve(process.argv[2] ?? '')
 if (!/^session-[A-Za-z0-9]{6}$/.test(basename(directory)) ||
     directory !== resolve('.learning/open-world', basename(directory))) throw new Error('Expected a local observation world')
-const checkpoint = join(directory, 'open-model.json')
-const settings = JSON.parse(readFileSync(join(directory, 'settings.json'), 'utf8')) as {
-  projects: boolean; frozen: boolean; recentMemory?: boolean
-}
-const policy = createOnlineLearner(readOnlineCheckpoint(checkpoint), {
-  learn: !settings.frozen, reserveMaterials: settings.projects, recentMemory: settings.recentMemory,
-})
+const settings = JSON.parse(readFileSync(join(directory, 'settings.json'), 'utf8')) as Settings
+const policy = await sessionPolicy(directory, settings, 'open')
 const bot = mineflayer.createBot({ host: '127.0.0.1', port: 25568, version: '1.21.11',
   username: 'CLA_Craft', auth: 'offline', respawn: true })
 bot.loadPlugin(pathfinding.pathfinder)
 const log = (event: object) => appendFileSync(join(directory, 'activity.jsonl'),
   JSON.stringify({ time: new Date().toISOString(), ...event }) + '\n')
 const game = createGameplay(bot, settings.projects ? {
-  building: true, rememberTables: true, trackDrops: true, verifiedAccess: true, recheckStock: true,
+  confirmLateCraft: settings.python, building: true, production: settings.production, rememberTables: true, trackDrops: true, verifiedAccess: true, recheckStock: true,
   report: detail => log({ event: 'field_observation', detail }),
 } : {})
 const projects = settings.projects ? createProjects(log) : undefined
@@ -54,7 +49,7 @@ async function play(signal: AbortSignal) {
     const block = bot.registry.blocksByName[name]
     if (block) bot.pathfinder.movements.blocksToAvoid.add(block.id)
   }
-  policy.resetContext()
+  await policy.reset()
   projects?.end('respawn')
   game.forgetTable()
   let priorObjective = ''
@@ -81,6 +76,7 @@ async function play(signal: AbortSignal) {
       }
       const view = game.observe()
       const objective = view.state.hunger >= 14 && !view.state.nearbyHostiles.length ? projects?.select({
+        fieldSupply: settings.production ? view.fieldSupply : undefined,
         inventory: view.state.inventory, tableVisible: !!view.state.craftingTable,
         chestVisible: !!view.state.supplyChest,
         sources: view.actions.flatMap(a => a.produces && (a.id.startsWith('gather_') || a.id.startsWith('pickup_'))
@@ -91,7 +87,7 @@ async function play(signal: AbortSignal) {
       if (priorObjective !== objectiveKey) {
         segment++
         recent.length = 0
-        policy.resetContext()
+        await policy.reset()
         priorObjective = objectiveKey
       }
       const { state, actions } = objective ? game.observe(objective) : view
@@ -134,12 +130,12 @@ async function play(signal: AbortSignal) {
             usesCraftingTable: a.usesCraftingTable, triedRecently: Boolean(prev), failedRecently: prev?.failed ?? false }
         }),
       }
-      const selected = policy.choose(context)
+      const site = settings.pythonHead ? siteKey(basename(directory), bot.game.dimension, state.position) : undefined
+      const { selected, scores, forced } = await policy.decide(context, site)
+      signal.throwIfAborted()
       const action = available.find(a => a.id === selected)
-      const eligible = new Set(policy.eligible(context).map(c => c.id))
-      log({ event: 'decision', context, selected, mode: objective ? 'project' : 'neutral',
-        offered: actions.map(a => a.id), forced: eligible.size === 1,
-        scores: context.candidates.map(c => ({ id: c.id, eligible: eligible.has(c.id), ...policy.explain(context, c) })) })
+      log({ event: 'decision', context, site, selected, mode: objective ? 'project' : 'neutral',
+        offered: actions.map(a => a.id), forced, scores })
       if (!action && objective) {
         projects?.end('blocked')
         await delay(250, undefined, { signal })
@@ -160,16 +156,16 @@ async function play(signal: AbortSignal) {
       }
       signal.throwIfAborted()
       const row = { ...context, selected: action.id, outcome, after: game.trainingObservation(objective?.item) }
-      const updated = policy.observe(row)
+      const updates = await policy.observe(row, site)
       if (objective) projects?.observe(row)
-      const saved = policy.snapshot()
-      if (updated) saveOnlineCheckpoint(checkpoint, saved)
+      await policy.save()
       recent.push({ id: action.id, description: action.description, failed: outcome === 'failed' })
       if (recent.length > 6) recent.shift()
-      log({ event: 'skill', selected, result, outcome, updates: saved.updates, segment,
+      log({ event: 'skill', selected, result, outcome, updates, segment,
         position: bot.entity.position.floored(), after: row.after })
     } catch (err) {
       if (signal.aborted) break
+      if (settings.python) throw err
       log({ event: 'error', message: String(err) })
       game.stopMovement()
       await delay(1200, undefined, { signal })
@@ -204,6 +200,7 @@ bot.on('death', () => {
 bot.on('error', error => log({ event: 'network_error', message: error.message }))
 bot.on('end', reason => {
   controller?.abort()
+  policy.close()
   log({ event: 'disconnected', reason })
   if (process.connected) process.disconnect?.()
   setTimeout(() => process.exit(shuttingDown ? 0 : 1), 500)

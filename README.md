@@ -2,7 +2,25 @@
 
 Continual Craft is a research project on **continual learning in Minecraft Survival**. We built **CLA-Craft**, an agent that uses a 1,704-parameter neural network and up to 64 stored experiences to choose its next action. When a familiar route closes or a crafting table moves halfway through an order, what helps the agent recover? We replay its decisions and rerun the same challenges to separate the effects of learned weights, episodic memory and hand-written rules.
 
-[Architecture](#how-the-agent-works) · [Training](#training-the-three-checkpoints) · [Route experiment](#experiment-1-can-the-agent-remember-a-reversed-route) · [Delivery experiment](#experiment-2-what-helped-the-agent-finish-an-order) · [Reproduce the analysis](#reproduce-the-analysis) · [Run the agent](RUNNING.md) · [Building experiments](EXPERIMENTS.md)
+[Architecture](#how-the-agent-works) · [Training](#training-the-three-checkpoints) · [Route experiment](#experiment-1-can-the-agent-remember-a-reversed-route) · [Delivery experiment](#experiment-2-what-helped-the-agent-finish-an-order) · [Reproduce the analysis](#reproduce-the-analysis) · [Run the agent](RUNNING.md) · [Building experiments](EXPERIMENTS.md) · [Generalist results](GENERALIST.md)
+
+## V5.1 continual learning experiment
+
+The [V5.1 study](V51.md) expands the continual components from 1,704 to 68,140 parameters. The new model remembered changing directions more accurately than V5 on synthetic four-exit tasks. A simple rule still adapted faster to clean feedback. Both models completed 1,598/1,600 workshop orders. A [paired Survival comparison](V51-SURVIVAL.md) also tested the frozen models on pickaxes, ladders, gates and axes. A [delivery follow-up](V51-SURVIVAL.md#paired-delivery-results) found fewer pickup timeouts after changing how the agent throws items. Both versions of the V5.1 controller finished all four orders in that follow-up. [Reproduction guide](RUNNING.md#v51-training-and-compatibility)
+
+## Python V5 experiment
+
+We moved model scoring, memory and training into Python while TypeScript continues to observe Minecraft and execute skills. The **249,865-parameter V5** matched the smaller V3 on 1,598 of 1,600 simulated orders and on both Survival tasks. V4 also completed those orders, but struggled when just one direction led to a missing resource. V5 matched V3 on all 64 directional cases. The larger network improved validation loss without adding completed orders.
+
+The [V5 study](V5.md) includes the CPU and Apple GPU comparison, a controlled test of spatial recall, the online learning regression and a fix for delayed crafting feedback. See the [Python architecture](cla-craft-model.md#python-v5) and [run guide](RUNNING.md#python-v5-experiments). V5 remains opt-in.
+
+## Generalist experiment
+
+Can a larger model handle paper, books, dyes, crops and masonry? A new **10,729-parameter** candidate completed 598 of 600 offline orders, up from 547 for the previous recipe model. Two fixtures ran short of leather. **The 1,704-parameter model matched the larger one after training on the same new local demonstrations.** In a separate inventory task, [Plancraft](https://github.com/gautierdag/plancraft) training improved the large head over local training alone. A simple planner remained competitive.
+
+When materials ran out, the first v4 completed 87/192 simulated orders. After training on interrupted supplies, both sizes completed 192/192 when any direction could reveal a new patch. **When only one direction worked, the smaller model passed 64/64 and the corrected larger model passed 18/64.** A later combination of the smaller model’s online state and the larger head reached 60/64 on the same cases. We used the smaller search-trained model as the control in the V5 field comparison.
+
+The [experiment log](GENERALIST.md) includes the control runs, failure analysis and private checkpoint locations. The [training guide](RUNNING.md#generalist-training) explains how to reproduce the study. The Survival results below come from earlier agents.
 
 ## Abstract
 

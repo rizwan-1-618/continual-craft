@@ -11,6 +11,55 @@ npm run test:offline
 
 For a first experiment, use **`online`** to train the 1,704-parameter CLA-Craft learner. The earlier `learned` policy uses a separate network. The interactive `npm run bot` client uses manual commands or an optional API planner. Neither of those modes loads an `online` checkpoint.
 
+For the Python policy, see [Python V5 experiments](#python-v5-experiments). The V5 comparison and the original generalist study have separate result directories.
+
+## Generalist training
+
+The extra experiment needs Python 3.11 or newer and NumPy. It runs entirely offline after downloading the pinned Plancraft files on the first pass. The published run used Node 26.11.1, Python 3.14.7 and NumPy 2.5.2. From a checkout without private models, start with the fresh control.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install numpy
+npm run experiment:generalist -- --fresh
+```
+
+This initializes a recipe-aware v3 and trains the added v4 head. The online base remains at its initial weights until it is adapted. For a direct reproduction of the measured comparison, use the original v3 source identified in [the model hashes](benchmark/results/generalist/hashes.csv). The local command on the study machine is below.
+
+```sh
+npm run experiment:generalist -- --from .learning/experiments/building-LrWBlz/candidate.json --full
+```
+
+Use exactly one of `--fresh` and `--from PATH`. The first run downloads the dataset, license and repository archive into `.learning/data/plancraft/` and verifies SHA-256 digests. The driver reads JSON directly, trains three model families with three seeds, and uses validation to select a candidate. It prints the fresh output directory under `.learning/experiments/`. `candidate.json` is the loadable checkpoint. The individual `*.net.json` files contain only the offline weights. The driver compares independent inference scores and finite differences with the numerical gradient. No server or API key is used.
+
+Add `--full` to evaluate the held-out sets, export the attribution controls, adapt the original and new model copies, test autonomous projects and train the isolated navigation, quantity and missing-source follow-ups. The latter exports `search-candidate.json`, `v3-search.json` and an exploratory `combined.json`. Reports stay in the run's `reports/` directory. The [generalist log](GENERALIST.md) explains which studies use private starting weights, which reuse an examined split, what the numbers mean and why a fresh control can differ. To check two reports, use `diff -qr path/to/reports benchmark/results/generalist`.
+
+The full driver runs a final lineage and totals check. To verify an existing full run, use `python3 training/generalist/audit.py path/to/run`. To audit the study files on the original machine, use `python3 -B training/generalist/audit.py .learning/experiments/generalist-ISiJ0r benchmark/results/generalist`. The first twelve reports matched on a clean reproduction. The subsequent missing-source and hybrid diagnostics have their own exports. Some NumPy builds emitted arithmetic warnings during matrix multiplication. The trainer explicitly checks every product for non-finite output and stops on an invalid result. Keep the independent numerical checks enabled.
+
+### Compare a missing-source order offline
+
+Each model receives the same shuffled menu generator, initial inventory and hidden patch schedule. The command accepts any number of checkpoints. Add `--trace` for a table of inventory changes, eligible counts and contributions to each chosen score. This is a frozen simulator run.
+
+```sh
+run=.learning/experiments/generalist-ISiJ0r
+npm run demo:generalist -- --task book --condition search-3 \
+  --checkpoint "$run/candidate.json" \
+  --checkpoint "$run/search-candidate.json" \
+  --checkpoint "$run/v3-search.json"
+```
+
+Replace `run` with a full experiment directory when reproducing the study. Try `--task paper --condition search-4` or `--task orange_dye --condition setup`. Search conditions reveal a new patch after one to four exploration actions in any direction. Use `--variant 0`, `1` or `2` to select the scenario seed. The two defective bookshelf fixtures use their corrected supplies in this demo. The aggregate study retains the original cases.
+
+### Optional field trial
+
+This command **starts a local Paper world** after the setup below. It was not used in the offline study. Use a disposable world. The production option permits harvesting mature plants, top cane, flowers and pumpkins. It does not replant crops or dig sand. Some projects require supplied materials. The observation launcher uses a private checkpoint copy.
+
+```sh
+npm run observe -- --projects --production --frozen --duration 300 --online-checkpoint .learning/experiments/generalist-ISiJ0r/v3-search.json
+```
+
+Supply the path printed by your own run when working elsewhere. `--production` requires `--projects` and a recipe-aware v3 or v4 checkpoint. For the larger control, use `search-candidate.json`. The optional `--bounded-search` flag rotates tried headings and ends unproductive searches after six moves. It can abandon reachable but distant resources. Keep it off when measuring independent model choices. The default launcher retains its existing options. The separate route scorer needs an experimental site and discovery signal and is unavailable in the live launcher.
+
 ## Local Paper setup
 
 Skip this section for offline tests. The templates bind the server to `127.0.0.1` and allow local usernames. Keep them on the loopback address.
@@ -90,6 +139,30 @@ The trainer saves a separate `.learning/general-model.json` and refuses to repla
 For the delivery revision, run `npm run train:revision` followed by `npm run test:revision`. The evaluation reads the six private pilot traces. The revised checkpoint activates its controller only when explicitly selected. These commands leave Paper off.
 
 ### Watch the benchmark
+
+For the [paired V5.1 Survival study](V51-SURVIVAL.md), the following command starts a separate local server at `127.0.0.1:25570`. Open Minecraft Java 1.21.11 on this machine and use Direct Connection. A viewer can join at any point. The server switches viewers to spectator mode and attaches their camera at the beginning of each trial. Press Shift to detach. The schedule proceeds automatically and the server closes after the last trial.
+
+```sh
+base=.learning/experiments/generalist-ISiJ0r/v3-search.json
+v5=.learning/experiments/v5-Iv1W4S/selected.json
+v51=.learning/experiments/v51-JqjyuW/candidate.json
+npm run benchmark:spectate -- --v51 "$base" "$v5" "$v51"
+```
+
+Use the session folder printed at startup to replay recorded decisions offline. Replace the example path with that folder. Omit the last argument to inspect completed trials while the session is still running. Supply a separate output folder for a complete audit after shutdown.
+
+```sh
+session=.benchmark/spectator-Yfk0rP
+node benchmark/v51-live-audit.ts "$session" "$v5" "$v51" "$session/report"
+```
+
+For the separate two-run axe check use `--v51-handoff` in place of `--v51`. This reverses the model order on course 308 and adds passive pickup diagnostics. Audit the new session in the same way as the primary run. Its report is `handoff.json`.
+
+Use `--v51-fix` in place of `--v51` to test the original and revised delivery skill on the same frozen V5.1 checkpoint. This runs eight paired trials and writes `delivery-fix.json` when audited with an output directory. The V5 checkpoint is used for replay only. The original comparison and axe follow-up retain their original delivery code.
+
+Run `node benchmark/handoff.ts` separately when port 25570 is free to compare 24 throws to a stationary player. The script creates a temporary Paper world, prints its output directory and saves the server counts in `stationary.json`. Use `node benchmark/handoff.ts --reverse` for the opposite order within each pair. Both commands use the current short-range correction in the revised arm. The first archived set used a fixed 0.15-block aim point. Neither a model nor a checkpoint is needed for this skill test.
+
+Ordinary `npm run bot` sessions use the revised throw. For a custom online field evaluation add `--precise-handoff` to `npm run benchmark -- --policy online ...`. It includes protection of the outgoing stack. Archived studies keep their previous behavior.
 
 With the original T0, General and revised checkpoints available, run `npm run benchmark:spectate` and join `127.0.0.1:25570` in Minecraft Java. The camera follows each new agent through 12 timed trials. Press Shift to fly freely. The [spectator protocol](benchmark/PROTOCOL.md#live-spectator-comparison) covers the four variants and offline audit. The session uses its own temporary world and shuts down automatically.
 
@@ -193,3 +266,99 @@ npm run train -- --demonstrations --input .benchmark --output .learning/recovery
 ```
 
 With `--demonstrations`, the trainer also learns to rank a successful rule-based choice above competing choices offered in the same observation. Deliberately probed actions contribute observed progress or failure labels only. At runtime the learned planner temporarily skips actions whose latest attempt failed in its six-action history when another choice is available. When every choice has a recent failure it ranks the full set again.
+
+## Python V5 experiments
+
+Use Python 3.12 for the pinned V5 environment. The [generalist training](#generalist-training) command above with `--full` produces the required V3, V4, training menus and feature list. A fresh run has different initial weights. The commands below use the measured local source. Substitute the path printed by your own full run when necessary. The output directory must be new.
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r agent/requirements.txt
+base=.learning/experiments/generalist-ISiJ0r
+out=$(mktemp -d .learning/experiments/v5-XXXXXX)
+node training/v5-data.ts "$out"
+.venv/bin/python agent/scale.py "$base" "$out"
+.venv/bin/python agent/scale.py "$base" "$out" --devices
+node training/v5-parity.ts "$base" "$out"
+.venv/bin/python agent/test_memory.py
+npm run test:v5 -- "$out"
+node training/v5-workshop.ts "$base" "$out" v3 v4 90 268 400 660
+width=$(node -p "require('./$out/scaling.json').selected")
+node training/v5-workshop.ts "$base" "$out" --full "$width" v3 v4
+node training/v5-challenge.ts "$base" "$out" v5 v3 v4
+node training/v5-stream.ts "$base" "$out"
+.venv/bin/python agent/study.py "$base" "$out"
+node training/v5-workshop.ts "$base" "$out" protected unprotected
+.venv/bin/python agent/report.py "$base" "$out" "$out/reports"
+```
+
+The first fit runs on CPU. `--devices` runs a separate timing comparison and includes Apple MPS only if PyTorch detects it. The bridge uses `.venv/bin/python` by default. Set `CRAFT_PYTHON` to another compatible interpreter if needed. The numbers in the workshop command are first-layer widths. `selected.json` is the lowest validation loss head. V5 always needs both a V3 base and a head. [V5.md](V5.md) gives results, file locations and caveats.
+
+### Matched Survival trials
+
+Requires a configured local Paper server installation and accepted EULA as described above. These commands start a temporary server on `127.0.0.1:25579` for each of six trials and then run two independent V5 checks of delayed crafting feedback. Keep the output directory separate from other runs. The audit and report commands work with servers stopped.
+
+```sh
+npm run benchmark:v5 -- "$base" "$out" v3 v4 v5
+npm run benchmark:audit-v5 -- "$out"
+npm run benchmark:v5 -- "$base" "$out" --confirm v5
+npm run benchmark:audit-v5 -- "$out" --confirm
+.venv/bin/python agent/report.py "$base" "$out" "$out/reports"
+```
+
+### Optional open-world Python policy
+
+Use the existing private model locally or set `out` to your own run. This is a distinct observation session on `127.0.0.1:25568`. The example starts frozen. Omit `--frozen` to learn on a session copy. The source files stay unchanged. Use `--python` without `--python-head` to run the V3 or V4 Python port with its corresponding checkpoint. Use neither flag for the original TypeScript runtime.
+
+```sh
+base=.learning/experiments/generalist-ISiJ0r
+out=.learning/experiments/v5-Iv1W4S
+npm run observe -- --projects --production --duration 180 --frozen \
+  --online-checkpoint "$base/v3-search.json" --python-head "$out/selected.json"
+```
+
+After shutdown run `npm run observe:audit -- session-XXXXXX` with the printed session name. It checks action scores, eligibility, inventory evidence, the base and the extra network. The parameter counts in the legacy session summary cover the base only. The V5 head is checked separately by replay and fingerprint. The launcher exits on a Python session error instead of restarting from a possibly incomplete checkpoint pair.
+
+## V5.1 training and compatibility
+
+Start with the V5 Python environment, a full generalist run and the corresponding V5 experiment as described above. The V5 directory must contain its validation menus, scaling report, selected model, stream, probes and `full-660.json`. The study used the selected width of 660. These commands run offline against the existing local data. Each new fit needs a new output folder.
+
+```sh
+base=.learning/experiments/generalist-ISiJ0r
+old=.learning/experiments/v5-Iv1W4S
+out=$(mktemp -d .learning/experiments/v51-XXXXXX)
+node training/v51-data.ts "$out"
+.venv/bin/python agent/train_temporal.py "$base" "$old" "$out"
+node training/v5-parity.ts "$base" "$out"
+node training/v5-workshop.ts "$base" "$out" --full selected
+node training/v5-challenge.ts "$base" "$out" v5
+node training/v51-inventory.ts "$base" "$old" "$out" raw
+node training/v51-inventory.ts "$base" "$old" "$out" calibrate
+node training/v51-inventory.ts "$base" "$old" "$out" guarded
+.venv/bin/python agent/check_temporal.py "$base" "$old" "$out"
+node training/v51-probes.ts "$out"
+.venv/bin/python agent/four.py "$base" "$old" "$out"
+node training/v5-workshop.ts "$base" "$out" candidate
+npm run test:v5 -- "$out" --candidate
+.venv/bin/python -m unittest discover -s agent
+npm run test:offline
+.venv/bin/python agent/report_temporal.py "$old" "$out" "$out/study.json"
+```
+
+The challenge runner calls its Python arm `v5` and loads `selected.json` from the supplied directory. Here that file is the raw V5.1 fit. `calibrated.json` adds the inventory strength. `candidate.json` also reduces the prior direction preference when site evidence exists. `adapted-base.json` and `adapted-head.json` are a separate checkpoint pair from the training replay. Keep the files paired.
+
+To use the final candidate with the optional Python launcher, substitute `--python-head "$out/candidate.json"` and keep `--online-checkpoint "$base/v3-search.json"`. The measured local value of `out` is `.learning/experiments/v51-JqjyuW`. Use the [V5.1 report](V51.md) to distinguish simulated tests from live results.
+
+## Continual learning regression checks
+
+Run from the project root with the V5 and V5.1 training artifacts available, including the saved stream, validation events and four-exit probes. Use your own experiment folders if the local paths differ.
+
+```sh
+base=.learning/experiments/generalist-ISiJ0r
+v5=.learning/experiments/v5-Iv1W4S
+v51=.learning/experiments/v51-JqjyuW
+npm run test:offline
+npm run test:continual -- "$base" "$v5" "$v51"
+```
+
+The second command runs Python unit tests, worker restart and replay checks, V3/V4 parity, and two V5.1 comparisons. Each run creates a fresh `.benchmark/continual-*` directory. Compare `mask-retention.json` and `route-recheck.json` with [the reference study](V51-RELIABILITY.md). The runner uses `.venv/bin/python` unless `CRAFT_PYTHON` is set. It starts no server and writes no learned weights into the input folders.

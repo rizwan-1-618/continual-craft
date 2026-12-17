@@ -1,0 +1,42 @@
+{
+  "inputs": {
+    "v3-search.json": "3783772bdc7752de02a555a1f0bc774088df76b1e11ff2b6a8c07818429e0def",
+    "candidate.json": "ffef910255e03a83089ab2040772abf222a97b273db5a8d7ed832cd746c81e79",
+    "stream.jsonl": "525c36fb97ead26fec618be5213933d2d259acd2e2d4bfd85f2be2681b985c97",
+    "validation.jsonl": "443f07416814f201c3b88a787eef9b9877b25a3748f10e20c5fbc07e8021a1f6",
+    "validation-events.jsonl": "04a5b0ed9bc1fecc8d52386aadd47582a25c00043096166fd704133953c75a44"
+  },
+  "transitions": 460,
+  "forced": 108,
+  "filtered": 287,
+  "original": {
+    "before": {
+      "correct": 3917,
+      "decisions": 3951,
+      "loss": 0.04894240200519562
+    },
+    "after": {
+      "correct": 3915,
+      "decisions": 3951,
+      "loss": 0.04897232726216316
+    },
+    "forcedUpdates": 67,
+    "preferenceUpdates": 399,
+    "coreUpdates": 460
+  },
+  "masked": {
+    "before": {
+      "correct": 3917,
+      "decisions": 3951,
+      "loss": 0.04894240200519562
+    },
+    "after": {
+      "correct": 3915,
+      "decisions": 3951,
+      "loss": 0.048980168998241425
+    },
+    "forcedUpdates": 0,
+    "preferenceUpdates": 332,
+    "coreUpdates": 460
+  }
+}
