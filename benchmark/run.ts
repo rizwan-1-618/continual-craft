@@ -12,6 +12,7 @@ import pathfinding from 'mineflayer-pathfinder'
 import {
   benchmarkHelp, benchmarkPolicies, usesOpenAIPlanner, type BenchmarkBotConfig, type BenchmarkEvent, type BenchmarkPolicy, type EvaluationControls,
 } from '../src/benchmark-protocol.ts'
+import { isProduct, productItem, products } from '../src/recipes.ts'
 import { createNavigation } from '../src/navigation.ts'
 import { defaultRecoveryCheckpoint, readRecoveryCheckpoint } from '../src/recovery-model.ts'
 import { trainingDataVersion, type TrainingEpisode, type TrainingTransition } from '../src/training-data.ts'
@@ -40,6 +41,16 @@ const { values } = parseArgs({ options: {
   'online-checkpoint': { type: 'string' },
   observer: { type: 'string' },
   'record-training': { type: 'boolean' },
+  product: { type: 'string' },
+  'track-drops': { type: 'boolean' },
+  'remember-tables': { type: 'boolean' },
+  'reserve-materials': { type: 'boolean' },
+  'protect-handoff': { type: 'boolean' },
+  'verify-grid': { type: 'boolean' },
+  'grid-wait-ms': { type: 'string' },
+  'confirm-cells': { type: 'boolean' },
+  'trace-skills': { type: 'boolean' },
+  'verified-delivery': { type: 'boolean' },
   'probe-route': { type: 'string' },
   scenario: { type: 'string' },
   seed: { type: 'string' },
@@ -86,6 +97,7 @@ export async function runTrial(trial: Trial, config: {
   checkpoint?: FrozenCheckpoint;
   online?: ReturnType<typeof onlineBatch>;
   controls?: EvaluationControls;
+  experiment?: BenchmarkBotConfig['experiment'];
   probeRoute?: BenchmarkBotConfig['probeRoute'];
 }) {
   if (config.controls && (trial.policy !== 'online' || config.split !== 'evaluation' || !config.online)) {
@@ -94,7 +106,11 @@ export async function runTrial(trial: Trial, config: {
   const { session } = config
   const botName = session?.botName ?? 'AgentTestBot'
   const requesterName = session?.requesterName ?? 'BenchmarkPlayer'
-  const course = config.studyCourse ?? courseFor(trial.seed, trial.task)
+  const experiment = config.experiment
+  const fixture = config.studyCourse ?? courseFor(trial.seed, trial.task)
+  const product = experiment?.product && productItem(experiment.product, 'oak')
+  const course = product ? { ...fixture, item: product,
+    goal: `Stock ${fixture.quantity} ${product.replaceAll('_', ' ')} in the designated supply chest.` } : fixture
   const trialModel = usesOpenAIPlanner(trial.policy) ? model : null
   const learned = trial.policy === 'learned' ? config.checkpoint : undefined
   const recoveryCheckpoint = learned && { sha256: learned.sha256, updates: learned.updates }
@@ -144,7 +160,7 @@ export async function runTrial(trial: Trial, config: {
   }
 
   try {
-    trace({ type: 'trial_setup', ...trial, course, controls: config.controls, model: trialModel, recoveryCheckpoint, onlineCheckpoint, budgetSeconds: config.budgetSeconds })
+    trace({ type: 'trial_setup', ...trial, course, experiment, controls: config.controls, model: trialModel, recoveryCheckpoint, onlineCheckpoint, budgetSeconds: config.budgetSeconds })
     paper = session?.paper ?? launchPaper(config.paperSource, scratch!, config.port, trial.seed, Boolean(config.observer))
     await paper.ready(preflight)
     if (!session) paper.write(['scoreboard objectives add phase4 dummy', 'forceload add -32 -32 31 31'])
@@ -181,6 +197,7 @@ export async function runTrial(trial: Trial, config: {
       learnRepairs: config.learnRepairs,
       recordTraining: config.recordTraining,
       probeRoute: config.probeRoute,
+      experiment,
       checkpointPath: learned?.path,
       online: online && { ...online.config, controls: config.controls },
     }
@@ -237,6 +254,7 @@ export async function runTrial(trial: Trial, config: {
     agent.send('start')
     trace({ type: 'trial_started' })
     let lastPickup = -Infinity
+    let observedThrough = 0
 
     for (;;) {
       play.throwIfAborted()
@@ -273,6 +291,7 @@ export async function runTrial(trial: Trial, config: {
       snapshot = measured
       trace({ type: 'server_sample', ...snapshot })
       session?.sample(snapshot, elapsed())
+
       if (firstDeposit) {
         if (snapshot.stock !== 1) throw new Error('Expected exactly one item in the chest at the interruption checkpoint')
         checkpointStock = snapshot.stock
@@ -301,6 +320,23 @@ export async function runTrial(trial: Trial, config: {
         status = 'agent_stopped'
         error = stopped.reason
         break
+      }
+      // Serial reads keep Paper's console responses paired with the correct
+      // question. This delayed sample never enters the bot or the score.
+      if (experiment) {
+        const end = events.length
+        for (const { event, ms } of events.slice(observedThrough, end)) {
+          if (event.type !== 'field_observation' || event.detail.skill === 'table' || event.detail.skill === 'handoff') continue
+          const data = event.detail
+          const items = data.skill === 'craft' ? [data.item, ...Object.keys(data.inputs)] : [data.name]
+          const inventory: Record<string, number> = {}
+          for (const item of items) {
+            if (!/^[a-z0-9_]+$/.test(item)) throw new Error('Invalid observed item')
+            inventory[item] = await playerCount(botName, item, play)
+          }
+          trace({ type: 'field_sample', observationMs: ms, skill: data.skill, inventory })
+        }
+        observedThrough = end
       }
       await delay(600, undefined, { signal: play })
     }
@@ -367,7 +403,7 @@ export async function runTrial(trial: Trial, config: {
     : Math.max(0, course.quantity - checkpointStock - checkpointHeld - participantStock)
 
   return {
-    ...trial, model: trialModel, recoveryCheckpoint, onlineCheckpoint, onlineFinal: online?.finish(status),
+    ...trial, experiment, model: trialModel, recoveryCheckpoint, onlineCheckpoint, onlineFinal: online?.finish(status),
     status, error, requestedAtMs: requestedAt, applied,
     jointSuccess: status === 'joint_success', completedAtMs: completedAt, observedUntilMs: cutoff,
     stockTarget: course.quantity, receiptTarget: helpQuantity, lastInBudgetSample: snapshot,
@@ -388,6 +424,28 @@ export async function runTrial(trial: Trial, config: {
 async function main() {
   const port = integer(values.port, 1024, 65535, '--port')
   if (port === 25566) throw new Error('Use a dedicated benchmark port other than the co-play server port 25566')
+  const product = values.product
+  if (product !== undefined && !isProduct(product)) throw new Error('Choose --product from ' + products.join(', '))
+  const controls: EvaluationControls | undefined = values['verified-delivery']
+    ? { rules: 'full', verifiedAccess: true } : undefined
+  if (controls && values.split !== 'evaluation') throw new Error('--verified-delivery requires frozen evaluation')
+  if (values['grid-wait-ms'] !== undefined && !values['verify-grid']) {
+    throw new Error('--grid-wait-ms requires --verify-grid')
+  }
+  if (values['confirm-cells'] && !values['verify-grid']) throw new Error('--confirm-cells requires --verify-grid')
+  const experimenting = controls || product || values['trace-skills'] || values['track-drops'] ||
+    values['remember-tables'] || values['reserve-materials'] || values['protect-handoff'] || values['verify-grid']
+  const experiment = experimenting ? {
+    product, building: Boolean(product), trackDrops: !!values['track-drops'],
+    rememberTables: !!values['remember-tables'], reserveMaterials: !!values['reserve-materials'],
+    protectHandoff: !!values['protect-handoff'], verifyGrid: !!values['verify-grid'],
+    gridWaitMs: integer(values['grid-wait-ms'] ?? '0', 0, 2000, '--grid-wait-ms'),
+    confirmCells: !!values['confirm-cells'],
+  } : undefined
+  if (experiment && (values.study || values.policy?.length !== 1 || values.policy[0] !== 'online')) {
+    throw new Error('Use field experiments with --policy online outside archived studies')
+  }
+  if (product && values.task !== 'wooden_tools') throw new Error('Use --task wooden_tools with --product')
   const original = values['control-for']
   if (original !== undefined && (values.study !== 'routes' || !/^routes-[A-Za-z0-9]{6}$/.test(original) ||
     values['online-checkpoint'] !== undefined)) {
@@ -503,7 +561,7 @@ async function main() {
     return [...selectedPolicies.slice(order), ...selectedPolicies.slice(0, order)].map(policy => ({ ...course, policy }))
   })
   writeFileSync(join(batch, 'config.json'), JSON.stringify({
-    split, port, budgetSeconds, observer, recordTraining, probeRoute, model: usesOpenAI ? model : null,
+    split, port, budgetSeconds, observer, recordTraining, probeRoute, experiment, controls, model: usesOpenAI ? model : null,
     recoveryCheckpoint: checkpoint, onlineCheckpoint: online?.initial, initialRepairCount: frozenRepairs.length, trials,
   }, null, 2) + '\n')
 
@@ -517,7 +575,7 @@ async function main() {
     const result = await runTrial(trial, {
       directory, port, budgetSeconds, paperSource: join(root, 'test-server'), cancelled: controller.signal,
       memoryFile: learnRepairs ? developmentMemory : memorySnapshot,
-      learnRepairs, observer, recordTraining, split, checkpoint, online, probeRoute,
+      learnRepairs, observer, recordTraining, split, checkpoint, online, probeRoute, experiment, controls,
     })
     results.push(result)
     appendFileSync(join(batch, 'results.jsonl'), JSON.stringify(result) + '\n')

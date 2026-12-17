@@ -1,5 +1,7 @@
 # CLA-Craft | Current model state
 
+For the separate recipe model, handoff trials and autonomous projects, see the [experiment log](EXPERIMENTS.md). The default and paused study below are unchanged.
+
 **15 December 2026 · Delivery revision tested in Survival · Transfer study paused at 111/136**
 
 **Keep T0 as the default.** The [42-trial comparison](CLA_CRAFT_BENCHMARK.md#navigation-retries-and-learned-weights) isolates movement, action selection and weight changes on six new layouts. Under full rules and verified navigation, General’s weights and the retrained weights both completed 6/6 with General’s memory. The retrained weights took 2.06 seconds longer on average. This experiment did not compare T0 on those layouts. Retest on repeated layouts with the original baseline before changing the default.
@@ -139,7 +141,7 @@ The two development sequences together accepted 269 updates, including 64 failur
 ## How the agent makes a decision
 
 1. **Observe.** The controller supplies an objective, inventory, last observed chest count, visible workstations, recent attempts and possible skills. The list can contain several targets for one skill. Unknown stock has its own flag.
-2. **Encode each choice.** The [encoder](src/online-learner.ts#L105) produces 274 numbers. These comprise a bias, 43 base features, four direction indicators, 190 action and context combinations, and 36 gated history values. This lets the same inventory affect making and storing an axe differently.
+2. **Encode each choice.** The [encoder](src/online-learner.ts#L131) produces 274 numbers. These comprise a bias, 43 base features, four direction indicators, 190 action and context combinations, and 36 gated history values. This lets the same inventory affect making and storing an axe differently.
 3. **Check eligibility.** The retry guard temporarily excludes a recently failed action while another option remains. If all failed recently, the whole menu is eligible. The highest score wins. Offer order settles exact ties.
 4. **Act and verify.** Mineflayer walks, digs, crafts or interacts with a container. Only the executed action supplies feedback. The controller can save a worksite, accept a request, inspect the site again and resume. Those same steps are available to the comparison policies.
 5. **Update according to mode.** Development and free play can change the private checkpoint. Frozen evaluation still carries information forward inside a segment. Its weights, examples, optimizer statistics and sampling state stay fixed.

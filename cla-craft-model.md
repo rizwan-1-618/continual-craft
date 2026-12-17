@@ -17,6 +17,12 @@ The original **228-update** checkpoint came from **one offline pass over eight e
 
 **Reading guide** · [Current model state](CLA_CRAFT_CURRENT_STATE.md) · [Next steps](CLA_CRAFT_NEXT_STEPS.md) · [System](#system-boundaries) · [Training data](#how-we-trained-the-checkpoint) · [Architecture](#inside-the-model) · [Learning](#how-an-outcome-updates-the-model) · [Memory](#episodic-memory) · [Worked examples](#two-worked-examples) · [CLA-1 comparison](#what-we-borrowed-from-cla-1) · [Build sequence](#building-a-small-continual-learner) · [Open-world weights](#open-world-weight-changes) · [Evidence](#testing-learning-and-forgetting) · [Reproduction](#reproduce-the-results-offline)
 
+## Experimental recipe model
+
+The [experiments branch](EXPERIMENTS.md) adds an optional v3 checkpoint. The following description and recorded examples cover v2. V3 uses the same 274 inputs and 1,704 parameters. The [migration](src/online-learner.ts#L66) checks that the eight reused input coordinates, their optimizer state and stored examples are unused. For typed goals the [recipe graph](src/recipes.ts) computes shortfalls, depth, batch completion, off-plan actions and station or deposit readiness. A separate random stream controls rehearsal. The original checkpoint stays intact.
+
+A [project controller](src/projects.ts) can select one batch using visible wood and carried materials. A remembered table is a short-lived location the bot must verify. The 64 learned examples still contain no world coordinates. During adaptive observation, the optional `--recent-memory` mode keeps the latest eight self-observations at the front of the bank once full. The normal mode continues reservoir sampling. The session settings record which admission rule to replay. Inventory protection, navigation, pickup tracking and crafting checks are executor or controller changes. See the [comparisons and limits](EXPERIMENTS.md#results) for their separate effects.
+
 ## System boundaries
 
 The model answers one question at a time. Given a structured objective, the current observations and a list of available actions, **which action should run next?** The game code supplies the options and knows how to execute them. This separation lets us change the learning algorithm while keeping walking, crafting and inventory handling consistent.
@@ -83,7 +89,7 @@ The paired swim test changed one collision setting. It went from 0/8 to 8/8 veri
 4. **Delivery.** The controller approaches the requester, drops the item and checks the bot's inventory change. The benchmark verifies receipt independently. The learner's help target ends at **acquiring** the log. It cannot tell from this target alone whether another player picked it up.
 5. **Resumption.** The controller starts another segment, forgets the cached chest count, tries to return, checks tracked blocks and tries to reopen the chest. The next decision can include missing equipment and whether the return succeeded. An unread chest remains unknown. Recovery features are available for up to eight project actions.
 
-There are three different inventory checks. The bot's [personal pickup](src/gameplay.ts#L123) waits for an inventory gain and tries to move near the original X and Z. Its [delivery code](src/gameplay.ts#L401) verifies that the count **fell** after a toss. The [benchmark requester](benchmark/run.ts#L237) can already approach a nearby dropped log in three dimensions. Paper verifies that a log appeared in the requester's inventory. In [trial 097](.learning/experiments/transfer-cbaPyT/097-berries-first-T2-weights-406-axes/events.jsonl), the agent gathered the log, reported the drop and finished the entire axe order. The last check failed. The observations do not establish where the log went.
+There are three different inventory checks. The bot's [personal pickup](src/gameplay.ts#L143) waits for an inventory gain and tries to move near the original X and Z. Its [delivery code](src/gameplay.ts#L454) verifies that the count **fell** after a toss. The [benchmark requester](benchmark/run.ts#L274) can already approach a nearby dropped log in three dimensions. Paper verifies that a log appeared in the requester's inventory. In [trial 097](.learning/experiments/transfer-cbaPyT/097-berries-first-T2-weights-406-axes/events.jsonl), the agent gathered the log, reported the drop and finished the entire axe order. The last check failed. The observations do not establish where the log went.
 
 The project snapshot lets the controller remember *what job to return to*. It is separate from the learned model checkpoint. The online policy also uses no repair hints from the separate [repair library](src/repairs.ts).
 
@@ -199,7 +205,7 @@ The scoring path has two parts. A **shared state** summarizes recent outcomes. A
 
 ### How a candidate becomes 274 numbers
 
-The [base feature encoder](src/training-features.ts) makes 43 numbers. The [online encoder](src/online-learner.ts#L105) extends them. The offsets below are zero-based and inclusive.
+The [base feature encoder](src/training-features.ts) makes 43 numbers. The [online encoder](src/online-learner.ts#L131) extends them. The offsets below are zero-based and inclusive.
 
 | Positions in `x` | Width | Contents |
 | --- | ---: | --- |
@@ -254,13 +260,13 @@ score        = weightScore + 0.3 × recall(x)
 
 These are **unbounded linear outputs**. A failure prediction can be negative and a deposit prediction can exceed one. Treat them as ranking signals. A score of 2.76 has no percentage interpretation.
 
-The controller keeps up to six recent action descriptions and results. The default [selection rule](src/online-learner.ts#L209) skips candidates whose latest matching attempt failed when an alternative exists. If every candidate has a recent failure, it considers them all. The highest score wins, with ties resolved by the first candidate in list order. There is no random exploration step in `choose`. Random draws are for memory management and replay.
+The controller keeps up to six recent action descriptions and results. The default [selection rule](src/online-learner.ts#L247) skips candidates whose latest matching attempt failed when an alternative exists. If every candidate has a recent failure, it considers them all. The highest score wins, with ties resolved by the first candidate in list order. There is no random exploration step in `choose`. Random draws are for memory management and replay.
 
 ### Nine recurrent layers
 
 Each layer holds four numbers. The 36 values are shared across the next decision's candidates. Each candidate reads them through a fixed gate computed from its 19 descriptors. With a different gate, the same history can affect harvesting and storing differently. Candidates with the same descriptors share that gate.
 
-When a skill finishes, [`advance`](src/online-learner.ts#L263) combines its 47 base features, including direction, with the four observed targets. Layer 1 follows this signal immediately. Deeper layers blend new activity with older state. Here `l` runs from 1 through 9.
+When a skill finishes, [`advance`](src/online-learner.ts#L314) combines its 47 base features, including direction, with the four observed targets. Layer 1 follows this signal immediately. Deeper layers blend new activity with older state. Here `l` runs from 1 through 9.
 
 ```text
 surprise = clip(sqrt(mean((target − prediction)²)), 0, 1)
@@ -336,7 +342,7 @@ credit   = forecast − V(before)
 
 The pre-action value is left unclipped. Credit is a temporal-difference error. It tells the learner how much it should revise its earlier estimate. A useful action can initially receive little or even negative credit because the forecast is imperfect. The separate acquisition and deposit targets provide direct evidence in those cases.
 
-The [target builder](src/online-learner.ts#L143) computes the following four values. Let `need` be the requested amount less known project stock before acting, floored at zero. Unknown stock counts as zero for this calculation. During help, `need` equals the requested quantity.
+The [target builder](src/online-learner.ts#L173) computes the following four values. Let `need` be the requested amount less known project stock before acting, floored at zero. Unknown stock counts as zero for this calculation. During help, `need` equals the requested quantity.
 
 | Target | Exact rule |
 | --- | --- |
@@ -349,7 +355,7 @@ Failure and item changes are separate observations. For example, a skill can rep
 
 ### Order of operations
 
-The [`observe` function](src/online-learner.ts#L298) processes one transition at a time.
+The [`observe` function](src/online-learner.ts#L349) processes one transition at a time.
 
 1. Reset short-term state on cancellation or a change in segment, phase, item or quantity. Reject a selected ID absent from the offered actions.
 2. Encode the chosen action using its **pre-action** state. Compute goal credit, the target vector, prediction errors and surprise using the current weights.
@@ -362,7 +368,7 @@ A frozen evaluation still performs the forward calculations and advances transie
 
 ### Selective updates and short-term credit
 
-Each [parameter update](src/online-learner.ts#L93) uses an input vector `z`, scalar error `e` and base step size `η`. For every coordinate with a nonzero update, the code tracks a signed average `m` and a mean square `p`.
+Each [parameter update](src/online-learner.ts#L119) uses an input vector `z`, scalar error `e` and base step size `η`. For every coordinate with a nonzero update, the code tracks a signed average `m` and a mean square `p`.
 
 ```text
 g_i           = z_i × clip(e, −2, 2)
@@ -396,7 +402,7 @@ All three sources train from the selected action's outcomes while learning is en
 | `recording` | No new preference is inferred from the recorded selection. Existing memory can still replay older preferences when resuming a checkpoint. |
 | `self` | A successful choice supplies consequences. A failed choice can weaken a stale preference and retire conflicting examples. The model never labels its own selection as an expert demonstration. |
 
-[`trainRanking`](src/online-learner.ts#L232) compares the chosen vector with the highest-scoring eligible rival having a different vector. It uses the weight score, excluding direct recall. Let `d = x_chosen − x_rival` and `margin = weightScore(d)`. The linear score makes this equal to the difference between the two weight scores.
+[`trainRanking`](src/online-learner.ts#L282) compares the chosen vector with the highest-scoring eligible rival having a different vector. It uses the weight score, excluding direct recall. Let `d = x_chosen − x_rival` and `margin = weightScore(d)`. The linear score makes this equal to the difference between the two weight scores.
 
 For a demonstration the policy update uses `max(0, 1 − margin)`. It tries to put the successful choice one score unit ahead. On a self-generated failure, a positive policy preference `prior = w_policy · d` allows a correction of `clip(−0.25 − margin, −prior, 0)`. If there is no positive preference to undo, the outcome heads can still learn from the failure. A rival never receives a fabricated success label.
 
@@ -437,7 +443,7 @@ One consequence is worth testing in a changing world. A single transient navigat
 
 ### Reading a memory during a decision
 
-[`recall`](src/online-learner.ts#L167) searches the small array directly. It uses entries 1 through 237 of `x`. It skips the constant bias and the final 36 history-dependent values. Scoring a candidate never appends a memory.
+[`recall`](src/online-learner.ts#L197) searches the small array directly. It uses entries 1 through 237 of `x`. It skips the constant bias and the final 36 history-dependent values. Scoring a candidate never appends a memory.
 
 1. Compute the sum of squared feature differences. Stop adding as soon as the sum reaches 1.
 2. Keep only examples with a sum strictly below 1. Sort them by this distance and take at most three.
@@ -467,7 +473,7 @@ The distinction matters experimentally. Turning off `recall` removes a contribut
 
 ### What survives restart
 
-The [checkpoint writer](src/online-learner.ts#L82) validates the format, ordered base feature names, dimensions, update counter, random state, numeric ranges and memory capacity. It writes a uniquely named temporary file with owner-only permissions, then renames it over the target. The file stores `heads`, `policy`, `value`, `recurrent`, `memory`, `rng`, `features`, `version` and `updates`. Each trainable parameter block contains its weights, signed averages and mean squares.
+The [checkpoint writer](src/online-learner.ts#L108) validates the format, ordered base feature names, dimensions, update counter, random state, numeric ranges and memory capacity. It writes a uniquely named temporary file with owner-only permissions, then renames it over the target. The file stores `heads`, `policy`, `value`, `recurrent`, `memory`, `rng`, `features`, `version` and `updates`. Each trainable parameter block contains its weights, signed averages and mean squares.
 
 Restarting preserves learning while clearing the in-progress segment, hidden activations, previous computation and eligibility trace. The code regenerates the projection and gates. Reproducing the same model therefore also requires the same feature semantics and fixed encoder code.
 
@@ -620,7 +626,7 @@ Without retrieval, the nearest log led the two farther ones. Its recall penalty 
 
 The bot collected the selected log. Whether the two alternatives would have worked is unknown. The project timed out with one pickaxe stored. The example separates three effects. Retrieval changed which scores could win. Offer order decided the tie. The resulting skill succeeded without finishing the order.
 
-The [read-only score breakdown](src/online-learner.ts#L360) and [trajectory replay](benchmark/diagnostics.ts) reproduce this comparison. The complete [benchmark review](CLA_CRAFT_BENCHMARK.md) distinguishes this mechanism from the effect of training on later tasks.
+The [read-only score breakdown](src/online-learner.ts#L418) and [trajectory replay](benchmark/diagnostics.ts) reproduce this comparison. The complete [benchmark review](CLA_CRAFT_BENCHMARK.md) distinguishes this mechanism from the effect of training on later tasks.
 
 ### When the guard and the model disagree
 

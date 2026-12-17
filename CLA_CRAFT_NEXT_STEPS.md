@@ -1,5 +1,7 @@
 # CLA-Craft | Next steps
 
+For the separate recipe model, handoff trials and autonomous projects, see the [experiment log](EXPERIMENTS.md). The default and paused study below are unchanged.
+
 **Updated 15 December 2026 after the delivery revision** · [Current model state](CLA_CRAFT_CURRENT_STATE.md) · [Study protocol](benchmark/PROTOCOL.md) · [Evidence](benchmark/results/2026-12-13/README.md)
 
 The [general task model](CLA_CRAFT_CURRENT_STATE.md#general-tasks-offline) is saved separately. Training, 648 primary simulations, 72 paired stress tests and the [offline check of all 128 transfer conditions](CLA_CRAFT_BENCHMARK.md#offline-check-of-the-paused-study) are complete. The original Survival comparison still needs 25 worlds. Keep the existing checkpoints and executor for those worlds.
@@ -121,8 +123,8 @@ A count rule is a controller baseline. The offline candidate learned from new si
 
 ## 4. Verify pickup and handoff independently
 
-- **Personal pickup.** The current [pickup skill](src/gameplay.ts#L123) approaches the original X and Z. Compare that behavior with tracking the actual dropped entity in three dimensions. Test drops on the same level, above and below the player, and away from the original block. A success requires a gain of the intended item.
-- **Handoff.** The [requester](benchmark/run.ts#L237) already approaches a nearby dropped log. Log the toss, item path, collector, recipient inventory change and time remaining. Test a moving recipient, a bystander, and a repeated message for the same request. Give the agent an ordinary acknowledgment while keeping server inventory private.
+- **Personal pickup.** The current [pickup skill](src/gameplay.ts#L143) approaches the original X and Z. Compare that behavior with tracking the actual dropped entity in three dimensions. Test drops on the same level, above and below the player, and away from the original block. A success requires a gain of the intended item.
+- **Handoff.** The [requester](benchmark/run.ts#L274) already approaches a nearby dropped log. Log the toss, item path, collector, recipient inventory change and time remaining. Test a moving recipient, a bystander, and a repeated message for the same request. Give the agent an ordinary acknowledgment while keeping server inventory private.
 - **Decision.** Reject false delivery when only the sender's count falls. Require exactly one verified receipt per distinct request, none for a bystander, and no duplicate delivery after acknowledgment. Report missed pickups separately from failure to start the interruption. Recheck the pattern in [trial 097](CLA_CRAFT_BENCHMARK.md#three-failures-with-different-remedies).
 
 ## 5. Test whether learning persists

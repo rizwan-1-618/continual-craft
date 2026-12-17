@@ -1,5 +1,6 @@
 // Server-free skill environment. No game client, server process or score
 // feedback. Policies receive only a DecisionContext, never the case or ledger.
+import { basicRecipes, buildingRecipes } from '../src/recipes.ts'
 import { seededRandom } from '../src/recovery-network.ts'
 import type { DecisionContext, TrainingCandidate, TrainingObjective, TrainingTransition } from '../src/training-data.ts'
 
@@ -7,6 +8,7 @@ export type Point = [number, number]
 export type WorkshopCase = {
   seed: number
   wood: string
+  building?: boolean
   order: TrainingObjective
   next?: TrainingObjective
   inventory?: Record<string, number>
@@ -30,20 +32,6 @@ export type WorkshopCase = {
 }
 export type Policy = (context: DecisionContext) => string | undefined
 type Candidate = Omit<TrainingCandidate, 'triedRecently' | 'failedRecently'>
-type Recipe = { product: string; count: number; table: boolean; inputs: Record<string, number> }
-
-function recipes(log: string, planks: string): Recipe[] {
-  return [
-    { product: planks, count: 4, table: false, inputs: { [log]: 1 } },
-    { product: 'stick', count: 4, table: false, inputs: { [planks]: 2 } },
-    { product: 'crafting_table', count: 1, table: false, inputs: { [planks]: 4 } },
-    ...['wooden_axe', 'wooden_pickaxe'].map(product => ({
-      product, count: 1, table: true, inputs: { [planks]: 3, stick: 2 },
-    })),
-    { product: 'chest', count: 1, table: true, inputs: { [planks]: 8 } },
-    { product: 'bread', count: 1, table: true, inputs: { wheat: 3 } },
-  ]
-}
 
 export function shuffle<T>(items: T[], seed: number) {
   const random = seededRandom(seed)
@@ -67,8 +55,9 @@ export function runWorkshop(spec: WorkshopCase, choose: Policy,
     if (n) inventory[item] = n
     else delete inventory[item]
   }
-  const log = spec.wood + '_log', planks = spec.wood + '_planks'
-  const book = recipes(log, planks)
+  const log = spec.wood + '_log'
+  const book = basicRecipes(spec.wood)
+  if (spec.building) book.push(...buildingRecipes(spec.wood))
   let logs = [...spec.logs], bushes = [...spec.bushes]
   let table = spec.table, chest = spec.chest, drop = spec.drop
   let pos: Point = [0, 0]

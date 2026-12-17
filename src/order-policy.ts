@@ -1,3 +1,4 @@
+import { recipePlan } from './recipes.ts'
 import type { DecisionContext, TrainingCandidate } from './training-data.ts'
 
 export const orderProfile = 'verified-delivery-v2'
@@ -52,9 +53,19 @@ export function orderCandidates(c: DecisionContext, failures: ReadonlyMap<string
   const recipe = find('craft_' + item)
   if (recipe?.failedRecently && !enough && (!project || c.chestVisible)) return retry(recipe)
 
+  // Travelling to a remembered workstation is an explicit controller
+  // decision. Wait until a pending recipe has its inputs to avoid shuttling
+  // back and forth after collecting every individual log.
+  const remembered = find('return_to_table')
+  if (remembered && !c.tableVisible && !remembered.failedRecently) {
+    const plan = recipePlan(c)
+    if (plan.needsTable && plan.book.some(r => r.table && plan.needed.has(r.product) &&
+        Object.entries(r.inputs).every(([name, units]) => (inventory[name] ?? 0) >= units))) return [remembered]
+  }
   const needsStorage = project && !c.chestVisible && stocked === null
   const choices = c.candidates.filter(x => {
-    if (x.failedRecently || !allowed(x)) return false
+    if (x.failedRecently || !allowed(x) || x.id === 'return_to_table') return false
+    if (remembered && x.id === 'craft_crafting_table' && item !== 'crafting_table') return false
     if (x.id.startsWith('craft_wooden_') && x.id !== 'craft_' + item) return false
     if (x.id === 'craft_chest' && item !== 'chest' && (!project || c.chestVisible || inventory.chest)) return false
     if (x.id === 'craft_crafting_table' && item !== 'crafting_table' && (c.tableVisible || inventory.crafting_table)) return false

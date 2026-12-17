@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { readOnlineCheckpoint, type OnlineCheckpoint } from '../src/online-learner.ts'
+import { readOnlineCheckpoint, recipeSlots, type OnlineCheckpoint } from '../src/online-learner.ts'
 import type { TrainingObservation } from '../src/training-data.ts'
 import { commonExperiences } from './diagnostics.ts'
 import { hash, json, lines } from './evidence.ts'
@@ -11,11 +11,11 @@ import { hash, json, lines } from './evidence.ts'
 type Point = { x: number; y: number; z: number }
 type Block = OnlineCheckpoint['policy']
 
-// These names follow the v2 encoder's exact order. The four direction flags
-// have allocated (zeroed) entries in the last six interaction groups.
+// Readouts retain the v2 ordering. A v3 checkpoint can name the new
+// recipe features in previously unused interaction slots.
 export function parameterLedger(start: OnlineCheckpoint, end: OnlineCheckpoint) {
-  assert.equal(start.version, 'minecraft-online-v2')
   assert.equal(end.version, start.version)
+  assert.deepEqual(start.recipeInputs, end.recipeInputs)
   assert.deepEqual(start.features, end.features)
   const directions = ['north', 'east', 'south', 'west'].map(d => 'explore_' + d)
   const kinds = [...start.features.slice(0, 14), ...directions, 'produces_objective_item']
@@ -24,6 +24,7 @@ export function parameterLedger(start: OnlineCheckpoint, end: OnlineCheckpoint) 
   const cells = Array.from({ length: 36 }, (_, i) => 'layer_' + (1 + Math.floor(i / 4)) + '_unit_' + (1 + i % 4))
   const x = ['bias', ...start.features, ...directions, ...conditions.flatMap(c => kinds.map(k => c + ' x ' + k)),
     ...cells.map(v => 'gated_' + v)]
+  start.recipeInputs?.forEach((name, i) => { x[recipeSlots[i]] = name })
   assert.equal(x.length, 274)
   function block(group: string, path: string, a: Block, b: Block, inputs: string[], rankingMultiplier?: number) {
     assert.equal(a.w.length, inputs.length)
@@ -54,16 +55,17 @@ type Event = { time: string; event: string; grounded?: boolean; support?: string
 type Skill = Event & { event: 'skill'; updates: number; position: Point; after: TrainingObservation
   selected: string; result: string; outcome: 'succeeded' | 'failed' }
 
-export function auditObservation(folder: string, initial: OnlineCheckpoint) {
+export function auditObservation(folder: string, initial: OnlineCheckpoint, frozen = false) {
   const checkpoint = join(folder, 'open-model.json')
   const end = readOnlineCheckpoint(checkpoint)
   const events = lines<Event>(join(folder, 'activity.jsonl'))
   const skills = events.filter((e): e is Skill => e.event === 'skill')
   assert.ok(skills.length && events.at(-1)?.event === 'disconnected', 'Use a completed observation session')
-  assert.equal(skills.length, end.updates - initial.updates)
+  if (frozen) assert.deepEqual(end, initial, 'A frozen observation changed its checkpoint')
+  assert.equal(frozen ? 0 : skills.length, end.updates - initial.updates)
   const land = events.find(e => e.event === 'on_land' && e.grounded && e.support && e.support !== 'water')
   const actions = skills.map(({ time, updates, selected, result, outcome, position, after }, i) => {
-    assert.equal(updates, initial.updates + i + 1)
+    assert.equal(updates, initial.updates + (frozen ? 0 : i + 1))
     assert.ok(outcome === 'succeeded' || outcome === 'failed')
     const phase = !land ? 'unpaired' : time < land.time ? 'before_exit' : 'after_exit'
     return { timeUTC: time, phase, updates, action: selected, outcome, result, x: position.x, y: position.y,

@@ -8,32 +8,16 @@ import { fileURLToPath } from 'node:url'
 import { onlineBatch } from '../benchmark/online.ts'
 import { usesOpenAIPlanner, type BenchmarkBotConfig, type BenchmarkEvent } from '../src/benchmark-protocol.ts'
 import {
-  createOnlineLearner, newOnlineCheckpoint, openOnlinePolicy, readOnlineCheckpoint, saveOnlineCheckpoint,
+  createOnlineLearner, newOnlineCheckpoint, neutralCompass, openOnlinePolicy, readOnlineCheckpoint,
+  recipeSlots, saveOnlineCheckpoint, workshopCheckpoint,
 } from '../src/online-learner.ts'
-import type { DecisionContext, TrainingTransition } from '../src/training-data.ts'
+import { attempt, context, orders, routes } from './junctions.ts'
+import type { DecisionContext } from '../src/training-data.ts'
 
 function temporary(t: TestContext) {
   const directory = mkdtempSync(join(tmpdir(), 'online-minecraft-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   return directory
-}
-
-const routes = ['explore_north', 'explore_east', 'explore_south']
-const goals = ['sweet_berries', 'wooden_pickaxe', 'oak_log']
-function context(task = 0, rotate = 0): DecisionContext {
-  const help = task === 2
-  return {
-    segment: 1, phase: help ? 'help' : 'project', objective: { item: goals[task], quantity: 1 },
-    before: { inventory: {}, stocked: help ? null : 0, health: 20, hunger: 20 },
-    tableVisible: false, chestVisible: true, nearbyHostiles: 0,
-    candidates: [...routes.slice(rotate), ...routes.slice(0, rotate)]
-      .map(id => ({ id, distance: 14, triedRecently: false, failedRecently: false })),
-  }
-}
-
-function attempt(c: DecisionContext, selected: string, success: boolean): TrainingTransition {
-  return { ...c, selected, outcome: success ? 'succeeded' : 'failed',
-    after: success ? { ...c.before, inventory: { [c.objective.item]: 1 } } : c.before }
 }
 
 test('one mistake changes a choice even after restart with retrieval and the retry guard off', t => {
@@ -85,7 +69,6 @@ test('self-directed route acquisition and retention in all six task orders and r
   // Each simulated junction has one open path leading to a dropped item.
   // Offer exactly the same actions for every task. Only the learner's own
   // choice gets a consequence. The correct route never enters the features.
-  const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
   for (const replay of [false, true]) {
     let learned = 0
     let retained = 0
@@ -261,4 +244,55 @@ test('online trainer skips evaluation, broken runs, duplicate episodes and cance
   assert.ok(readOnlineCheckpoint(path).memory[0].preference)
   assert.equal(run('--resume', path).updates, 2)
   assert.equal(readOnlineCheckpoint(path).memory[1].preference, undefined)
+})
+
+test('recent self-feedback uses eight slots, survives reload and leaves older examples available', t => {
+  const start = createOnlineLearner()
+  for (let i = 0; i < 64; i++) start.observe(attempt(context(), routes[0], true))
+  const full = start.snapshot()
+  const adapted = createOnlineLearner(full, { recentMemory: true })
+  for (let i = 0; i < 12; i++) adapted.observe(attempt(context(1), routes[1], true))
+  const snapshot = adapted.snapshot()
+  assert.equal(snapshot.memory.length, 64)
+  assert.deepEqual(snapshot.memory.slice(8), full.memory.slice(8))
+  assert.ok(snapshot.memory.slice(0, 8).every(e => e.x.some((v, i) => v !== full.memory[0].x[i])))
+  const file = join(temporary(t), 'recent.json')
+  saveOnlineCheckpoint(file, snapshot)
+  const restored = createOnlineLearner(readOnlineCheckpoint(file), { recentMemory: true })
+  adapted.resetContext()
+  for (const model of [restored, adapted]) model.observe(attempt(context(2), routes[2], true))
+  assert.deepEqual(restored.snapshot(), adapted.snapshot())
+  const frozen = createOnlineLearner(snapshot, { learn: false, recentMemory: true })
+  frozen.observe(attempt(context(2), routes[2], false))
+  assert.deepEqual(frozen.snapshot(), snapshot)
+  const demonstration = createOnlineLearner(full, { recentMemory: true })
+  const regular = createOnlineLearner(full)
+  for (const model of [demonstration, regular]) model.observe(attempt(context(1), routes[1], true), 'demonstration')
+  assert.deepEqual(demonstration.snapshot(), regular.snapshot())
+})
+
+test('neutral compass preserves mean exploration, recipe slots, other actions and saved examples', () => {
+  const learner = createOnlineLearner(workshopCheckpoint(newOnlineCheckpoint()))
+  for (let i = 0; i < 12; i++) learner.observe(attempt(context(), routes[0], true), 'demonstration')
+  const input = learner.snapshot()
+  for (const [i, slot] of recipeSlots.entries()) input.policy.w[slot] = i + 1
+  const original = structuredClone(input)
+  const output = neutralCompass(input)
+  assert.deepEqual(input, original)
+  assert.deepEqual(output.memory, original.memory)
+  assert.deepEqual(output.recurrent, original.recurrent)
+  assert.deepEqual(output.value, original.value)
+  assert.deepEqual(neutralCompass(output), output)
+  for (const slot of recipeSlots) assert.equal(output.policy.w[slot], original.policy.w[slot])
+  const prior = createOnlineLearner(input, { learn: false, recall: false })
+  const neutral = createOnlineLearner(output, { learn: false, recall: false })
+  for (const task of [0, 1, 2]) {
+    const c = context(task)
+    c.candidates.push({ ...c.candidates[0], id: 'explore_west' })
+    const scores = c.candidates.map(x => prior.score(c, x))
+    const mean = scores.reduce((a, b) => a + b, 0) / 4
+    for (const x of c.candidates) assert.ok(Math.abs(neutral.score(c, x) - mean) < 1e-10)
+    const other = { ...c.candidates[0], id: 'craft_stick', produces: 'stick' }
+    assert.equal(neutral.score(c, other), prior.score(c, other))
+  }
 })

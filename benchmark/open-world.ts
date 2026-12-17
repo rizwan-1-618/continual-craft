@@ -1,13 +1,33 @@
 // Local, persistent, normally generated world for watching the real skill
-// selector without giving it a benchmark project. No arena or scripted orders.
+// selector without an arena or chat orders. The optional project controller
+// chooses a batch using visible resources.
 import { spawn, fork, type ChildProcess } from 'node:child_process'
 import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+import { orderProfile } from '../src/order-policy.ts'
 import { readOnlineCheckpoint, saveOnlineCheckpoint, defaultOnlineCheckpoint } from '../src/online-learner.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const { values } = parseArgs({ options: {
+  'online-checkpoint': { type: 'string', default: defaultOnlineCheckpoint },
+  projects: { type: 'boolean', default: false }, frozen: { type: 'boolean', default: false },
+  'recent-memory': { type: 'boolean', default: false },
+  seed: { type: 'string' }, duration: { type: 'string' },
+} })
+if (values.seed !== undefined && (!/^-?[0-9]{1,19}$/.test(values.seed) ||
+    BigInt.asIntN(64, BigInt(values.seed)) !== BigInt(values.seed))) throw new Error('Use a signed integer for --seed')
+const duration = values.duration === undefined ? undefined : Number(values.duration)
+if (duration !== undefined && (!Number.isInteger(duration) || duration < 1 || duration > 86400)) {
+  throw new Error('--duration must be 1–86400 seconds')
+}
+if (values.frozen && values['recent-memory']) throw new Error('--recent-memory requires adaptive observation')
+const initial = readOnlineCheckpoint(resolve(root, values['online-checkpoint']))
+if (values.projects) initial.orderProfile = orderProfile
+const settings = { projects: values.projects, frozen: values.frozen, seed: values.seed, duration,
+  recentMemory: values['recent-memory'] }
 const source = join(root, 'test-server')
 const name = 'CLA_Craft'
 const port = 25568
@@ -19,7 +39,9 @@ if (!/^eula=true$/m.test(readFileSync(join(source, 'eula.txt'), 'utf8'))) throw 
 mkdirSync(base, { recursive: true })
 const world = mkdtempSync(join(base, 'session-'))
 const checkpoint = join(world, 'open-model.json')
-saveOnlineCheckpoint(checkpoint, readOnlineCheckpoint(join(root, defaultOnlineCheckpoint)))
+saveOnlineCheckpoint(checkpoint, initial)
+saveOnlineCheckpoint(join(world, 'initial-model.json'), initial)
+writeFileSync(join(world, 'settings.json'), JSON.stringify(settings) + '\n')
 for (const part of ['eula.txt', 'paper.jar', 'libraries', 'versions', 'cache']) {
   cpSync(join(source, part), join(world, part), { recursive: true, mode: constants.COPYFILE_FICLONE })
 }
@@ -33,6 +55,7 @@ if (existsSync(plugins)) {
 }
 writeFileSync(join(world, 'server.properties'), [
   'server-ip=127.0.0.1', 'server-port=' + port, 'level-name=free-play', 'level-type=minecraft:normal',
+  ...(values.seed === undefined ? [] : ['level-seed=' + values.seed]),
   'generate-structures=true', 'online-mode=false', 'enforce-secure-profile=false', 'gamemode=survival',
   'difficulty=normal', 'spawn-protection=0', 'enable-rcon=false', 'enable-query=false', 'view-distance=7',
   'simulation-distance=4', 'motd=CLA-Craft | Local Survival observation', 'max-players=5', '',
@@ -45,6 +68,12 @@ let stopping = false
 let joined = false
 let ready = false
 let retries = 0
+let timer: NodeJS.Timeout | undefined
+// A bounded observation must also stop if Paper starts but the bot never joins.
+const startup = duration ? setTimeout(() => {
+  console.error('No bot joined within the 3 minute startup budget')
+  stop()
+}, 180_000).unref() : undefined
 const observers = new Set<string>()
 function command(line: string) {
   if (paper.stdin.writable) paper.stdin.write(line + '\n')
@@ -59,6 +88,8 @@ function observe(player: string) {
 function stop() {
   if (stopping) return
   stopping = true
+  clearTimeout(startup)
+  clearTimeout(timer)
   if (agent?.connected) agent.send('stop')
   setTimeout(() => command('stop'), 500).unref()
 }
@@ -91,6 +122,8 @@ for (const stream of [paper.stdout, paper.stderr]) {
         joined = match[2] === 'joined'
         if (joined) {
           console.log('CLA_Craft connected to open world')
+          clearTimeout(startup)
+          if (!timer && duration) timer = setTimeout(stop, duration * 1000).unref()
           for (const viewer of observers) setTimeout(() => observe(viewer), 700)
         }
       } else if (match[2] === 'joined') {
@@ -105,9 +138,11 @@ for (const stream of [paper.stdout, paper.stderr]) {
 paper.stdin.on('error', () => {})
 paper.on('close', code => {
   stopping = true
+  clearTimeout(startup)
+  clearTimeout(timer)
   agent?.kill('SIGTERM')
   console.log('Open world closed', code)
-  process.exitCode = code ?? 1
+  process.exitCode = duration && !timer ? 1 : code ?? 1
 })
 process.once('SIGTERM', stop)
 process.once('SIGINT', stop)

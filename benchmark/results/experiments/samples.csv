@@ -1,0 +1,273 @@
+batch,seed,ms,skill,item,before,after,server,lagMs,intervening,inputsAgree,lateGain,lateCells,inputs,collector,approaches,window
+evaluation-s8olu2,202,7257,pickup,oak_log,0,1,1,486,0,,false,,,self,1,
+evaluation-s8olu2,202,9341,craft,oak_planks,0,4,4,617,0,true,false,,oak_log=0/0,,,
+evaluation-s8olu2,202,11423,craft,stick,0,4,4,744,0,true,false,,oak_planks=2/2,,,
+evaluation-s8olu2,202,13476,craft,stick,4,8,8,905,0,true,false,,oak_planks=0/0,,,
+evaluation-s8olu2,202,16539,craft,ladder,0,3,3,960,0,true,false,,stick=1/1,,,open/close
+evaluation-s8olu2,202,25242,pickup,oak_log,0,1,1,898,0,,false,,,self,1,
+evaluation-4aDbes,202,7262,pickup,oak_log,0,1,1,484,0,,false,,,self,1,
+evaluation-4aDbes,202,9312,craft,oak_planks,0,4,4,647,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,15216,pickup,oak_log,0,1,1,373,0,,false,,,self,1,
+evaluation-4aDbes,202,17285,craft,oak_planks,4,8,8,515,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,20032,craft,oak_slab,0,6,6,888,0,true,false,,oak_planks=5/5,,,open/close
+evaluation-4aDbes,202,26587,pickup,oak_log,0,1,1,868,0,,false,,,self,1,
+evaluation-4aDbes,202,28653,craft,oak_planks,5,9,9,1017,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,31548,craft,oak_boat,0,1,1,1242,0,true,false,,oak_planks=4/4,,,open/close
+evaluation-4aDbes,202,38548,pickup,oak_log,0,1,1,774,0,,false,,,self,1,
+evaluation-4aDbes,202,40610,craft,oak_planks,4,8,8,928,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,43759,craft,oak_slab,6,12,12,893,0,true,false,,oak_planks=5/5,,,open/close
+evaluation-4aDbes,202,45926,craft,composter,0,1,1,939,0,true,false,,oak_slab=5/5,,,open/close
+evaluation-4aDbes,202,52400,pickup,oak_log,0,1,1,994,0,,false,,,self,1,
+evaluation-4aDbes,202,54461,craft,oak_planks,5,9,9,1147,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,57658,craft,oak_boat,1,2,2,1068,0,true,false,,oak_planks=4/4,,,open/close
+evaluation-4aDbes,202,64308,pickup,oak_log,0,1,1,956,0,,false,,,self,1,
+evaluation-4aDbes,202,66375,craft,oak_planks,4,8,8,1103,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,69673,craft,oak_slab,5,11,11,924,0,true,false,,oak_planks=5/5,,,open/close
+evaluation-4aDbes,202,71843,craft,composter,1,2,2,965,0,true,false,,oak_slab=4/4,,,open/close
+evaluation-4aDbes,202,78390,pickup,oak_log,0,1,1,958,0,,false,,,self,1,
+evaluation-4aDbes,202,80454,craft,oak_planks,5,9,9,1111,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,83704,craft,oak_boat,2,3,3,978,0,true,false,,oak_planks=4/4,,,open/close
+evaluation-4aDbes,202,90449,pickup,oak_log,0,1,1,766,0,,false,,,self,1,
+evaluation-4aDbes,202,92521,craft,oak_planks,4,8,8,911,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,95325,craft,oak_slab,4,10,10,1224,0,true,false,,oak_planks=5/5,,,open/close
+evaluation-4aDbes,202,97470,craft,composter,2,3,3,1294,0,true,false,,oak_slab=3/3,,,open/close
+evaluation-4aDbes,202,104031,pickup,oak_log,0,1,1,365,0,,false,,,self,1,
+evaluation-4aDbes,202,106107,craft,oak_planks,5,9,9,504,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,109104,craft,oak_boat,3,4,4,625,0,true,false,,oak_planks=4/4,,,open/close
+evaluation-4aDbes,202,115963,pickup,oak_log,0,1,1,297,0,,false,,,self,1,
+evaluation-4aDbes,202,118035,craft,oak_planks,4,8,8,439,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,121401,craft,oak_slab,3,9,9,1095,0,true,false,,oak_planks=5/5,,,open/close
+evaluation-4aDbes,202,123574,craft,composter,3,4,4,1136,0,true,false,,oak_slab=2/2,,,open/close
+evaluation-4aDbes,202,130485,pickup,oak_log,0,1,1,758,0,,false,,,self,1,
+evaluation-4aDbes,202,132560,craft,oak_planks,5,9,9,895,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,139711,pickup,oak_log,0,1,1,281,0,,false,,,self,1,
+evaluation-4aDbes,202,141784,craft,oak_planks,9,13,13,420,0,true,false,,oak_log=0/0,,,
+evaluation-4aDbes,202,143861,craft,stick,0,4,4,557,0,true,false,,oak_planks=11/11,,,
+evaluation-nlEGKk,201,7626,pickup,oak_log,0,1,1,1023,0,,false,,,self,1,
+evaluation-nlEGKk,201,9715,craft,oak_planks,0,4,4,1148,0,true,false,,oak_log=0/0,,,
+evaluation-nlEGKk,201,12214,craft,oak_slab,0,6,6,862,0,true,false,,oak_planks=1/1,,,open/close
+evaluation-nlEGKk,201,18607,pickup,oak_log,0,1,1,999,0,,false,,,self,1,
+evaluation-nlEGKk,201,20673,craft,oak_planks,1,5,5,1148,0,true,false,,oak_log=0/0,,,
+evaluation-nlEGKk,201,27156,pickup,oak_log,0,1,1,291,0,,false,,,self,1,
+evaluation-nlEGKk,201,29217,craft,oak_planks,5,9,9,442,0,true,false,,oak_log=0/0,,,
+evaluation-nlEGKk,201,32014,craft,barrel,0,1,1,969,0,true,false,,oak_planks=3/3 oak_slab=4/4,,,open/close
+evaluation-nlEGKk,201,37444,craft,oak_slab,4,10,10,773,0,true,false,,oak_planks=0/0,,,open/close
+evaluation-nlEGKk,201,42193,pickup,oak_log,0,1,1,750,0,,false,,,self,1,
+evaluation-nlEGKk,201,49317,pickup,oak_log,0,1,1,709,0,,false,,,self,1,
+evaluation-nlEGKk,201,51384,craft,oak_planks,0,4,4,858,0,true,false,,oak_log=0/0,,,
+evaluation-nlEGKk,201,92055,pickup,oak_log,0,1,1,1093,0,,false,,,self,1,
+evaluation-nlEGKk,201,94135,craft,oak_planks,4,8,8,1229,0,true,false,,oak_log=0/0,,,
+evaluation-nlEGKk,201,101272,craft,barrel,0,0,0,1030,0,true,false,,oak_planks=8/8 oak_slab=10/10,,,open/close
+evaluation-nlEGKk,201,103910,craft,barrel,0,1,1,809,0,true,false,,oak_planks=2/2 oak_slab=8/8,,,open/close
+evaluation-nlEGKk,201,114300,pickup,oak_log,0,1,1,572,0,,false,,,self,1,
+evaluation-nlEGKk,201,116376,craft,oak_planks,2,6,6,706,0,true,false,,oak_log=0/0,,,
+evaluation-nlEGKk,201,123359,craft,barrel,0,0,0,659,0,true,false,,oak_planks=6/6 oak_slab=8/8,,,open/close
+evaluation-nlEGKk,201,127047,craft,barrel,0,0,0,1193,0,true,false,,oak_planks=6/6 oak_slab=8/8,,,open/close
+evaluation-nlEGKk,201,129794,craft,barrel,0,1,1,858,0,true,false,,oak_planks=0/0 oak_slab=6/6,,,open/close
+evaluation-kXpzHt,201,7421,pickup,oak_log,0,1,1,324,0,,false,,,self,1,
+evaluation-kXpzHt,201,9465,craft,oak_planks,0,4,4,496,0,true,false,,oak_log=0/0,,,
+evaluation-kXpzHt,201,11915,craft,oak_slab,0,6,6,1164,0,true,false,,oak_planks=1/1,,,open/close
+evaluation-kXpzHt,201,18712,pickup,oak_log,0,1,1,897,0,,false,,,self,1,
+evaluation-kXpzHt,201,20743,craft,oak_planks,1,5,5,1080,0,true,false,,oak_log=0/0,,,
+evaluation-kXpzHt,201,27024,pickup,oak_log,0,1,1,432,0,,false,,,self,1,
+evaluation-kXpzHt,201,29089,craft,oak_planks,5,9,9,583,0,true,false,,oak_log=0/0,,,
+evaluation-kXpzHt,201,32200,craft,barrel,0,1,1,794,0,true,false,,oak_planks=3/3 oak_slab=4/4,,,open/close
+evaluation-kXpzHt,201,40859,pickup,oak_log,0,1,1,783,0,,false,,,self,1,
+evaluation-kXpzHt,201,47613,pickup,oak_log,0,1,1,1001,0,,false,,,self,1,
+evaluation-kXpzHt,201,49685,craft,oak_planks,3,7,7,1143,0,true,false,,oak_log=0/0,,,
+evaluation-kXpzHt,201,53733,craft,barrel,0,0,0,1318,0,true,false,,oak_planks=7/7 oak_slab=4/4,,,open/close
+evaluation-kXpzHt,201,57270,craft,barrel,0,0,0,1099,0,true,false,,oak_planks=7/7 oak_slab=4/4,,,open/close
+evaluation-kXpzHt,201,59755,craft,barrel,0,1,1,1030,0,true,false,,oak_planks=1/1 oak_slab=2/2,,,open/close
+evaluation-kXpzHt,201,70620,pickup,oak_log,0,1,1,323,0,,false,,,self,1,
+evaluation-kXpzHt,201,72687,craft,oak_planks,1,5,5,470,0,true,false,,oak_log=0/0,,,
+evaluation-kXpzHt,201,78877,pickup,oak_log,0,1,1,813,0,,false,,,self,1,
+evaluation-kXpzHt,201,80953,craft,oak_planks,5,9,9,951,0,true,false,,oak_log=0/0,,,
+evaluation-kXpzHt,201,86803,craft,barrel,0,0,0,1135,0,false,false,,oak_planks=0/9 oak_slab=0/2,,,open/close
+evaluation-kXpzHt,201,89399,craft,barrel,0,1,1,953,0,true,false,,oak_planks=3/3 oak_slab=0/0,,,open/close
+evaluation-Kl5mkU,201,7620,pickup,oak_log,0,1,1,1021,0,,false,,,self,1,
+evaluation-Kl5mkU,201,9663,craft,oak_planks,0,4,4,1189,0,true,false,,oak_log=0/0,,,
+evaluation-Kl5mkU,201,12370,craft,oak_slab,0,6,6,696,0,true,false,,oak_planks=1/1,,,open/close
+evaluation-Kl5mkU,201,18829,pickup,oak_log,0,1,1,767,0,,false,,,self,1,
+evaluation-Kl5mkU,201,20859,craft,oak_planks,1,5,5,950,0,true,false,,oak_log=0/0,,,
+evaluation-Kl5mkU,201,27027,pickup,oak_log,0,1,1,406,0,,false,,,self,1,
+evaluation-Kl5mkU,201,29056,craft,oak_planks,5,9,9,590,0,true,false,,oak_log=0/0,,,
+evaluation-Kl5mkU,201,31873,craft,barrel,0,1,1,1095,0,true,false,,oak_planks=3/3 oak_slab=4/4,,,open/close
+evaluation-Kl5mkU,201,36479,craft,oak_slab,4,10,10,814,0,true,false,,oak_planks=0/0,,,open/close
+evaluation-Kl5mkU,201,41218,pickup,oak_log,0,1,1,795,0,,false,,,self,1,
+evaluation-Kl5mkU,201,51046,pickup,oak_log,0,1,1,795,0,,false,,,self,1,
+evaluation-Kl5mkU,201,53089,craft,oak_planks,0,4,4,962,0,true,false,,oak_log=0/0,,,
+evaluation-Kl5mkU,201,59098,pickup,oak_log,0,1,1,583,0,,false,,,self,1,
+evaluation-Kl5mkU,201,61136,craft,oak_planks,4,8,8,757,0,true,false,,oak_log=0/0,,,
+evaluation-Kl5mkU,201,68518,craft,barrel,0,0,0,1212,0,true,false,,oak_planks=8/8 oak_slab=10/10,,,open/close
+evaluation-Kl5mkU,201,71170,craft,barrel,0,1,1,976,0,true,false,,oak_planks=2/2 oak_slab=8/8,,,open/close
+evaluation-Kl5mkU,201,81606,pickup,oak_log,0,1,1,691,0,,false,,,self,1,
+evaluation-Kl5mkU,201,83652,craft,oak_planks,2,6,6,859,0,true,false,,oak_log=0/0,,,
+evaluation-Kl5mkU,201,90724,craft,barrel,0,0,0,739,0,true,false,,oak_planks=6/6 oak_slab=8/8,,,open/close
+evaluation-Kl5mkU,201,94435,craft,barrel,0,0,0,1247,0,true,false,,oak_planks=6/6 oak_slab=8/8,,,open/close
+evaluation-Kl5mkU,201,98347,craft,barrel,0,0,0,652,0,true,false,,oak_planks=6/6 oak_slab=8/8,,,open/close
+evaluation-2kRV7d,201,7155,pickup,oak_log,0,1,1,579,0,,false,,,self,1,
+evaluation-2kRV7d,201,9200,craft,oak_planks,0,4,4,749,0,true,false,,oak_log=0/0,,,
+evaluation-2kRV7d,201,12058,craft,oak_slab,0,6,6,1007,0,true,false,,oak_planks=1/1,,,open/close
+evaluation-2kRV7d,201,18984,pickup,oak_log,0,1,1,609,0,,false,,,self,1,
+evaluation-2kRV7d,201,21015,craft,oak_planks,1,5,5,792,0,true,false,,oak_log=0/0,,,
+evaluation-2kRV7d,201,26626,pickup,oak_log,0,1,1,804,0,,false,,,self,1,
+evaluation-2kRV7d,201,28657,craft,oak_planks,5,9,9,987,0,true,false,,oak_log=0/0,,,
+evaluation-2kRV7d,201,32733,craft,barrel,0,0,0,1134,0,true,false,,oak_planks=9/9 oak_slab=6/6,,,open/close
+evaluation-2kRV7d,201,35085,craft,barrel,0,1,1,1195,0,true,false,,oak_planks=3/3 oak_slab=4/4,,,open/close
+evaluation-2kRV7d,201,43714,pickup,oak_log,0,1,1,304,0,,false,,,self,1,
+evaluation-2kRV7d,201,52990,pickup,oak_log,0,1,1,628,0,,false,,,self,1,
+evaluation-2kRV7d,201,55020,craft,oak_planks,3,7,7,806,0,true,false,,oak_log=0/0,,,
+evaluation-2kRV7d,201,59298,craft,barrel,0,0,0,747,0,true,false,,oak_planks=7/7 oak_slab=4/4,,,open/close
+evaluation-2kRV7d,201,62853,craft,barrel,0,0,0,1415,0,true,false,,oak_planks=7/7 oak_slab=4/4,,,open/close
+evaluation-2kRV7d,201,66464,craft,barrel,0,0,0,1123,0,true,false,,oak_planks=7/7 oak_slab=4/4,,,open/close
+evaluation-sSRGoF,201,7262,pickup,oak_log,0,1,1,477,0,,false,,,self,1,
+evaluation-sSRGoF,201,9312,craft,oak_planks,0,4,4,642,0,true,false,,oak_log=0/0,,,
+evaluation-sSRGoF,201,11549,craft,oak_slab,0,0,0,618,0,false,false,,oak_planks=0/4,,,open/close
+evaluation-sSRGoF,201,18329,pickup,oak_log,0,1,1,367,0,,false,,,self,1,
+evaluation-sSRGoF,201,20395,craft,oak_planks,4,8,8,514,0,true,false,,oak_log=0/0,,,
+evaluation-sSRGoF,201,26435,pickup,oak_log,0,1,1,1005,0,,false,,,self,1,
+evaluation-sSRGoF,201,28502,craft,oak_planks,8,12,12,1154,0,true,false,,oak_log=0/0,,,
+evaluation-sSRGoF,201,34699,pickup,oak_log,0,1,1,584,0,,false,,,self,1,
+evaluation-sSRGoF,201,36767,craft,oak_planks,12,16,16,731,0,true,false,,oak_log=0/0,,,
+evaluation-sSRGoF,201,39875,craft,oak_slab,0,6,6,736,0,true,false,,oak_planks=13/13,,,open/close
+evaluation-sSRGoF,201,41931,craft,barrel,0,0,0,1095,0,false,false,,oak_planks=0/13 oak_slab=6/6,,,open/close
+evaluation-sSRGoF,201,44572,craft,barrel,0,1,1,870,0,true,false,,oak_planks=7/7 oak_slab=4/4,,,open/close
+evaluation-sSRGoF,201,49550,craft,oak_slab,4,10,3,1122,2,true,false,,oak_planks=4/4,,,open/close
+evaluation-sSRGoF,201,49716,craft,composter,0,1,1,1359,1,true,false,,oak_slab=3/3,,,open/close
+evaluation-sSRGoF,201,49764,craft,oak_slab,3,3,3,1716,0,false,false,,oak_planks=0/4,,,open/close
+evaluation-sSRGoF,201,55111,pickup,oak_log,0,1,1,1094,0,,false,,,self,1,
+evaluation-sSRGoF,201,60286,craft,oak_slab,3,3,3,1549,0,false,false,,oak_planks=0/4,,,open/close
+evaluation-sSRGoF,201,67692,pickup,oak_log,0,1,1,343,0,,false,,,self,1,
+evaluation-sSRGoF,201,73680,craft,oak_planks,4,8,8,1094,0,true,false,,oak_log=0/0,,,
+evaluation-sSRGoF,201,75975,craft,barrel,0,1,1,1212,0,true,false,,oak_planks=2/2 oak_slab=1/1,,,open/close
+evaluation-sSRGoF,201,86296,pickup,oak_log,0,1,1,1038,0,,false,,,self,1,
+evaluation-sSRGoF,201,88378,craft,oak_planks,2,6,6,1170,0,true,false,,oak_log=0/0,,,
+evaluation-sSRGoF,201,94361,craft,oak_slab,1,7,7,1016,0,true,false,,oak_planks=3/3,,,open/close
+evaluation-sSRGoF,201,101877,pickup,oak_log,0,1,1,936,0,,false,,,self,1,
+evaluation-sSRGoF,201,103952,craft,oak_planks,3,7,7,1072,0,true,false,,oak_log=0/0,,,
+evaluation-sSRGoF,201,110213,craft,barrel,0,1,1,843,0,true,false,,oak_planks=1/1 oak_slab=5/5,,,open/close
+evaluation-3bwY3Z,201,7328,pickup,oak_log,0,1,1,412,0,,false,,,self,1,
+evaluation-3bwY3Z,201,9384,craft,oak_planks,0,4,4,570,0,true,false,,oak_log=0/0,,,
+evaluation-3bwY3Z,201,11734,craft,oak_slab,0,6,6,433,0,true,false,,oak_planks=1/1,,,open/close
+evaluation-3bwY3Z,201,18341,pickup,oak_log,0,1,1,363,0,,false,,,self,1,
+evaluation-3bwY3Z,201,20395,craft,oak_planks,1,5,5,520,0,true,false,,oak_log=0/0,,,
+evaluation-3bwY3Z,201,27342,pickup,oak_log,0,1,1,1019,0,,false,,,self,2,
+evaluation-3bwY3Z,201,29405,craft,oak_planks,5,9,9,1170,0,true,false,,oak_log=0/0,,,
+evaluation-3bwY3Z,201,32155,craft,barrel,0,1,1,839,0,true,false,,oak_planks=3/3 oak_slab=4/4,,,open/close
+evaluation-3bwY3Z,201,41680,pickup,oak_log,0,1,1,868,0,,false,,,self,1,
+evaluation-3bwY3Z,201,52376,pickup,oak_log,0,1,1,634,0,,false,,,self,1,
+evaluation-3bwY3Z,201,54446,craft,oak_planks,3,7,7,780,0,true,false,,oak_log=0/0,,,
+evaluation-3bwY3Z,201,57800,craft,barrel,0,1,1,746,0,true,false,,oak_planks=1/1 oak_slab=2/2,,,open/close
+evaluation-3bwY3Z,201,66619,pickup,oak_log,0,1,1,274,0,,false,,,self,1,
+evaluation-3bwY3Z,201,68682,craft,oak_planks,1,5,5,427,0,true,false,,oak_log=0/0,,,
+evaluation-3bwY3Z,201,74465,pickup,oak_log,0,1,1,271,0,,false,,,self,1,
+evaluation-3bwY3Z,201,76540,craft,oak_planks,5,9,9,409,0,true,false,,oak_log=0/0,,,
+evaluation-3bwY3Z,201,82495,craft,barrel,0,0,0,1391,0,false,false,,oak_planks=0/9 oak_slab=2/2,,,open/close
+evaluation-3bwY3Z,201,85085,craft,barrel,0,1,1,1218,0,true,false,,oak_planks=3/3 oak_slab=0/0,,,open/close
+evaluation-GsF8x7,201,7423,pickup,oak_log,0,1,1,321,0,,false,,,self,1,
+evaluation-GsF8x7,201,9506,craft,oak_planks,0,4,4,454,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,12042,craft,oak_slab,0,0,0,1037,0,false,false,,oak_planks=0/4,,,open/close
+evaluation-GsF8x7,201,18696,pickup,oak_log,0,1,1,916,0,,false,,,self,1,
+evaluation-GsF8x7,201,20757,craft,oak_planks,4,8,8,1068,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,26639,pickup,oak_log,0,1,1,815,0,,false,,,self,1,
+evaluation-GsF8x7,201,28702,craft,oak_planks,8,12,12,966,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,34759,pickup,oak_log,0,1,1,541,0,,false,,,self,1,
+evaluation-GsF8x7,201,36825,craft,oak_planks,12,16,16,694,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,40062,craft,oak_slab,0,0,0,570,0,false,false,,oak_planks=0/16,,,open/close
+evaluation-GsF8x7,201,46713,pickup,oak_log,0,1,1,456,0,,false,,,self,1,
+evaluation-GsF8x7,201,48782,craft,oak_planks,16,20,20,605,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,54766,pickup,oak_log,0,1,1,248,0,,false,,,self,1,
+evaluation-GsF8x7,201,56834,craft,oak_planks,20,24,24,1296,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,63585,pickup,oak_log,0,1,1,1085,0,,false,,,self,1,
+evaluation-GsF8x7,201,69515,craft,oak_planks,24,28,28,984,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,71889,craft,oak_slab,0,0,0,825,0,false,false,,oak_planks=0/28,,,open/close
+evaluation-GsF8x7,201,74414,craft,oak_door,0,0,0,517,0,false,false,,oak_planks=0/28,,,open/close
+evaluation-GsF8x7,201,77451,craft,oak_trapdoor,0,0,0,599,0,false,false,,oak_planks=0/28,,,open/close
+evaluation-GsF8x7,201,80282,craft,oak_boat,0,0,0,884,0,false,false,,oak_planks=0/28,,,open/close
+evaluation-GsF8x7,201,87052,pickup,oak_log,0,1,1,645,0,,false,,,self,1,
+evaluation-GsF8x7,201,89094,craft,oak_planks,28,32,32,812,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,95001,pickup,oak_log,0,1,1,533,0,,false,,,self,1,
+evaluation-GsF8x7,201,97037,craft,oak_planks,32,36,36,707,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,100046,craft,oak_slab,0,0,0,814,0,false,false,,oak_planks=0/36,,,open/close
+evaluation-GsF8x7,201,102742,craft,oak_door,0,0,0,1232,0,false,false,,oak_planks=0/36,,,open/close
+evaluation-GsF8x7,201,105550,craft,oak_trapdoor,0,0,0,632,0,false,false,,oak_planks=0/36,,,open/close
+evaluation-GsF8x7,201,108844,craft,oak_boat,0,0,0,455,0,false,false,,oak_planks=0/36,,,open/close
+evaluation-GsF8x7,201,116206,pickup,oak_log,0,1,1,535,0,,false,,,self,1,
+evaluation-GsF8x7,201,121886,craft,oak_planks,36,40,40,686,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,124316,craft,oak_slab,0,0,0,467,0,false,false,,oak_planks=0/40,,,open/close
+evaluation-GsF8x7,201,127006,craft,oak_door,0,0,0,890,0,false,false,,oak_planks=0/40,,,open/close
+evaluation-GsF8x7,201,129938,craft,oak_trapdoor,0,0,0,1076,0,false,false,,oak_planks=0/40,,,open/close
+evaluation-GsF8x7,201,132977,craft,oak_boat,0,0,0,1156,0,false,false,,oak_planks=0/40,,,open/close
+evaluation-GsF8x7,201,141052,pickup,oak_log,0,1,1,518,0,,false,,,self,1,
+evaluation-GsF8x7,201,146873,craft,oak_planks,40,44,44,528,0,true,false,,oak_log=0/0,,,
+evaluation-GsF8x7,201,149304,craft,oak_slab,0,0,,,,,,,,,,open/close
+evaluation-QieVAJ,201,7329,pickup,oak_log,0,1,1,412,0,,false,,,self,1,
+evaluation-QieVAJ,201,9383,craft,oak_planks,0,4,4,573,0,true,false,,oak_log=0/0,,,
+evaluation-QieVAJ,201,11966,craft,oak_slab,0,0,0,1112,0,false,false,,oak_planks=0/4,,,open/close
+evaluation-QieVAJ,201,18652,pickup,oak_log,0,1,1,958,0,,false,,,self,1,
+evaluation-QieVAJ,201,20718,craft,oak_planks,4,8,8,1108,0,true,false,,oak_log=0/0,,,
+evaluation-QieVAJ,201,26703,pickup,oak_log,0,1,1,754,0,,false,,,self,1,
+evaluation-QieVAJ,201,28769,craft,oak_planks,8,12,12,902,0,true,false,,oak_log=0/0,,,
+evaluation-QieVAJ,201,34957,pickup,oak_log,0,1,1,353,0,,false,,,self,1,
+evaluation-QieVAJ,201,37020,craft,oak_planks,12,16,16,501,0,true,false,,oak_log=0/0,,,
+evaluation-QieVAJ,201,40258,craft,oak_slab,0,0,0,1286,0,false,false,,oak_planks=0/16,,,open/close
+evaluation-QieVAJ,201,47161,pickup,oak_log,0,1,1,918,0,,false,,,self,1,
+evaluation-QieVAJ,201,49192,craft,oak_planks,16,20,20,1099,0,true,false,,oak_log=0/0,,,
+evaluation-QieVAJ,201,55311,pickup,oak_log,0,1,1,609,0,,false,,,self,1,
+evaluation-QieVAJ,201,57381,craft,oak_planks,20,24,24,755,0,true,false,,oak_log=0/0,,,
+evaluation-QieVAJ,201,64591,pickup,oak_log,0,1,1,988,0,,false,,,self,2,
+evaluation-QieVAJ,201,70897,craft,oak_slab,0,0,0,516,0,false,false,,oak_planks=0/24,,,open/close
+evaluation-QieVAJ,201,72971,craft,oak_planks,24,28,28,661,0,true,false,,oak_log=0/0,,,
+evaluation-QieVAJ,201,75500,craft,oak_door,0,0,0,1245,0,false,false,,oak_planks=0/28,,,open/close
+evaluation-QieVAJ,201,78538,craft,oak_trapdoor,0,0,0,423,0,false,false,,oak_planks=0/28,,,open/close
+evaluation-QieVAJ,201,81377,craft,oak_boat,0,0,0,703,0,false,false,,oak_planks=0/28,,,open/close
+evaluation-QieVAJ,201,88228,pickup,oak_log,0,1,1,388,0,,false,,,self,1,
+evaluation-QieVAJ,201,90302,craft,oak_planks,28,32,32,525,0,true,false,,oak_log=0/0,,,
+evaluation-QieVAJ,201,93502,craft,oak_slab,0,0,0,437,0,false,false,,oak_planks=0/32,,,open/close
+evaluation-QieVAJ,201,100161,pickup,oak_log,0,1,1,315,0,,false,,,self,1,
+evaluation-QieVAJ,201,103314,craft,oak_door,0,0,0,1184,0,false,false,,oak_planks=0/32,,,open/close
+evaluation-QieVAJ,201,105354,craft,oak_planks,32,36,36,454,0,true,false,,oak_log=0/0,,,
+evaluation-QieVAJ,201,107946,craft,oak_trapdoor,0,0,0,981,0,false,false,,oak_planks=0/36,,,open/close
+evaluation-QieVAJ,201,110687,craft,oak_boat,0,0,0,450,0,false,false,,oak_planks=0/36,,,open/close
+evaluation-QieVAJ,201,118157,pickup,oak_log,0,1,1,427,0,,false,,,self,1,
+evaluation-QieVAJ,201,124999,craft,oak_slab,0,0,0,1226,0,false,false,,oak_planks=0/36,,,open/close
+evaluation-QieVAJ,201,127075,craft,oak_planks,36,40,40,458,0,true,false,,oak_log=0/0,,,
+evaluation-QieVAJ,201,129664,craft,oak_door,0,0,0,986,0,false,false,,oak_planks=0/40,,,open/close
+evaluation-QieVAJ,201,132406,craft,oak_trapdoor,0,0,0,454,0,false,false,,oak_planks=0/40,,,open/close
+evaluation-QieVAJ,201,135295,craft,oak_boat,0,0,0,686,0,false,false,,oak_planks=0/40,,,open/close
+evaluation-QieVAJ,201,147610,craft,oak_slab,0,0,0,533,0,false,false,,oak_planks=0/40,,,open/close
+evaluation-jIVfWb,201,7442,pickup,oak_log,0,1,1,310,0,,false,,,self,1,
+evaluation-jIVfWb,201,9488,craft,oak_planks,0,4,4,480,0,true,false,,oak_log=0/0,,,
+evaluation-jIVfWb,201,16028,pickup,oak_log,0,1,1,478,0,,false,,,self,2,
+evaluation-jIVfWb,201,18061,craft,oak_planks,4,8,8,658,0,true,false,,oak_log=0/0,,,
+evaluation-jIVfWb,201,20776,craft,oak_slab,0,6,6,1062,0,true,false,,oak_planks=5/5,,,open/close
+evaluation-jIVfWb,201,27794,pickup,oak_log,0,1,1,570,0,,false,,,self,1,
+evaluation-jIVfWb,201,29825,craft,oak_planks,5,9,9,750,0,true,false,,oak_log=0/0,,,
+evaluation-jIVfWb,201,33175,craft,barrel,0,1,1,718,0,true,false,1,oak_planks=3/3 oak_slab=4/4,,,open/close
+evaluation-jIVfWb,201,38414,craft,oak_slab,4,10,10,701,0,true,false,1/3,oak_planks=0/0,,,open/close
+evaluation-jIVfWb,201,42639,pickup,oak_log,0,1,1,296,0,,false,,,self,1,
+evaluation-jIVfWb,201,52276,pickup,oak_log,0,1,1,1049,0,,false,,,self,1,
+evaluation-jIVfWb,201,54316,craft,oak_planks,0,4,4,1222,0,true,false,,oak_log=0/0,,,
+evaluation-jIVfWb,201,60274,pickup,oak_log,0,1,1,886,0,,false,,,self,1,
+evaluation-jIVfWb,201,62312,craft,oak_planks,4,8,8,1060,0,true,false,,oak_log=0/0,,,
+evaluation-jIVfWb,201,68666,craft,barrel,0,1,1,743,0,true,false,,oak_planks=2/2 oak_slab=8/8,,,open/close
+evaluation-jIVfWb,201,78642,pickup,oak_log,0,1,1,913,0,,false,,,self,1,
+evaluation-jIVfWb,201,80712,craft,oak_planks,2,6,6,1059,0,true,false,,oak_log=0/0,,,
+evaluation-jIVfWb,201,83961,craft,barrel,0,1,1,1129,0,true,false,,oak_planks=0/0 oak_slab=6/6,,,open/close
+evaluation-ou3vim,201,7481,pickup,oak_log,0,1,1,277,0,,false,,,self,1,
+evaluation-ou3vim,201,9562,craft,oak_planks,0,4,4,409,0,true,false,,oak_log=0/0,,,
+evaluation-ou3vim,201,12004,craft,oak_slab,0,0,6,1088,0,true,true,1/3,oak_planks=1/1,,,open/close
+evaluation-ou3vim,201,18492,pickup,oak_log,0,1,1,230,0,,false,,,self,1,
+evaluation-ou3vim,201,20557,craft,oak_planks,1,5,5,1283,0,true,false,,oak_log=0/0,,,
+evaluation-ou3vim,201,27340,pickup,oak_log,0,1,1,1032,0,,false,,,self,2,
+evaluation-ou3vim,201,29407,craft,oak_planks,5,9,9,1178,0,true,false,,oak_log=0/0,,,
+evaluation-ou3vim,201,32619,craft,barrel,0,0,1,1288,0,false,true,1/4/7/2,oak_planks=3/3 oak_slab=0/4,,,open/close
+evaluation-ou3vim,201,41979,pickup,oak_log,0,1,1,568,0,,false,,,self,1,
+evaluation-ou3vim,201,51660,pickup,oak_log,0,1,1,819,0,,false,,,self,1,
+evaluation-ou3vim,201,53692,craft,oak_planks,3,7,7,1002,0,true,false,,oak_log=0/0,,,
+evaluation-ou3vim,201,56700,craft,barrel,0,0,1,1309,0,false,true,1/4/7/2,oak_planks=1/1 oak_slab=0/2,,,open/close
+evaluation-ou3vim,201,65656,pickup,oak_log,0,1,1,683,0,,false,,,self,1,
+evaluation-ou3vim,201,67686,craft,oak_planks,1,5,5,866,0,true,false,,oak_log=0/0,,,
+evaluation-ou3vim,201,73389,pickup,oak_log,0,1,1,789,0,,false,,,self,1,
+evaluation-ou3vim,201,75429,craft,oak_planks,5,9,9,961,0,true,false,,oak_log=0/0,,,
+evaluation-ou3vim,201,81573,craft,barrel,0,1,1,842,0,true,false,1/4/2,oak_planks=3/3 oak_slab=0/0,,,open/close

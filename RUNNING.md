@@ -1,6 +1,6 @@
 # Running Continual Craft
 
-[Research overview](README.md) · [Study protocol](benchmark/PROTOCOL.md) · [Model internals](cla-craft-model.md)
+[Research overview](README.md) · [Study protocol](benchmark/PROTOCOL.md) · [Model internals](cla-craft-model.md) · [Building experiments](EXPERIMENTS.md)
 
 Use the project root for all commands. The offline tests need Node.js 22.18 or newer with native TypeScript support and npm. Install the pinned dependencies once.
 

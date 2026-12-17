@@ -22,7 +22,7 @@ if (!owner || !/^[A-Za-z0-9_]{3,16}$/.test(owner) || owner.toLowerCase() === bot
   process.exit(1)
 }
 
-const online = benchmark?.policy === 'online' ? openOnlinePolicy(benchmark.online) : undefined
+const online = benchmark?.policy === 'online' ? openOnlinePolicy(benchmark.online, benchmark.experiment?.reserveMaterials) : undefined
 const learnedPlanner = benchmark?.policy === 'learned'
   ? loadRecoveryPlanner(benchmark.checkpointPath ?? defaultRecoveryCheckpoint) : online?.choose
 const bot = mineflayer.createBot({
@@ -44,7 +44,10 @@ const modelPlanner = apiKey && (!benchmark || usesOpenAIPlanner(benchmark.policy
   choose: chooseAction.bind(undefined, apiKey, model),
   help: interpretHelp.bind(undefined, apiKey, model),
 } : undefined
-const gameplay = createGameplay(bot, { verifiedAccess: online?.verifiedAccess, recheckStock: online?.recheckStock })
+const gameplay = createGameplay(bot, {
+  verifiedAccess: online?.verifiedAccess, recheckStock: online?.recheckStock, ...benchmark?.experiment,
+  report: benchmark?.experiment ? detail => sendBenchmarkEvent({ type: 'field_observation', detail }) : undefined,
+})
 if (online && benchmark?.online?.controls) {
   sendBenchmarkEvent({ type: 'evaluation_controls', rules: online.rules,
     verifiedAccess: online.verifiedAccess, recheckStock: online.recheckStock })
@@ -173,6 +176,9 @@ async function runAutoplay(signal: AbortSignal) {
       } else if (learnedPlanner && benchmark) {
         decision = describeDecision(segment, 'project', benchmark.stock, state, actions, recent)
         selectedId = learnedPlanner(decision)
+        if (benchmark.experiment && online) {
+          sendBenchmarkEvent({ type: 'field_choice', selected: selectedId, choices: online.choices(decision) })
+        }
         if (!selectedId && online && online.rules !== 'legacy') {
           throw new Error('Order blocked. No eligible skill or interaction retry remains for ' + decision.objective.item)
         }
@@ -540,6 +546,7 @@ bot.once('spawn', () => {
     lastHealth = bot.health
   })
   bot.on('death', () => {
+    if (benchmark?.experiment?.rememberTables) gameplay.forgetTable()
     sendBenchmarkEvent({ type: 'death' })
     resumeAfterDeath = mode === 'auto' || helpResumesProject
     stopActivity()

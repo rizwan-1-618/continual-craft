@@ -37,6 +37,29 @@ class PlayerGoal extends pathfinding.goals.Goal {
   }
 }
 
+// The dropped entity can be above the ground (and may still be falling).
+// Reach its pickup volume without treating a different floor as arrival.
+export class PickupGoal extends pathfinding.goals.Goal {
+  readonly target: Position
+  readonly radius: number
+
+  constructor(target: Position, precise = false) {
+    super()
+    this.target = target.clone()
+    this.radius = precise ? 0.8 : 1.15
+  }
+
+  heuristic(node: Move) {
+    return Math.max(0, Math.hypot(node.x + 0.5 - this.target.x, node.z + 0.5 - this.target.z) - this.radius)
+  }
+
+  isEnd(node: Cell) {
+    const dy = this.target.y - node.y
+    return dy >= -0.45 && dy <= 1.95 &&
+      Math.hypot(node.x + 0.5 - this.target.x, node.z + 0.5 - this.target.z) <= this.radius
+  }
+}
+
 const cell = ({ x, y, z }: Cell) => `${x},${y},${z}`
 const isSolid = (block: Block | null) => Boolean(block?.shapes.length && block.boundingBox === 'block')
 
@@ -333,6 +356,17 @@ export function createNavigation(bot: Bot) {
     )
   }
 
+  function approachDrop(target: () => Position | undefined, collected: () => boolean, precise: boolean, signal: AbortSignal) {
+    return travel(() => {
+      const position = target()
+      return position && { goal: new PickupGoal(position, precise), target: position }
+    }, () => {
+      if (collected()) return true
+      const position = target()
+      return !position || new PickupGoal(position, precise).isEnd(bot.entity.position.floored())
+    }, signal)
+  }
+
   function approachPlayer(target: () => Position | undefined, range: number, signal: AbortSignal) {
     return travel(() => {
       const position = target()?.clone()
@@ -352,5 +386,5 @@ export function createNavigation(bot: Bot) {
     return Boolean(target && from.distanceTo(target) <= range && visible(from, target))
   }
 
-  return { configure, move, approachPlayer, canMeetPlayer, stop }
+  return { configure, move, approachDrop, approachPlayer, canMeetPlayer, stop }
 }

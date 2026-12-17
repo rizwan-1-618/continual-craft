@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { trainingFeatureNames, trainingFeatures } from './training-features.ts'
 import { failedOrderRetry, orderCandidates, orderProfile } from './order-policy.ts'
+import { protectMaterials, recipeFeatureNames, recipeFeatures, recipePlan } from './recipes.ts'
 import { seededRandom } from './recovery-network.ts'
 import type { DecisionContext, TrainingCandidate, TrainingObservation, TrainingTransition } from './training-data.ts'
 import type { BenchmarkBotConfig, EvaluationControls } from './benchmark-protocol.ts'
@@ -15,6 +16,10 @@ const actionCount = trainingFeatureNames.filter(name => name.startsWith('action_
 const baseSize = trainingFeatureNames.length + directions.length
 const kindsCount = actionCount + directions.length + 1
 const inputSize = 1 + baseSize + 10 * kindsCount + layers * width
+// The last six condition groups have four unused compass-direction
+// coordinates each. Keep the v2 ordering, gates and recurrent cells intact.
+export const recipeSlots = recipeFeatureNames.map((_, i) =>
+  1 + baseSize + (4 + Math.floor(i / directions.length)) * kindsCount + actionCount + i % directions.length)
 const valueSize = 10
 const zeros = (size: number) => Array<number>(size).fill(0)
 const dot = (a: number[], b: number[]) => a.reduce((sum, value, i) => sum + value * b[i], 0)
@@ -30,7 +35,9 @@ function parameters(size: number) {
 type Parameters = ReturnType<typeof parameters>
 type Experience = { x: number[]; target: number[]; preference?: number[] }
 export type OnlineCheckpoint = {
-  version: 'minecraft-online-v2'
+  version: 'minecraft-online-v2' | 'minecraft-online-v3'
+  recipeInputs?: string[]
+  replayRng?: number
   orderProfile?: typeof orderProfile
   features: string[]
   updates: number
@@ -54,15 +61,34 @@ export function newOnlineCheckpoint(seed = 42): OnlineCheckpoint {
     policy: parameters(inputSize), memory: [], rng: seed >>> 0 }
 }
 
+// Explicit migration only. Never reinterpret an already trained coordinate
+// or change the random stream of an archived v2 model.
+export function workshopCheckpoint(base: OnlineCheckpoint, useRecipes = true): OnlineCheckpoint {
+  validate(base)
+  if (base.version !== 'minecraft-online-v2') throw new Error('Expected a v2 starting checkpoint')
+  const vectors = [...base.heads, base.policy].flatMap(p => [p.w, p.mean, p.power])
+  for (const e of base.memory) vectors.push(e.x, ...(e.preference ? [e.preference] : []))
+  if (useRecipes && vectors.some(v => recipeSlots.some(i => v[i] !== 0))) {
+    throw new Error('Cannot replace an occupied recipe input')
+  }
+  return { ...structuredClone(base), version: 'minecraft-online-v3',
+    recipeInputs: useRecipes ? [...recipeFeatureNames] : [], replayRng: (base.rng ^ 0x9e3779b9) >>> 0 }
+}
+
 function validate(value: OnlineCheckpoint) {
   const vector = (v: unknown, n: number) => Array.isArray(v) && v.length === n &&
     v.every(number => Number.isFinite(number) && Math.abs(number) <= 1e6)
   const valid = (p: Parameters, n: number) => p && vector(p.w, n) && vector(p.mean, n) &&
     vector(p.power, n) && p.power.every(v => v >= 0)
-  if (!value || (value.orderProfile !== undefined && value.orderProfile !== orderProfile) ||
-      value.version !== 'minecraft-online-v2' || !Number.isSafeInteger(value.updates) || value.updates < 0 ||
+  const uint32 = (n: unknown) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 0xffffffff
+  const schema = value?.version === 'minecraft-online-v2'
+    ? value.recipeInputs === undefined && value.replayRng === undefined
+    : value?.version === 'minecraft-online-v3' && uint32(value.replayRng) && Array.isArray(value.recipeInputs) &&
+      (value.recipeInputs.length === 0 || JSON.stringify(value.recipeInputs) === JSON.stringify(recipeFeatureNames))
+  if (!schema || (value.orderProfile !== undefined && value.orderProfile !== orderProfile) ||
+      !Number.isSafeInteger(value.updates) || value.updates < 0 ||
       JSON.stringify(value.features) !== JSON.stringify(trainingFeatureNames) ||
-      !Number.isInteger(value.rng) || value.rng < 0 || value.rng > 0xffffffff ||
+      !uint32(value.rng) ||
       !Array.isArray(value.heads) || value.heads.length !== 4 || !value.heads.every(p => valid(p, inputSize)) ||
       !Array.isArray(value.recurrent) || value.recurrent.length !== layers * width ||
       !value.recurrent.every(p => valid(p, 1 + 2 * width)) || !valid(value.value, valueSize) || !valid(value.policy, inputSize) ||
@@ -102,7 +128,7 @@ function adjust(p: Parameters, x: number[], error: number, rate: number) {
   }
 }
 
-function encode(c: DecisionContext, choice: TrainingCandidate, recent: number[]) {
+function encode(c: DecisionContext, choice: TrainingCandidate, recent: number[], plan?: ReturnType<typeof recipePlan>) {
   const base = [...trainingFeatures(c, choice), ...directions.map(id => Number(id === choice.id))]
   const kinds = [...base.slice(0, actionCount), ...base.slice(trainingFeatureNames.length),
     Number(choice.produces === c.objective.item)]
@@ -124,6 +150,10 @@ function encode(c: DecisionContext, choice: TrainingCandidate, recent: number[])
   })
   const x = [1, ...base, ...context,
     ...recent.map((v, i) => v === 0 ? 0 : v * gate[i])]
+  if (plan) {
+    const inputs = recipeFeatures(c, choice, plan)
+    recipeSlots.forEach((slot, i) => { x[slot] = inputs[i] })
+  }
   if (x.length !== inputSize || !x.every(Number.isFinite)) throw new Error('Invalid online learner features')
   return { base, x, gate }
 }
@@ -176,7 +206,10 @@ function recall(memory: Experience[], x: number[]) {
 }
 
 type Layer = { input: number[]; activation: number[]; rate: number }
-type Options = { rules?: EvaluationControls['rules']; learn?: boolean; replay?: boolean; recall?: boolean; guard?: boolean }
+type Options = {
+  rules?: EvaluationControls['rules']; reserveMaterials?: boolean; learn?: boolean
+  replay?: boolean; recall?: boolean; guard?: boolean; recentMemory?: boolean
+}
 export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Options = {}) {
   validate(initial)
   if (options.rules && options.learn !== false) throw new Error('Order rule overrides require frozen evaluation')
@@ -202,13 +235,16 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
     return utility(state.heads.map(p => dot(p.w, x))) + dot(state.policy.w, x)
   }
 
-  function score(c: DecisionContext, candidate: TrainingCandidate) {
-    const { x } = encode(c, candidate, segment === key(c) ? recent : empty)
+  const planFor = (c: DecisionContext) => state.recipeInputs?.length && c.objective.item !== 'free_play'
+    ? recipePlan(c) : undefined
+
+  function score(c: DecisionContext, candidate: TrainingCandidate, plan = planFor(c)) {
+    const { x } = encode(c, candidate, segment === key(c) ? recent : empty, plan)
     const memory = options.recall === false ? 0 : recall(state.memory, x)
     return weightScore(x) + 0.3 * memory
   }
 
-  function eligible(c: DecisionContext) {
+  function allowed(c: DecisionContext) {
     if (options.guard === false) return c.candidates
     if (rules !== 'legacy' && c.objective.item !== 'free_play') {
       const counts = segment === key(c) ? failures : new Map<string, number>()
@@ -220,26 +256,36 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
     return choices.length ? choices : c.candidates
   }
 
+  function eligible(c: DecisionContext) {
+    const choices = allowed(c)
+    return options.reserveMaterials ? protectMaterials(c, choices) : choices
+  }
+
   function choose(c: DecisionContext) {
     let best: { id: string; value: number } | undefined
+    const plan = planFor(c)
     for (const candidate of eligible(c)) {
-      const value = score(c, candidate)
+      const value = score(c, candidate, plan)
       if (!best || value > best.value) best = { id: candidate.id, value }
     }
     return best?.id
   }
 
-  function draw(limit: number) {
-    state.rng = (Math.imul(state.rng, 1664525) + 1013904223) >>> 0
-    return Math.floor(state.rng / 2 ** 32 * limit)
+  function draw(limit: number, replay = false) {
+    // v2 shared these draws. In v3 rehearsal cannot shift admission draws.
+    const stream = replay && state.version === 'minecraft-online-v3' ? 'replayRng' : 'rng'
+    const next = (Math.imul(state[stream]!, 1664525) + 1013904223) >>> 0
+    state[stream] = next
+    return Math.floor(next / 2 ** 32 * limit)
   }
 
   function trainRanking(row: TrainingTransition, example: Experience) {
+    const plan = planFor(row)
     let top = -Infinity
     let difference: number[] | undefined
     for (const other of row.candidates) {
       if (other.id === row.selected || (other.failedRecently && options.guard !== false)) continue
-      const alternative = encode(row, other, recent).x
+      const alternative = encode(row, other, recent, plan).x
       const value = weightScore(alternative)
       if (value > top && alternative.some((v, i) => v !== example.x[i])) {
         top = value
@@ -318,7 +364,7 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
       if (row.outcome === 'failed') failures.set(row.selected, (failures.get(row.selected) ?? 0) + 1)
       else failures.delete(row.selected)
     }
-    const { base, x, gate } = encode(row, candidate, recent)
+    const { base, x, gate } = encode(row, candidate, recent, planFor(row))
     const before = goalFeatures(row, row.before)
     const after = goalFeatures(row, row.after)
     const forecast = after.complete ? 1 : 0.95 * bound(dot(state.value.w, after.x), 0, 1)
@@ -347,14 +393,21 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
       }
       if (options.replay !== false && state.memory.length) {
         for (let i = 0; i < 3; i++) {
-          const old = state.memory[draw(state.memory.length)]
+          const old = state.memory[draw(state.memory.length, true)]
           state.heads.forEach((p, j) => adjust(p, old.x, old.target[j] - dot(p.w, old.x), 0.22))
           if (old.preference) imitate(old.preference, 0.22)
         }
       }
       state.updates++
-      const slot = state.memory.length < memorySize ? state.memory.length : draw(state.updates)
-      if (slot < memorySize) state.memory[slot] = example
+      if (options.recentMemory && source === 'self') {
+        // Use the first eight slots as a FIFO once full. Newest first also
+        // breaks equal-distance recall ties in favor of the latest feedback.
+        state.memory.unshift(example)
+        if (state.memory.length > memorySize) state.memory.splice(8, 1)
+      } else {
+        const slot = state.memory.length < memorySize ? state.memory.length : draw(state.updates)
+        if (slot < memorySize) state.memory[slot] = example
+      }
     }
     trace = row.outcome === 'failed' ? [] : [x, ...trace.slice(0, 1)]
     advance(base, target, surprise)
@@ -363,7 +416,7 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
   // Read-only decomposition for replaying benchmark traces. The live bot
   // continues to call choose/observe and never receives a scoring label.
   function explain(c: DecisionContext, candidate: TrainingCandidate) {
-    const { x } = encode(c, candidate, segment === key(c) ? recent : empty)
+    const { x } = encode(c, candidate, segment === key(c) ? recent : empty, planFor(c))
     const heads = state.heads.map(p => dot(p.w, x))
     const preference = dot(state.policy.w, x)
     const recallBonus = options.recall === false ? 0 : 0.3 * recall(state.memory, x)
@@ -380,7 +433,7 @@ export function observedTargets(row: TrainingTransition) {
   return targets(row, 0).slice(0, 3)
 }
 
-export function openOnlinePolicy(config: BenchmarkBotConfig['online']) {
+export function openOnlinePolicy(config: BenchmarkBotConfig['online'], reserveMaterials = false) {
   if (!config) throw new Error('Missing online policy configuration')
   const { path, split } = config
   const checkpoint = readOnlineCheckpoint(path)
@@ -389,14 +442,43 @@ export function openOnlinePolicy(config: BenchmarkBotConfig['online']) {
   if (controls && (split !== 'evaluation' || typeof controls.verifiedAccess !== 'boolean' ||
     !['legacy', 'retry', 'full'].includes(controls.rules))) throw new Error('Invalid frozen evaluation controls')
   const rules = controls?.rules ?? (profile ? 'full' : 'legacy')
-  const learner = createOnlineLearner(checkpoint, { learn: split === 'development', rules: controls?.rules })
+  const learner = createOnlineLearner(checkpoint, { learn: split === 'development', rules: controls?.rules, reserveMaterials })
   return {
     rules, verifiedAccess: controls?.verifiedAccess ?? profile,
     // Every experimental arm uses the same deposit recheck, independent of the movement goal.
     recheckStock: controls ? true : profile,
     choose: learner.choose,
+    choices(context: DecisionContext) {
+      const eligible = new Set(learner.eligible(context).map(x => x.id))
+      return context.candidates.map(x => {
+        const { total, recallBonus } = learner.explain(context, x)
+        return { id: x.id, eligible: eligible.has(x.id), score: total, recall: recallBonus }
+      })
+    },
     observe(row: TrainingTransition) {
       if (learner.observe(row)) saveOnlineCheckpoint(path, learner.snapshot())
     },
   }
+}
+
+// Optional starting point for unrelated geography. Preserve each group's
+// mean exploration score. Never touch the six direction-masked groups,
+// some of which carry recipe values in v3. Episodes and history gates can
+// still differentiate directions, as can subsequent feedback.
+export function neutralCompass(initial: OnlineCheckpoint): OnlineCheckpoint {
+  validate(initial)
+  const copy = structuredClone(initial)
+  const offsets = [1 + trainingFeatureNames.length,
+    ...Array.from({ length: 4 }, (_, i) => 1 + baseSize + i * kindsCount + actionCount)]
+  for (const block of [...copy.heads, copy.policy]) {
+    for (const vector of [block.w, block.mean, block.power]) {
+      for (const offset of offsets) {
+        const end = offset + directions.length
+        const mean = vector.slice(offset, end).reduce((sum, n) => sum + n, 0) / directions.length
+        vector.fill(mean, offset, end)
+      }
+    }
+  }
+  validate(copy)
+  return copy
 }

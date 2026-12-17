@@ -1,3 +1,5 @@
+import type { FieldEvent, FieldOptions } from './gameplay.ts'
+import type { Product } from './recipes.ts'
 import type { TrainingTransition } from './training-data.ts'
 
 export const benchmarkPolicies = ['replan', 'checkpoint', 'checkpoint_memory', 'rule_based', 'learned', 'online'] as const
@@ -7,7 +9,10 @@ export const benchmarkHelp = { message: 'bring me one oak log', kind: 'deliver',
 
 export type EvaluationControls = { rules: 'legacy' | 'retry' | 'full'; verifiedAccess: boolean }
 
+export type FieldExperiment = FieldOptions & { product?: Product; reserveMaterials?: boolean }
+
 export type BenchmarkBotConfig = {
+  experiment?: FieldExperiment
   agentName?: string
   port: number
   policy: BenchmarkPolicy
@@ -26,6 +31,8 @@ export function usesOpenAIPlanner(policy: BenchmarkPolicy) {
 }
 
 export type BenchmarkEvent =
+  | { type: 'field_observation'; detail: FieldEvent }
+  | { type: 'field_choice'; selected?: string; choices: { id: string; eligible: boolean; score: number; recall: number }[] }
   | { type: 'evaluation_controls'; rules: EvaluationControls['rules']; verifiedAccess: boolean; recheckStock: boolean }
   | { type: 'ready' | 'model_call' | 'first_deposit' | 'help_accepted' | 'help_finished' | 'death' | 'quiescent' }
   | { type: 'action'; phase: 'project' | 'help'; id: string; result: string; success: boolean; produced?: number }

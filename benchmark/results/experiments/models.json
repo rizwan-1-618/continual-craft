@@ -1,0 +1,40 @@
+{
+  "general": {
+    "source": "84057c93a4a6f951e16899b8eb8dd28b65223d822c729f4768e49ad850aa74d6",
+    "stream": "d8bdf39cfac29149311cfbbc605a26ddc8c67f7af58526c227e0b8495f85e2ce",
+    "training": "cba2bfca7ad3fd5837278c072a9a14dee7714d9da1e3b3b33ec45103f94fb178",
+    "validation": "50e09161607771331f3715c1ee8be67b4a1025d69c6b4fd0910efed15537149e",
+    "test": {
+      "sticks": "f987fe034bfee773040ac6b4d726ca182a24fc794b4d589a249361d427f805ec",
+      "slabs": "3c3bd3c5bfeb5d4feba8d04a271a744e42ca7e37dc449fdc8aa2d93b644f0dba",
+      "transfer": "54cf3cda5771d6987290bbdc8c73f14b59ee895174101d8685b13d51e9046754",
+      "negative": "ce7b97d32aa5b479a850e5cfa8ef087f3ef551b94af3a146183ec4c54f764c88",
+      "primary": "3883c67dedd0c1a0a0b58ed490511f8a6a0c4543ebffea66e53bed199f186e21",
+      "stress": "4408ec479e24f3dfd7f892de2826cec24b8cb8adb0abe4eec8c2074ea45e48b6",
+      "interrupted": "0117fc2fcefdc0112c968a172b4beec796f7e62094070983e23535e995b99af6",
+      "reserve": "aa01a864d0058b37a8ee6fd8800e9e74dd6e8a35c9574a8499a027d48d2aa83c"
+    },
+    "selected": "sticks-recipes-noReplay",
+    "candidate": "99c7c300a0e662f254254905f88f04b42a799dccffbd3315b2dd617cf5eb52cd",
+    "transitions": 3106
+  },
+  "fresh": {
+    "source": "c9916cf936328ee26b641bc81af2e28fae1f33a62cfe5190987ec8447252c929",
+    "stream": "d8bdf39cfac29149311cfbbc605a26ddc8c67f7af58526c227e0b8495f85e2ce",
+    "training": "cba2bfca7ad3fd5837278c072a9a14dee7714d9da1e3b3b33ec45103f94fb178",
+    "validation": "50e09161607771331f3715c1ee8be67b4a1025d69c6b4fd0910efed15537149e",
+    "test": {
+      "sticks": "f987fe034bfee773040ac6b4d726ca182a24fc794b4d589a249361d427f805ec",
+      "slabs": "3c3bd3c5bfeb5d4feba8d04a271a744e42ca7e37dc449fdc8aa2d93b644f0dba",
+      "transfer": "54cf3cda5771d6987290bbdc8c73f14b59ee895174101d8685b13d51e9046754",
+      "negative": "ce7b97d32aa5b479a850e5cfa8ef087f3ef551b94af3a146183ec4c54f764c88",
+      "primary": "3883c67dedd0c1a0a0b58ed490511f8a6a0c4543ebffea66e53bed199f186e21",
+      "stress": "4408ec479e24f3dfd7f892de2826cec24b8cb8adb0abe4eec8c2074ea45e48b6",
+      "interrupted": "0117fc2fcefdc0112c968a172b4beec796f7e62094070983e23535e995b99af6",
+      "reserve": "aa01a864d0058b37a8ee6fd8800e9e74dd6e8a35c9574a8499a027d48d2aa83c"
+    },
+    "selected": "sticks-recipes-replay",
+    "candidate": "535fe49737b97057fd2aecf631099e0f793ebc9d0376d9fa2150e1f831059590",
+    "transitions": 3106
+  }
+}
