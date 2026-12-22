@@ -1,5 +1,7 @@
 # Continual Craft experiments
 
+**22 December 2026 · [V5.2 route learning and retention](V52.md).** Trained a shared sequence scorer on 48,000 synthetic histories, tested two groups of eight world seeds, and compared replay strategies. Shared estimates of noise and route changes helped clean switches and stable sites. The two exact validation losses after adaptation involved alternative exploration headings. [Reports](benchmark/results/v52) · [Offline commands](RUNNING.md#v52-offline-experiments)
+
 **18 December 2026 · [Worker restart, action masking and route memory](V51-RELIABILITY.md).** Corrected the live head selection and eliminated 67 forced preference updates from the 460-transition replay. Both retention scores were 3,915/3,951. An experimental cutoff after one failure helped clean reversals but reduced delayed recall under noise. The default stays unchanged.
 
 The [delivery investigation](V51-SURVIVAL.md#delivery-repair-protocol) traces the missed axe receipt to a physical handoff problem. It covers the one-tick wait before throwing, the landing delay, the stationary pickup check and the subsequent close-range adjustment. It keeps full-order and direct-delivery results separate.

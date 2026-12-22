@@ -815,3 +815,9 @@ The additional network uses SGD at 0.0004 with global gradient norm clipped at o
 ### Legal actions and online learning
 
 For new V5 and V5.1 sessions, the TypeScript controller supplies the allowed action IDs before it applies outcome feedback. The Python worker restricts route reranking to those headings. It keeps the original feature vectors, selects legal rows and remaps the chosen index when it creates preference examples. Both menu networks train on those alternatives. With only one choice, the model still records action outcomes, including site evidence, and skips the preference comparison. [Tests and limitations](V51-RELIABILITY.md) include the restart check and the experimental site-specific memory cutoff.
+
+## V5.2 route sequence experiment
+
+The [new scorer](agent/route_sequence.py) uses the existing 64-visit memory. It encodes up to 12 prior observations for the current site, goal and legal exits. A shared 32-unit GRU reads those observations from each candidate's perspective. Its 4,481 additional parameters bring the stored model to 320,782, including the bypassed V5.1 route layer. Only the attempted exit receives online route feedback. When pickup follows a successful walk, the [policy](agent/sequence_policy.py) associates that feedback with the legal exits at departure. The inherited controller preserves the best exploration score relative to other skills.
+
+The optional [Bayesian filter](agent/belief.py) estimates productive directions under six combinations of noise and change rates. It can pool the likelihood of those rates within a world and dimension while keeping the direction estimates specific to each site and goal. The saved candidate leaves this option off. The [offline study](V52.md#verified-results) reports the filter alone, the hybrid and the original controllers separately.

@@ -1,0 +1,94 @@
+{
+  "probes": "e36dfd26a32aa5fb72aeae1081c79fb30e96f7a3790783349d392e9d107fb576",
+  "feedbackExamples": 332,
+  "results": {
+    "initial": {
+      "validation": {
+        "exact": 3917,
+        "equivalent": 3935,
+        "decisions": 3951,
+        "loss": 0.04894240200519562
+      },
+      "transfer": {
+        "exact": 5599,
+        "equivalent": 5681,
+        "decisions": 5994,
+        "loss": 0.44725659489631653
+      },
+      "feedbackLoss": 1.595392107963562
+    },
+    "denseOnly": {
+      "validation": {
+        "exact": 3915,
+        "equivalent": 3935,
+        "decisions": 3951,
+        "loss": 0.04897861182689667
+      },
+      "transfer": {
+        "exact": 5582,
+        "equivalent": 5682,
+        "decisions": 5994,
+        "loss": 0.44914013147354126
+      }
+    },
+    "temporalOnly": {
+      "validation": {
+        "exact": 3917,
+        "equivalent": 3935,
+        "decisions": 3951,
+        "loss": 0.04894311726093292
+      },
+      "transfer": {
+        "exact": 5597,
+        "equivalent": 5681,
+        "decisions": 5994,
+        "loss": 0.4476297199726105
+      }
+    },
+    "normal": {
+      "validation": {
+        "exact": 3915,
+        "equivalent": 3935,
+        "decisions": 3951,
+        "loss": 0.048980168998241425
+      },
+      "transfer": {
+        "exact": 5583,
+        "equivalent": 5683,
+        "decisions": 5994,
+        "loss": 0.44952383637428284
+      },
+      "feedbackLoss": 1.5756295919418335
+    },
+    "slow": {
+      "validation": {
+        "exact": 3917,
+        "equivalent": 3935,
+        "decisions": 3951,
+        "loss": 0.048945557326078415
+      },
+      "transfer": {
+        "exact": 5597,
+        "equivalent": 5681,
+        "decisions": 5994,
+        "loss": 0.447813481092453
+      },
+      "feedbackLoss": 1.592315673828125
+    },
+    "paired": {
+      "validation": {
+        "exact": 3919,
+        "equivalent": 3935,
+        "decisions": 3951,
+        "loss": 0.04893435537815094
+      },
+      "transfer": {
+        "exact": 5596,
+        "equivalent": 5679,
+        "decisions": 5994,
+        "loss": 0.4525255560874939
+      },
+      "feedbackLoss": 1.5859653949737549
+    }
+  }
+}

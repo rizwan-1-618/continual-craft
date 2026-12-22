@@ -17,6 +17,10 @@ def load(req):
         if doc['features'] != req['features']:
             raise ValueError('Feature mismatch')
         from temporal import FORMAT
+        from route_sequence import FORMAT as SEQUENCE
+        if doc['format'] == SEQUENCE:
+            from sequence_policy import SequencePolicy
+            return SequencePolicy(state, doc, protection=req.get('protection', True), **flags)
         if doc['format'] == FORMAT:
             from continual import Continual
             return Continual(state, doc, protection=req.get('protection', True), **flags)

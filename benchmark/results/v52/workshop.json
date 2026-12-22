@@ -1,0 +1,22 @@
+{
+  "orders": 1600,
+  "wins": 1598,
+  "steps": 37895,
+  "failed": [
+    {
+      "suite": "production",
+      "seed": 72671,
+      "task": "bookshelf",
+      "success": false,
+      "steps": 150
+    },
+    {
+      "suite": "production",
+      "seed": 72650,
+      "task": "bookshelf",
+      "success": false,
+      "steps": 150
+    }
+  ],
+  "sha256": "753f96bc6dc99a2f002be23acb9ab61b79fbb916e15dbca1c2b4d7de2f8cd833"
+}

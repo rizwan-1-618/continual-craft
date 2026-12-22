@@ -362,3 +362,26 @@ npm run test:continual -- "$base" "$v5" "$v51"
 ```
 
 The second command runs Python unit tests, worker restart and replay checks, V3/V4 parity, and two V5.1 comparisons. Each run creates a fresh `.benchmark/continual-*` directory. Compare `mask-retention.json` and `route-recheck.json` with [the reference study](V51-RELIABILITY.md). The runner uses `.venv/bin/python` unless `CRAFT_PYTHON` is set. It starts no server and writes no learned weights into the input folders.
+
+## V5.2 offline experiments
+
+Run from the repository root with the V5.1 training artifacts and Python environment in place. The paths below use the local study folders. The recorded candidate lives in `.learning/experiments/v52-c3FcZt/candidate.json`. This sequence creates a fresh output directory and leaves that candidate intact.
+
+```sh
+set -e
+base=.learning/experiments/generalist-ISiJ0r
+v5=.learning/experiments/v5-Iv1W4S
+v51=.learning/experiments/v51-JqjyuW
+out=$(mktemp -d .learning/experiments/v52-XXXXXX)
+py=.venv/bin/python
+"$py" -B agent/train_sequence.py "$v51/candidate.json" "$out"
+node training/v5-check.ts "$out" --candidate
+node training/v5-workshop.ts "$base" "$out" --full candidate
+"$py" -B agent/sequence_eval.py "$base/v3-search.json" "$v51/candidate.json" "$v51/four.json" "$out"
+"$py" -B agent/sequence_eval.py "$base/v3-search.json" "$v51/candidate.json" "$v51/four.json" "$out" --belief
+"$py" -B agent/check_rehearsal.py "$base/v3-search.json" "$v5" "$v51" "$out"
+node training/v52-search.ts > "$out/search-probes.jsonl"
+"$py" -B agent/interference.py "$base/v3-search.json" "$v5" "$v51" "$out"
+```
+
+The first route run saves `routes.json`. The `--belief` run creates separate in-memory configurations and saves `belief.json`. It leaves `candidate.json` unchanged. The component diagnostic uses `boundary.json` from the rehearsal run. See [V5.2 results and limitations](V52.md). All commands above run offline.

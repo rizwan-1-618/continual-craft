@@ -1,5 +1,9 @@
 # CLA-Craft | Next steps
 
+## After V5.2
+
+The [offline study](V52.md#verified-results) found that the pooled filter alone matched the hybrid overall. Keep the simpler filter as a control. On new seeds, test sites that change reliability independently, several usable exits and delayed pickups. Score resource gains and completed orders before judging whether the two alternative search headings matter. Keep V5.1 and the default intact.
+
 ## After V5.1
 
 The [offline extension](V51.md) improved route recall but relied too long on obsolete evidence after a reversal. A [new test with the last-outcome control](V51-RELIABILITY.md) found that one failure was enough to improve clean reversals but hurt noisy recall. Next distinguish confirmed obstructions from failed collection and retest both feedback conditions on new layouts. Use a fresh inventory split to verify the stopping adjustment. Keep the current default. The [paired Survival study](V51-SURVIVAL.md) found a missing receipt and no action differences on replay. The [delivery repair](V51-SURVIVAL.md#paired-delivery-results) reduced pickup timeouts in a paired repeat. Both versions finished all four orders. Next evaluate the final short-range aim on fresh courses, elevation changes and moving recipients with the same server-side inventory check. Compare moving-target tracking separately so changes to requester behavior cannot mask a bad throw. Record sender and recipient positions, stack trajectory and both inventories.

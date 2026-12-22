@@ -1,5 +1,7 @@
 # CLA-Craft | Current model state
 
+**22 December 2026 · [V5.2 offline study](V52.md#verified-results).** The 320,782-parameter experimental checkpoint matched the V5.1 workshop result of 1,598/1,600. Its sequence scorer alone trailed V5.1 in both synthetic route comparisons. Pooling estimates of feedback reliability reached 4,077/5,760 with or without the neural scorer, against 3,987 for V5.1. Three conditions regressed. Pooling is off in the saved candidate. The default is unchanged.
+
 **18 December 2026 · [Model reliability checks](V51-RELIABILITY.md).** Fresh V5 and V5.1 sessions pair the live base and head, check both fingerprints after saves, and exclude unavailable alternatives from new preference examples. Retention accuracy tied the original. The experimental visit cutoff remains disabled. No model was promoted.
 
 **18 December 2026 · Delivery repaired.** The shared TypeScript sender now waits for aim to update before throwing and gives the item time to land. With V5.1 held fixed, original and revised senders each finished 4/4 orders. Pickup timeouts fell from two to zero. Direct throws to a stationary recipient improved from 3/12 to 10/12 in the first test and from 2/12 to 12/12 after a close-range adjustment in the reversed repeat. This measures pickup on level ground. The final short-range adjustment has only been tested in isolation. [Evidence and limitations](V51-SURVIVAL.md#paired-delivery-results)

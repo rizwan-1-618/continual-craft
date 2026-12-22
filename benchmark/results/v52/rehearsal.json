@@ -1,0 +1,345 @@
+{
+  "inputs": {
+    "v3-search.json": "3783772bdc7752de02a555a1f0bc774088df76b1e11ff2b6a8c07818429e0def",
+    "stream.jsonl": "525c36fb97ead26fec618be5213933d2d259acd2e2d4bfd85f2be2681b985c97",
+    "validation.jsonl": "443f07416814f201c3b88a787eef9b9877b25a3748f10e20c5fbc07e8021a1f6",
+    "train-events.jsonl": "b9ae3a1071f7ca6bf561cbc10873828a1efb5075ba846ff5629c3866344fff34",
+    "validation-events.jsonl": "04a5b0ed9bc1fecc8d52386aadd47582a25c00043096166fd704133953c75a44",
+    "candidate.json": "813ec5747ef47209f58be9a07614207171da2a80145c10a3d9ea82ccb63feba1",
+    "boundary.json": "bcfaca84aeea963fd093ad5e911ed26a363a4702f7593d42f57b448302cdb2a6",
+    "uniform.json": "9edff4949ba8c6e655d351d9172cab2a31b163902b84dc35a3da112b1c5b9748"
+  },
+  "decisions": 3951,
+  "results": {
+    "none": {
+      "original": {
+        "initial": 3917,
+        "startLoss": 0.04894240200519562,
+        "trajectory": [
+          {
+            "episodes": 6,
+            "hits": 3917,
+            "loss": 0.04895124211907387,
+            "lost": 0,
+            "gained": 0
+          },
+          {
+            "episodes": 12,
+            "hits": 3915,
+            "loss": 0.048962634056806564,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 18,
+            "hits": 3915,
+            "loss": 0.04896817356348038,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 24,
+            "hits": 3915,
+            "loss": 0.048980168998241425,
+            "lost": 2,
+            "gained": 0
+          }
+        ],
+        "coreUpdates": 460,
+        "preferenceUpdates": 332
+      },
+      "reverse": {
+        "initial": 3917,
+        "startLoss": 0.04894240200519562,
+        "trajectory": [
+          {
+            "episodes": 6,
+            "hits": 3917,
+            "loss": 0.04894758015871048,
+            "lost": 0,
+            "gained": 0
+          },
+          {
+            "episodes": 12,
+            "hits": 3915,
+            "loss": 0.04894838482141495,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 18,
+            "hits": 3915,
+            "loss": 0.048954736441373825,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 24,
+            "hits": 3915,
+            "loss": 0.04896888509392738,
+            "lost": 2,
+            "gained": 0
+          }
+        ],
+        "coreUpdates": 460,
+        "preferenceUpdates": 332
+      },
+      "shuffle": {
+        "initial": 3917,
+        "startLoss": 0.04894240200519562,
+        "trajectory": [
+          {
+            "episodes": 6,
+            "hits": 3917,
+            "loss": 0.048941805958747864,
+            "lost": 0,
+            "gained": 0
+          },
+          {
+            "episodes": 12,
+            "hits": 3915,
+            "loss": 0.04894978553056717,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 18,
+            "hits": 3915,
+            "loss": 0.04895348846912384,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 24,
+            "hits": 3915,
+            "loss": 0.04896002262830734,
+            "lost": 2,
+            "gained": 0
+          }
+        ],
+        "coreUpdates": 460,
+        "preferenceUpdates": 332
+      }
+    },
+    "uniform": {
+      "original": {
+        "initial": 3917,
+        "startLoss": 0.04894240200519562,
+        "trajectory": [
+          {
+            "episodes": 6,
+            "hits": 3917,
+            "loss": 0.04895123466849327,
+            "lost": 0,
+            "gained": 0
+          },
+          {
+            "episodes": 12,
+            "hits": 3915,
+            "loss": 0.04896260425448418,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 18,
+            "hits": 3915,
+            "loss": 0.048968132585287094,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 24,
+            "hits": 3915,
+            "loss": 0.04898010939359665,
+            "lost": 2,
+            "gained": 0
+          }
+        ],
+        "coreUpdates": 460,
+        "preferenceUpdates": 332
+      },
+      "reverse": {
+        "initial": 3917,
+        "startLoss": 0.04894240200519562,
+        "trajectory": [
+          {
+            "episodes": 6,
+            "hits": 3917,
+            "loss": 0.04894755780696869,
+            "lost": 0,
+            "gained": 0
+          },
+          {
+            "episodes": 12,
+            "hits": 3915,
+            "loss": 0.04894832894206047,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 18,
+            "hits": 3915,
+            "loss": 0.04895467683672905,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 24,
+            "hits": 3915,
+            "loss": 0.04896881803870201,
+            "lost": 2,
+            "gained": 0
+          }
+        ],
+        "coreUpdates": 460,
+        "preferenceUpdates": 332
+      },
+      "shuffle": {
+        "initial": 3917,
+        "startLoss": 0.04894240200519562,
+        "trajectory": [
+          {
+            "episodes": 6,
+            "hits": 3917,
+            "loss": 0.04894179105758667,
+            "lost": 0,
+            "gained": 0
+          },
+          {
+            "episodes": 12,
+            "hits": 3915,
+            "loss": 0.04894975200295448,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 18,
+            "hits": 3915,
+            "loss": 0.048953454941511154,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 24,
+            "hits": 3915,
+            "loss": 0.048959966748952866,
+            "lost": 2,
+            "gained": 0
+          }
+        ],
+        "coreUpdates": 460,
+        "preferenceUpdates": 332
+      }
+    },
+    "boundary": {
+      "original": {
+        "initial": 3917,
+        "startLoss": 0.04894240200519562,
+        "trajectory": [
+          {
+            "episodes": 6,
+            "hits": 3917,
+            "loss": 0.0489514023065567,
+            "lost": 0,
+            "gained": 0
+          },
+          {
+            "episodes": 12,
+            "hits": 3915,
+            "loss": 0.04896290600299835,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 18,
+            "hits": 3915,
+            "loss": 0.04896855354309082,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 24,
+            "hits": 3915,
+            "loss": 0.04898056760430336,
+            "lost": 2,
+            "gained": 0
+          }
+        ],
+        "coreUpdates": 460,
+        "preferenceUpdates": 332
+      },
+      "reverse": {
+        "initial": 3917,
+        "startLoss": 0.04894240200519562,
+        "trajectory": [
+          {
+            "episodes": 6,
+            "hits": 3917,
+            "loss": 0.04894781857728958,
+            "lost": 0,
+            "gained": 0
+          },
+          {
+            "episodes": 12,
+            "hits": 3915,
+            "loss": 0.048948805779218674,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 18,
+            "hits": 3915,
+            "loss": 0.04895518720149994,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 24,
+            "hits": 3915,
+            "loss": 0.0489693358540535,
+            "lost": 2,
+            "gained": 0
+          }
+        ],
+        "coreUpdates": 460,
+        "preferenceUpdates": 332
+      },
+      "shuffle": {
+        "initial": 3917,
+        "startLoss": 0.04894240200519562,
+        "trajectory": [
+          {
+            "episodes": 6,
+            "hits": 3917,
+            "loss": 0.04894198477268219,
+            "lost": 0,
+            "gained": 0
+          },
+          {
+            "episodes": 12,
+            "hits": 3915,
+            "loss": 0.04895005747675896,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 18,
+            "hits": 3915,
+            "loss": 0.048953812569379807,
+            "lost": 2,
+            "gained": 0
+          },
+          {
+            "episodes": 24,
+            "hits": 3915,
+            "loss": 0.04896033927798271,
+            "lost": 2,
+            "gained": 0
+          }
+        ],
+        "coreUpdates": 460,
+        "preferenceUpdates": 332
+      }
+    }
+  }
+}

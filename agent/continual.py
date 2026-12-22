@@ -75,11 +75,10 @@ class Continual(Adaptive):
             return rows
         item = c['objective']['item']
         visits = self.route_visits(self.doc['visits'], c['site'], item)
-        inputs = route_input(visits, c['site'], item, [r['id'] for r in exits])
-        if inputs is not None:
+        evidence = self.route_evidence(visits, c['site'], item, [r['id'] for r in exits])
+        if evidence is not None:
             # Re-rank exits without increasing the best exploration score
             # relative to available crafting or resource actions.
-            evidence = self.core.route(inputs).tolist()
             scores = [self.prior_scale * r['score'] + 2 * v for r, v in zip(exits, evidence)]
             shift = max(r['score'] for r in exits) - max(scores)
             for r, s in zip(exits, scores):
@@ -87,15 +86,23 @@ class Continual(Adaptive):
                 r['score'] = s + shift
         return rows
 
+    def route_evidence(self, visits, site, item, ids):
+        inputs = route_input(visits, site, item, ids)
+        return self.core.route(inputs).tolist() if inputs is not None else None
+
     def remember(self, c, acquired):
         previous = self.doc['visits']
         latest = previous[0] if previous else None
         prior = previous.copy()
+        origin = self.pending
         super().remember(c, acquired)
         if not previous or previous[0] is latest:
             return
         visit = previous[0]
         prior = self.route_visits(prior, visit['site'], visit['item'])
+        self.learn_visit(prior, visit, c, origin)
+
+    def learn_visit(self, prior, visit, c, origin):
         x = route_input(prior, visit['site'], visit['item'], DIRECTIONS)
         if x is None:
             return
@@ -109,6 +116,9 @@ class Continual(Adaptive):
         loss.backward()
         torch.nn.utils.clip_grad_norm_(self.core.parameters(), 1., error_if_nonfinite=True)
         self.core_opt.step()
+
+    def temporal_loss(self, loss):
+        return loss
 
     def observe(self, c, source='self'):
         prior = self.doc['updates']
@@ -131,7 +141,7 @@ class Continual(Adaptive):
                     base = self.net(x[legal]).flatten()
                 scores = base + residual[0, legal]
                 loss = loss + self.preference_loss(scores, row)
-            self.update(loss)
+            self.update(self.temporal_loss(loss))
             self.doc['coreUpdates'] += 1
         self.history.append(c['menu'][i] + feedback + [1])
         del self.history[:-WINDOW]
