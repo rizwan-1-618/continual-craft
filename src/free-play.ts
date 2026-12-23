@@ -21,6 +21,8 @@ const log = (event: object) => appendFileSync(join(directory, 'activity.jsonl'),
   JSON.stringify({ time: new Date().toISOString(), ...event }) + '\n')
 const game = createGameplay(bot, settings.projects ? {
   confirmLateCraft: settings.python, building: true, production: settings.production, rememberTables: true, trackDrops: true, verifiedAccess: true, recheckStock: true,
+  // The grid and reachability fixes are on for sessions launched after 23 December 2026.
+  ...(settings.fieldFixes ? { verifyGrid: true, gridWaitMs: 150, confirmCells: true, confirmLateCraft: true, rememberUnreachable: true } : {}),
   report: detail => log({ event: 'field_observation', detail }),
 } : {})
 const projects = settings.projects ? createProjects(log) : undefined

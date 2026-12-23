@@ -16,16 +16,20 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const [option, base, old, next] = process.argv.slice(2)
 const followup = option === '--v51-handoff'
 const fix = option === '--v51-fix'
-const temporal = option === '--v51' || followup || fix
-if (option && (!temporal || !base || !old || !next)) throw Error('Expected --v51 BASE V5_HEAD V51_HEAD')
-const heads = temporal ? { V5: resolve(old), V51: resolve(next) } : undefined
-const headHashes = heads && { V5: hash(heads.V5), V51: hash(heads.V51) }
+const axeRepeat = option === '--v52-axe'
+const sequence = option === '--v52' || axeRepeat
+const prior = sequence ? 'V51' : 'V5'
+const candidate = sequence ? 'V52' : 'V51'
+const temporal = sequence || option === '--v51' || followup || fix
+if (option && (!temporal || !base || !old || !next)) throw Error('Expected --v51 BASE V5_HEAD V51_HEAD or --v52 BASE V51_HEAD V52_HEAD')
+const heads = temporal ? { [prior]: resolve(old), [candidate]: resolve(next) } : undefined
+const headHashes = heads && { [prior]: hash(heads[prior]), [candidate]: hash(heads[candidate]) }
 const port = 25570
 const source = join(root, 'test-server')
 const output = join(root, '.benchmark')
 mkdirSync(output, { recursive: true })
 const folder = mkdtempSync(join(output, 'spectator-'))
-const models: Record<string, string> = temporal ? { V5: resolve(base), V51: resolve(base) } : {
+const models: Record<string, string> = temporal ? { [prior]: resolve(base), [candidate]: resolve(base) } : {
   T0: join(root, '.learning/online-model.json'),
   General: join(root, '.learning/general-model.json'),
   Controller: join(folder, 'controller.json'),
@@ -44,14 +48,17 @@ const pairs: Omit<Case, 'arm'>[] = [
   { seed: 307, task: 'wooden_tools', scenario: 'stock_advanced', product: 'fence_gate' },
   { seed: 308, task: 'wooden_tools', scenario: 'table_moved' },
 ]
-const plan: Case[] = fix ? pairs.flatMap((trial, i) =>
+const schedule: Case[] = fix ? pairs.flatMap((trial, i) =>
   [i % 2 === 0, i % 2 !== 0].map(preciseHandoff => ({ ...trial, arm: 'V51', preciseHandoff })))
   : temporal ? (followup ? pairs.slice(-1) : pairs).flatMap((trial, i) =>
-  (i % 2 ? ['V5', 'V51'] : ['V51', 'V5']).map(arm => ({ ...trial, arm })))
+  (i % 2 ? [prior, candidate] : [candidate, prior]).map(arm => sequence
+    ? { ...trial, seed: trial.seed + 6, arm, preciseHandoff: true }
+    : { ...trial, arm }))
   : cases.flatMap(({ arms, ...trial }) => arms.map(arm => ({ ...trial, arm })))
+const plan = axeRepeat ? schedule.slice(-2) : schedule
 const budgetSeconds = 150
 const worldSeed = 201
-writeFileSync(join(folder, 'plan.json'), JSON.stringify({ port, worldSeed, budgetSeconds, plan, headHashes, baseHash: temporal ? hash(models.V5) : undefined }, null, 2) + '\n')
+writeFileSync(join(folder, 'plan.json'), JSON.stringify({ port, worldSeed, budgetSeconds, plan, headHashes, baseHash: temporal ? hash(models[prior]) : undefined }, null, 2) + '\n')
 const control = new AbortController()
 const { signal } = control
 for (const name of ['SIGINT', 'SIGTERM']) process.on(name, () => control.abort())
@@ -91,7 +98,7 @@ try {
     const index = String(i + 1).padStart(2, '0')
     const course = courseFor(trial.seed, trial.task)
     const item = product ? productItem(product, 'oak') : course.item
-    const label = [index + '/' + plan.length, fix ? (preciseHandoff ? 'V5.1 revised' : 'V5.1 original') : arm === 'V51' ? 'V5.1' : arm, item, trial.scenario].join(' | ').replaceAll('_', ' ')
+    const label = [index + '/' + plan.length, fix ? (preciseHandoff ? 'V5.1 revised' : 'V5.1 original') : arm === 'V51' ? 'V5.1' : arm === 'V52' ? 'V5.2' : arm, item, trial.scenario].join(' | ').replaceAll('_', ' ')
     const pythonHead = heads?.[arm as keyof typeof heads]
     const expected = headHashes?.[arm as keyof typeof headHashes]
     if (temporal && (!pythonHead || hash(pythonHead) !== expected)) throw Error('Unexpected policy fingerprint')
@@ -107,7 +114,7 @@ try {
     const result = await runTrial({ ...trial, policy: 'online' }, {
       directory, port, budgetSeconds, paperSource: source, cancelled: signal,
       memoryFile, learnRepairs: false, recordTraining: true, split: 'evaluation', online,
-      pythonHead, traceHandoff: followup || fix,
+      pythonHead, traceHandoff: sequence || followup || fix,
       controls: temporal ? { rules: 'full', verifiedAccess: true } : undefined,
       experiment: temporal ? { product, building: true, trackDrops: true, rememberTables: true,
         protectHandoff: true, preciseHandoff, verifyGrid: true, gridWaitMs: 150, confirmCells: true, confirmLateCraft: true } : undefined,

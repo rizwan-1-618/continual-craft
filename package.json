@@ -33,7 +33,14 @@
     "test:general": "node training/evaluate.ts",
     "test:transfer-offline": "node training/transfer-offline.ts",
     "test:retention": "node training/retention.ts",
-    "test:offline": "node --test training/*.test.ts"
+    "test:offline": "node --test tests/*.test.ts",
+    "test:python": "${CRAFT_PYTHON:-.venv/bin/python} -B -m unittest discover -s agent/tests",
+    "typecheck": "npx -y -p typescript@5.9 tsc -p .",
+    "test": "npm run typecheck && npm run test:python && npm run test:offline",
+    "v53:build": "${CRAFT_PYTHON:-.venv/bin/python} -B agent/studies/make_filter.py",
+    "v53:eval": "${CRAFT_PYTHON:-.venv/bin/python} -B agent/studies/filter_eval.py",
+    "v53:restart": "node training/v53-restart.ts",
+    "v53:live": "node benchmark/v52-routes.ts"
   },
   "dependencies": {
     "mineflayer": "4.39.0",

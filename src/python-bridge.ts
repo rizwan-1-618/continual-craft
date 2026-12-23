@@ -11,6 +11,8 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 type Options = {
   head?: string; learn?: boolean; reserveMaterials?: boolean; boundedSearch?: boolean;
   replay?: boolean; recall?: boolean; recentMemory?: boolean; protection?: boolean; maskChoices?: boolean
+  // Bounded forecasts, surprise admission, fading recall and superseded failures together.
+  earnedMemory?: boolean
 }
 export type PythonScores = { id: string; eligible: boolean; score: number; recall: number; general: number; spatial?: number; temporal?: number; route?: number }
 export type Decision = { selected: string | null; rows: PythonScores[] }
@@ -89,12 +91,14 @@ export async function pythonPolicy(base: OnlineCheckpoint, options: Options = {}
       }
       return reply
     },
-    async observe(row: TrainingTransition, source = 'self', site?: string) {
+    // `search` tells a V5.3 head why a failed exploration found nothing.
+    // Omit it when the walk itself failed. Earlier heads ignore the field.
+    async observe(row: TrainingTransition, source = 'self', site?: string, search?: 'empty' | 'blocked') {
       // Reconstruct the pre-action mask before the failure counters advance.
       const eligible = maskChoices && options.learn && source === 'self' && row.outcome !== 'cancelled'
         ? filter.eligible(row).map(a => a.id) : undefined
       filter.observe(row)
-      return send<number>({ op: 'observe', context: { ...wire(row, site), eligible }, source })
+      return send<number>({ op: 'observe', context: { ...wire(row, site), eligible, search }, source })
     },
   }
 }

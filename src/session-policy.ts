@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createOnlineLearner, readOnlineCheckpoint, saveOnlineCheckpoint, type OnlineCheckpoint } from './online-learner.ts'
+import { completeMemory, createOnlineLearner, readOnlineCheckpoint, saveOnlineCheckpoint, type OnlineCheckpoint } from './online-learner.ts'
 import { pythonPolicy } from './python-bridge.ts'
 import type { DecisionContext, TrainingTransition } from './training-data.ts'
 
 export type Settings = {
   projects: boolean; frozen: boolean; recentMemory?: boolean; production?: boolean; boundedSearch?: boolean
-  python?: boolean; pythonHead?: boolean; maskChoices?: boolean; duration?: number; seed?: string
+  python?: boolean; pythonHead?: boolean; maskChoices?: boolean; duration?: number; seed?: string; fieldFixes?: boolean
+  earnedMemory?: boolean
 }
 
 export function siteKey(world: string, dimension: string, position: { x: number; y: number; z: number }) {
@@ -35,10 +36,11 @@ export async function sessionPolicy(folder: string, settings: Settings, start: '
   const initial = readOnlineCheckpoint(join(folder, start + '-model.json'))
   const options = { boundedSearch: settings.boundedSearch, learn: !settings.frozen,
     reserveMaterials: settings.projects, recentMemory: settings.recentMemory }
-  const py = settings.python ? await pythonPolicy(initial, { ...options,
+  const memory = settings.earnedMemory ? completeMemory : {}
+  const py = settings.python ? await pythonPolicy(initial, { ...options, earnedMemory: settings.earnedMemory,
     maskChoices: settings.maskChoices ?? (start === 'open'),
     head: settings.pythonHead ? join(folder, start + '-head.json') : undefined }) : undefined
-  const ts = py ? undefined : createOnlineLearner(initial, options)
+  const ts = py ? undefined : createOnlineLearner(initial, { ...options, ...memory })
   async function snapshot(): Promise<{ base: OnlineCheckpoint; head?: unknown }> {
     return py ? py.snapshot() : { base: ts!.snapshot() }
   }

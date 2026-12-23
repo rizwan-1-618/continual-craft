@@ -9,6 +9,8 @@ def load(req):
     state = req['base']
     flags = dict(learn=req['learn'], recent_memory=req.get('recentMemory', False),
                  replay=req.get('replay', True), recall=req.get('recall', True))
+    if req.get('earnedMemory'):
+        flags.update(bounded=True, earned=True, fade=True, supersede=True)
     if req.get('head'):
         import torch
         from adaptive import Adaptive
@@ -18,6 +20,10 @@ def load(req):
             raise ValueError('Feature mismatch')
         from temporal import FORMAT
         from route_sequence import FORMAT as SEQUENCE
+        from route_filter import FORMAT as FILTER
+        if doc['format'] == FILTER:
+            from filter_policy import FilterPolicy
+            return FilterPolicy(state, doc, protection=req.get('protection', True), **flags)
         if doc['format'] == SEQUENCE:
             from sequence_policy import SequencePolicy
             return SequencePolicy(state, doc, protection=req.get('protection', True), **flags)

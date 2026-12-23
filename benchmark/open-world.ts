@@ -18,7 +18,11 @@ const { values } = parseArgs({ options: {
   'bounded-search': { type: 'boolean', default: false },
   projects: { type: 'boolean', default: false }, frozen: { type: 'boolean', default: false },
   'recent-memory': { type: 'boolean', default: false },
+  // Bounded forecasts, surprise admission, fading recall and superseded failures in the base learner.
+  'earned-memory': { type: 'boolean', default: false },
   seed: { type: 'string' }, duration: { type: 'string' },
+  // Reproduce sessions from before the crafting-grid and unreachable-target fixes.
+  'legacy-executor': { type: 'boolean', default: false },
 } })
 if (values.seed !== undefined && (!/^-?[0-9]{1,19}$/.test(values.seed) ||
     BigInt.asIntN(64, BigInt(values.seed)) !== BigInt(values.seed))) throw new Error('Use a signed integer for --seed')
@@ -26,7 +30,8 @@ const duration = values.duration === undefined ? undefined : Number(values.durat
 if (duration !== undefined && (!Number.isInteger(duration) || duration < 1 || duration > 86400)) {
   throw new Error('--duration must be 1–86400 seconds')
 }
-if (values.frozen && values['recent-memory']) throw new Error('--recent-memory requires adaptive observation')
+if (values.frozen && (values['recent-memory'] || values['earned-memory'])) throw new Error('--recent-memory and --earned-memory require adaptive observation')
+if (values['recent-memory'] && values['earned-memory']) throw new Error('Choose one of --recent-memory and --earned-memory')
 const initial = readOnlineCheckpoint(resolve(root, values['online-checkpoint']))
 if (values.production && (!values.projects || !initial.recipeInputs?.length))
   throw new Error('--production requires --projects and a recipe-aware v3 or v4 checkpoint')
@@ -38,7 +43,8 @@ if (head !== undefined && (!values.projects || !head || initial.version !== 'min
   throw Error('--python-head requires --projects and a recipe-aware v3 checkpoint')
 if (values.projects) initial.orderProfile = orderProfile
 const settings = { python, pythonHead: !!head, maskChoices: !!head, projects: values.projects, production: values.production, frozen: values.frozen, seed: values.seed, duration,
-  boundedSearch: values['bounded-search'], recentMemory: values['recent-memory'] }
+  boundedSearch: values['bounded-search'], recentMemory: values['recent-memory'], earnedMemory: values['earned-memory'],
+  fieldFixes: values.projects && !values['legacy-executor'] }
 const source = join(root, 'test-server')
 const name = 'CLA_Craft'
 const port = 25568

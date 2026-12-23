@@ -2,17 +2,21 @@
 
 Continual Craft is a research project on **continual learning in Minecraft Survival**. We built **CLA-Craft**, an agent that uses a 1,704-parameter neural network and up to 64 stored experiences to choose its next action. When a familiar route closes or a crafting table moves halfway through an order, what helps the agent recover? We replay its decisions and rerun the same challenges to separate the effects of learned weights, episodic memory and hand-written rules.
 
-[Architecture](#how-the-agent-works) · [Training](#training-the-three-checkpoints) · [Route experiment](#experiment-1-can-the-agent-remember-a-reversed-route) · [Delivery experiment](#experiment-2-what-helped-the-agent-finish-an-order) · [Reproduce the analysis](#reproduce-the-analysis) · [Run the agent](RUNNING.md) · [Building experiments](EXPERIMENTS.md) · [Generalist results](GENERALIST.md)
+[Architecture](#how-the-agent-works) · [Training](#training-the-three-checkpoints) · [Route experiment](#experiment-1-can-the-agent-remember-a-reversed-route) · [Delivery experiment](#experiment-2-what-helped-the-agent-finish-an-order) · [Reproduce the analysis](#reproduce-the-analysis) · [All documentation](docs/README.md) · [Run the agent](docs/RUNNING.md) · [Building experiments](docs/studies/EXPERIMENTS.md) · [Generalist results](docs/studies/GENERALIST.md)
+
+## V5.3 route filter
+
+The [V5.3 study](docs/studies/V53.md) asks whether a small Bayesian belief per site can replace learned route scorers. It tracks which exit is productive separately from which exit can be walked. Across 200 simulated worlds it made 0.4 percentage points more productive choices than V5.1, with gains under stable or blocked conditions and small losses elsewhere. In Survival both collected 48 of 64 logs on the original course. On one run of a course with walled exits V5.3 collected 41 against 31. The same comparison found that online updates to the V5.2 sequence scorer had no useful effect. V5.1 remains the baseline. [Build and test guide](docs/studies/V53.md#how-to-build-and-test-it) · [Roadmap](docs/studies/V53.md#what-to-do-next)
 
 ## V5.1 continual learning experiment
 
-The [V5.1 study](V51.md) expands the continual components from 1,704 to 68,140 parameters. The new model remembered changing directions more accurately than V5 on synthetic four-exit tasks. A simple rule still adapted faster to clean feedback. Both models completed 1,598/1,600 workshop orders. A [paired Survival comparison](V51-SURVIVAL.md) also tested the frozen models on pickaxes, ladders, gates and axes. A [delivery follow-up](V51-SURVIVAL.md#paired-delivery-results) found fewer pickup timeouts after changing how the agent throws items. Both versions of the V5.1 controller finished all four orders in that follow-up. [Reproduction guide](RUNNING.md#v51-training-and-compatibility)
+The [V5.1 study](docs/studies/V51.md) expands the continual components from 1,704 to 68,140 parameters. The new model remembered changing directions more accurately than V5 on synthetic four-exit tasks. A simple rule still adapted faster to clean feedback. Both models completed 1,598/1,600 workshop orders. A [paired Survival comparison](docs/studies/V51-SURVIVAL.md) also tested the frozen models on pickaxes, ladders, gates and axes. A [delivery follow-up](docs/studies/V51-SURVIVAL.md#paired-delivery-results) found fewer pickup timeouts after changing how the agent throws items. Both versions of the V5.1 controller finished all four orders in that follow-up. [Reproduction guide](docs/RUNNING.md#v51-training-and-compatibility)
 
 ## Python V5 experiment
 
 We moved model scoring, memory and training into Python while TypeScript continues to observe Minecraft and execute skills. The **249,865-parameter V5** matched the smaller V3 on 1,598 of 1,600 simulated orders and on both Survival tasks. V4 also completed those orders, but struggled when just one direction led to a missing resource. V5 matched V3 on all 64 directional cases. The larger network improved validation loss without adding completed orders.
 
-The [V5 study](V5.md) includes the CPU and Apple GPU comparison, a controlled test of spatial recall, the online learning regression and a fix for delayed crafting feedback. See the [Python architecture](cla-craft-model.md#python-v5) and [run guide](RUNNING.md#python-v5-experiments). V5 remains opt-in.
+The [V5 study](docs/studies/V5.md) includes the CPU and Apple GPU comparison, a controlled test of spatial recall, the online learning regression and a fix for delayed crafting feedback. See the [Python architecture](docs/MODEL.md#python-v5) and [run guide](docs/RUNNING.md#python-v5-experiments). V5 remains opt-in.
 
 ## Generalist experiment
 
@@ -20,7 +24,7 @@ Can a larger model handle paper, books, dyes, crops and masonry? A new **10,729-
 
 When materials ran out, the first v4 completed 87/192 simulated orders. After training on interrupted supplies, both sizes completed 192/192 when any direction could reveal a new patch. **When only one direction worked, the smaller model passed 64/64 and the corrected larger model passed 18/64.** A later combination of the smaller model’s online state and the larger head reached 60/64 on the same cases. We used the smaller search-trained model as the control in the V5 field comparison.
 
-The [experiment log](GENERALIST.md) includes the control runs, failure analysis and private checkpoint locations. The [training guide](RUNNING.md#generalist-training) explains how to reproduce the study. The Survival results below come from earlier agents.
+The [experiment log](docs/studies/GENERALIST.md) includes the control runs, failure analysis and private checkpoint locations. The [training guide](docs/RUNNING.md#generalist-training) explains how to reproduce the study. The Survival results below come from earlier agents.
 
 ## Abstract
 
@@ -28,13 +32,13 @@ We tested two questions in Minecraft Java Survival. Can a saved experience chang
 
 - **Route reversal.** Restoring stored examples recovered all five failed route checks across two learners. One agent avoided a blocked route because it remembered two failed trips in that direction.
 - **Interrupted deliveries.** In 42 scored trials across six layouts, the original controller with General weights completed 3/6 orders. Changing only the retry policy raised that to 6/6. With verified navigation and the full order rules, General and retrained weights both completed 6/6.
-- **Transfer.** General improved from T0’s 493/648 to 636/648 on simulated orders. In the [first live pilot](CLA_CRAFT_BENCHMARK.md#live-comparison-of-t0-and-general), T0 finished 2/3 and General finished 1/3. Simulation left out physical failures that mattered in the game.
+- **Transfer.** General improved from T0’s 493/648 to 636/648 on simulated orders. In the [first live pilot](docs/BENCHMARK.md#live-comparison-of-t0-and-general), T0 finished 2/3 and General finished 1/3. Simulation left out physical failures that mattered in the game.
 
 The strongest evidence for direct recall comes from the controlled route test. The delivery study found **no additional completions from retraining under the full controller**. One run per configuration and layout leaves substantial uncertainty about speed and reliability.
 
 ## How the agent works
 
-CLA-Craft is an independent TypeScript implementation inspired by [questions raised by CLA-1](cla-craft-model.md#what-we-borrowed-from-cla-1) about learning from ongoing experience. It uses structured Mineflayer observations and a hand-written library of Minecraft skills. The network chooses among offered actions such as harvesting, crafting, inspecting a chest or storing an item. The 42 delivery trials used no language-model calls.
+CLA-Craft is an independent TypeScript implementation inspired by [questions raised by CLA-1](docs/MODEL.md#what-we-borrowed-from-cla-1) about learning from ongoing experience. It uses structured Mineflayer observations and a hand-written library of Minecraft skills. The network chooses among offered actions such as harvesting, crafting, inspecting a chest or storing an item. The 42 delivery trials used no language-model calls.
 
 ```mermaid
 flowchart TD
@@ -72,7 +76,7 @@ The four predicted outcomes are unbounded ranking signals. A separate value esti
 | Preference readout | 274 | Rank successful demonstrations above competing choices |
 | Nine recurrent layers of four units | 324 | Carry recent outcomes into the next decision |
 | Goal-value estimator | 10 | Estimate progress toward the objective |
-| **Total** | **1,704** | [Parameter shapes and update equations](cla-craft-model.md#inside-the-model) |
+| **Total** | **1,704** | [Parameter shapes and update equations](docs/MODEL.md#inside-the-model) |
 
 ### Three ways experience affects a decision
 
@@ -80,7 +84,7 @@ The four predicted outcomes are unbounded ranking signals. A separate value esti
 
 **Direct recall.** Each memory slot holds the chosen features, observed learning targets and sometimes a preference comparison. The learner searches for up to three matches with squared distance below one, ignoring the bias and transient history. It multiplies each remembered utility by one minus its squared distance and averages over the matches. One exact match with utility −1 lowers the final score by 0.30. A slot has no coordinates or world seed.
 
-**Learning and rehearsal.** Only the executed skill supplies an outcome. The learner fits its predictions, assigns short-term credit and can learn a preference from a successful demonstration. It draws three older examples with replacement when available. A 64-slot reservoir limits storage. In self-play, repeated similar failures can also remove stale successes. Checkpoints preserve weights, optimizer statistics, examples and random state. The [memory walkthrough](cla-craft-model.md#episodic-memory) traces a real decision down to individual slots.
+**Learning and rehearsal.** Only the executed skill supplies an outcome. The learner fits its predictions, assigns short-term credit and can learn a preference from a successful demonstration. It draws three older examples with replacement when available. A 64-slot reservoir limits storage. In self-play, repeated similar failures can also remove stale successes. Checkpoints preserve weights, optimizer statistics, examples and random state. The [memory walkthrough](docs/MODEL.md#episodic-memory) traces a real decision down to individual slots.
 
 ## Training the three checkpoints
 
@@ -94,7 +98,7 @@ General reached 128/128 validation completions on the third pass and lost three 
 
 The revision also introduced a controller setting. Loading the whole revised checkpoint changes several things at once. The delivery experiment therefore swaps only the learned weight vectors while keeping the examples, navigation and rules fixed for the final comparison.
 
-[Training procedure](cla-craft-model.md#how-we-trained-the-checkpoint) · [General validation history](benchmark/results/offline/training.json) · [Revised validation history](benchmark/results/revision/training.json)
+[Training procedure](docs/MODEL.md#how-we-trained-the-checkpoint) · [General validation history](benchmark/results/offline/training.json) · [Revised validation history](benchmark/results/revision/training.json)
 
 ## Experiment 1. Can the agent remember a reversed route?
 
@@ -111,7 +115,7 @@ Each learner made 128 trips with feedback and 36 physical checks with the saved 
 
 Restoring the examples tested recall with the same saved weights. The two training conditions experienced different trips as their choices diverged. A larger study would be needed to estimate the effect of rehearsal itself.
 
-[Route protocol](benchmark/PROTOCOL.md#2-learn-and-reverse-two-associations-in-survival) · [Physical checks](benchmark/results/2026-12-13/route-restored.csv) · [Individual memories](benchmark/results/2026-12-13/route-memory.csv) · [Full results](CLA_CRAFT_BENCHMARK.md#controlled-route-learning)
+[Route protocol](docs/PROTOCOL.md#2-learn-and-reverse-two-associations-in-survival) · [Physical checks](benchmark/results/2026-12-13/route-restored.csv) · [Individual memories](benchmark/results/2026-12-13/route-memory.csv) · [Full results](docs/BENCHMARK.md#controlled-route-learning)
 
 ## Experiment 2. What helped the agent finish an order?
 
@@ -141,17 +145,17 @@ Mean cost uses the first confirmed completion time for a pass and 150 seconds fo
 
 **Exclusions matter.** The [attempt ledger](benchmark/results/2026-12-15/attribution/attempts.csv) contains 53 attempts. Three failed during setup. Eight timed trials had observation gaps of 159–428 seconds during host sleep. The first timer results gave 29/42. After the first pause we added an exclusion for a single gap spanning the full time budget. Rerunning those eight cases yielded five passes and three misses, giving **34/42** overall. Four ordinary deadlines and four agent stops remain scored misses.
 
-[Protocol](benchmark/PROTOCOL.md#isolating-navigation-retries-and-weights) · [Scored trials](benchmark/results/2026-12-15/attribution/trials.csv) · [Paired comparisons](benchmark/results/2026-12-15/attribution/pairs.csv) · [Decision replay](benchmark/results/2026-12-15/attribution/choices.csv) · [Failure records](benchmark/results/2026-12-15/attribution/failures.csv)
+[Protocol](docs/PROTOCOL.md#isolating-navigation-retries-and-weights) · [Scored trials](benchmark/results/2026-12-15/attribution/trials.csv) · [Paired comparisons](benchmark/results/2026-12-15/attribution/pairs.csv) · [Decision replay](benchmark/results/2026-12-15/attribution/choices.csv) · [Failure records](benchmark/results/2026-12-15/attribution/failures.csv)
 
 ## What transfers beyond these layouts?
 
 The [offline comparison](benchmark/results/2026-12-15/attribution/simulations.csv) ran 1,008 workloads under three selectors, two weight sets and two example sets, for 12,096 simulations. Holding General’s examples fixed, retraining improved interrupted orders under legacy rules from 106/144 to 143/144. On the original suite it slipped from 636/648 to 634/648 and wrong-tool choices rose from 13 to 35. With full rules, both weight sets finished all 144 interruptions. A simulator that supplies available actions cannot measure whether the bot can reach a chest.
 
-The [multi-task Survival study](CLA_CRAFT_BENCHMARK.md#multi-task-study) is paused at 111/136 trials. Its remaining 25 evaluations matter for estimating what the agent forgets after switching tasks. The [next experiments](CLA_CRAFT_NEXT_STEPS.md) also need repeated layouts and server-side inventory observations to distinguish a failed craft from a missing pickup.
+The [multi-task Survival study](docs/BENCHMARK.md#multi-task-study) is paused at 111/136 trials. Its remaining 25 evaluations matter for estimating what the agent forgets after switching tasks. The [next experiments](docs/NEXT_STEPS.md) also need repeated layouts and server-side inventory observations to distinguish a failed craft from a missing pickup.
 
 ## Watch CLA-Craft in a normal world
 
-In a separate [open-world observation](OPEN_WORLD_SESSION.md), the agent completed 256 skills without an assigned project. It gathered spruce, made tools and stocked a chest. A collision-box correction helped it climb out of water during the session. The code changed while the agent learned, so this run cannot isolate the effect of weight updates. Free play still relies on hand-written priorities for hunger and swimming. See the [spectator instructions](RUNNING.md#watch-cla-craft-in-a-normal-world) to run it with your own checkpoint.
+In a separate [open-world observation](docs/studies/OPEN_WORLD_SESSION.md), the agent completed 256 skills without an assigned project. It gathered spruce, made tools and stocked a chest. A collision-box correction helped it climb out of water during the session. The code changed while the agent learned, so this run cannot isolate the effect of weight updates. Free play still relies on hand-written priorities for hunger and swimming. See the [spectator instructions](docs/RUNNING.md#watch-cla-craft-in-a-normal-world) to run it with your own checkpoint.
 
 ## Reproduce the analysis
 
@@ -163,6 +167,25 @@ cd continual-craft
 npm ci --ignore-scripts
 npm run test:offline
 ```
+
+The Python policy has its own tests. Create the environment once, then `npm test` runs the strict type check, the Python tests and the offline tests together.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r agent/requirements.txt
+npm test
+```
+
+## Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| [`src/`](src) | The TypeScript client: observation, skills, navigation, order rules and the bridge to Python. |
+| [`agent/`](agent/README.md) | The Python policy (V5 to V5.3), its study scripts and tests. |
+| [`training/`](training/README.md) | Simulators, TypeScript model fitting and offline evaluation. |
+| [`benchmark/`](benchmark/README.md) | Live Paper benchmarks, audits and published results. |
+| [`tests/`](tests) | Offline TypeScript tests. |
+| [`docs/`](docs/README.md) | Current state, model specification, run guide and one page per study. |
 
 To recompute the delivery table from the published rows, run this from the repository root with Python 3. It checks the six matched layouts for each configuration and recalculates the cost from the completion times.
 
@@ -191,6 +214,6 @@ PY
 
 **What a clone contains.** The code, tests, protocols, training summaries and selected trial records are public. The original checkpoints, raw session directories, server binaries and worlds remain local. Links into `.learning/` and `.benchmark/` in the research notes refer to those archives. The tables support independent recalculation of the reported scores. Exact reruns of the original models require those saved inputs.
 
-To collect a new development episode, train a checkpoint and evaluate it on another layout, follow the [first experiment guide](RUNNING.md#train-your-first-cla-craft-checkpoint).
+To collect a new development episode, train a checkpoint and evaluate it on another layout, follow the [first experiment guide](docs/RUNNING.md#train-your-first-cla-craft-checkpoint).
 
-[Model specification](cla-craft-model.md) · [Current state](CLA_CRAFT_CURRENT_STATE.md) · [Benchmark review](CLA_CRAFT_BENCHMARK.md) · [Experimental protocol](benchmark/PROTOCOL.md) · [Research plan](CLA_CRAFT_NEXT_STEPS.md)
+[Model specification](docs/MODEL.md) · [Current state](docs/CURRENT_STATE.md) · [Benchmark review](docs/BENCHMARK.md) · [Experimental protocol](docs/PROTOCOL.md) · [Research plan](docs/NEXT_STEPS.md)

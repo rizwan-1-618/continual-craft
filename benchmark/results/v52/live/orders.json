@@ -1,0 +1,522 @@
+{
+  "planHash": "06684370e91bc481ac9ddf518a8651dd65ce8a04e0cc3880514b7e3d15fd42ff",
+  "baseHash": "3783772bdc7752de02a555a1f0bc774088df76b1e11ff2b6a8c07818429e0def",
+  "headHashes": {
+    "V51": "ffef910255e03a83089ab2040772abf222a97b273db5a8d7ed832cd746c81e79",
+    "V52": "813ec5747ef47209f58be9a07614207171da2a80145c10a3d9ea82ccb63feba1"
+  },
+  "budgetSeconds": 150,
+  "trials": [
+    {
+      "index": "01",
+      "arm": "V52",
+      "delivery": {
+        "preciseHandoff": true,
+        "drops": 1,
+        "reservedMs": 37679,
+        "announcedMs": 38333,
+        "firstReceiptMs": 39990,
+        "pickupDelayMs": 2001
+      },
+      "seed": 311,
+      "scenario": "table_moved",
+      "item": "wooden_pickaxe",
+      "status": "joint_success",
+      "completedMs": 74086,
+      "observedMs": 74086,
+      "stock": 3,
+      "received": 1,
+      "receiptMs": 10609,
+      "resumeMs": 1802,
+      "deaths": 0,
+      "failedActions": 0,
+      "handoff": [
+        "reserved",
+        "recipient"
+      ],
+      "receiver": {
+        "searches": 37,
+        "targets": 2,
+        "errors": 0,
+        "firstTargets": [
+          {
+            "ms": 38425,
+            "stack": {
+              "id": 16,
+              "position": {
+                "x": -10.967496889594406,
+                "y": 80,
+                "z": 1.1189195708908606
+              },
+              "distance": 0.5251929933236692
+            }
+          },
+          {
+            "ms": 39530,
+            "stack": {
+              "id": 16,
+              "position": {
+                "x": -11.265348452094406,
+                "y": 80,
+                "z": 1.2209703521408606
+              },
+              "distance": 0.6198039467951824
+            }
+          }
+        ]
+      },
+      "replans": 1,
+      "delayed": 3,
+      "samples": 76,
+      "largestGapMs": 1514,
+      "decisions": 19,
+      "forced": 3,
+      "scores": 235,
+      "maxError": 0,
+      "maxTemporal": 2.4880454540252686,
+      "differences": [],
+      "unmatchedProjectMenus": 0,
+      "meanProjectDecisionMs": 2.588,
+      "eventsHash": "63118e98fda95cbb8856ddbba0e9e05cded2f95d1122852c53d6771cc30e40bf",
+      "trainingHash": "5fb0e66b9314024d7140151f1196e9dc7ab19dc8a0a366f20f2920f029ed8e96"
+    },
+    {
+      "index": "02",
+      "arm": "V51",
+      "delivery": {
+        "preciseHandoff": true,
+        "drops": 1,
+        "reservedMs": 36885,
+        "announcedMs": 37543,
+        "firstReceiptMs": 39782,
+        "pickupDelayMs": 1958
+      },
+      "seed": 311,
+      "scenario": "table_moved",
+      "item": "wooden_pickaxe",
+      "status": "joint_success",
+      "completedMs": 67545,
+      "observedMs": 67545,
+      "stock": 3,
+      "received": 1,
+      "receiptMs": 11331,
+      "resumeMs": 2043,
+      "deaths": 0,
+      "failedActions": 0,
+      "handoff": [
+        "reserved",
+        "recipient"
+      ],
+      "receiver": {
+        "searches": 30,
+        "targets": 1,
+        "errors": 0,
+        "firstTargets": [
+          {
+            "ms": 38399,
+            "stack": {
+              "id": 24,
+              "position": {
+                "x": -10.81818131659588,
+                "y": 80,
+                "z": 1.0943265132890496
+              },
+              "distance": 0.6734774405943043
+            }
+          }
+        ]
+      },
+      "replans": 0,
+      "delayed": 3,
+      "samples": 69,
+      "largestGapMs": 1512,
+      "decisions": 18,
+      "forced": 2,
+      "scores": 221,
+      "maxError": 0,
+      "maxTemporal": 2.4826672077178955,
+      "differences": [],
+      "unmatchedProjectMenus": 0,
+      "meanProjectDecisionMs": 2.143,
+      "eventsHash": "61c85e017a86a459907797999f06025e6ccf0a5a2c89f4b69d8bc1feaac38f29",
+      "trainingHash": "7b139214e4be60d9a614a5641411aebbebd614b7196760c6199a543260423217"
+    },
+    {
+      "index": "03",
+      "arm": "V51",
+      "delivery": {
+        "preciseHandoff": true,
+        "drops": 1,
+        "reservedMs": 29932,
+        "announcedMs": 30593,
+        "firstReceiptMs": 32493,
+        "pickupDelayMs": 1965
+      },
+      "seed": 312,
+      "scenario": "path_blocked",
+      "item": "ladder",
+      "status": "joint_success",
+      "completedMs": 36113,
+      "observedMs": 36113,
+      "stock": 3,
+      "received": 1,
+      "receiptMs": 12066,
+      "resumeMs": 3056,
+      "deaths": 0,
+      "failedActions": 0,
+      "handoff": [
+        "reserved",
+        "recipient"
+      ],
+      "receiver": {
+        "searches": 5,
+        "targets": 1,
+        "errors": 0,
+        "firstTargets": [
+          {
+            "ms": 31287,
+            "stack": {
+              "id": 31,
+              "position": {
+                "x": 12.372615854657518,
+                "y": 80,
+                "z": -0.66473548277781
+              },
+              "distance": 0.3605409256396252
+            }
+          }
+        ]
+      },
+      "replans": 3,
+      "delayed": 1,
+      "samples": 38,
+      "largestGapMs": 1312,
+      "decisions": 10,
+      "forced": 4,
+      "scores": 101,
+      "maxError": 0,
+      "maxTemporal": 2.572067975997925,
+      "differences": [],
+      "unmatchedProjectMenus": 0,
+      "meanProjectDecisionMs": 2.171,
+      "eventsHash": "7640659ef4bd011887107abd0746a5cf50aa91c3a8a35a4e6a931ae7c81bcd1e",
+      "trainingHash": "bda5b7a3e2c65b5ae169ebdb319990a40486c948e9fd443f11ccab24a84037a9"
+    },
+    {
+      "index": "04",
+      "arm": "V52",
+      "delivery": {
+        "preciseHandoff": true,
+        "drops": 1,
+        "reservedMs": 29807,
+        "announcedMs": 30469,
+        "firstReceiptMs": 32466,
+        "pickupDelayMs": 1982
+      },
+      "seed": 312,
+      "scenario": "path_blocked",
+      "item": "ladder",
+      "status": "joint_success",
+      "completedMs": 36083,
+      "observedMs": 36083,
+      "stock": 3,
+      "received": 1,
+      "receiptMs": 12059,
+      "resumeMs": 3004,
+      "deaths": 0,
+      "failedActions": 0,
+      "handoff": [
+        "reserved",
+        "recipient"
+      ],
+      "receiver": {
+        "searches": 5,
+        "targets": 1,
+        "errors": 0,
+        "firstTargets": [
+          {
+            "ms": 31259,
+            "stack": {
+              "id": 36,
+              "position": {
+                "x": 12.3369458094543,
+                "y": 80,
+                "z": -0.7452748625122596
+              },
+              "distance": 0.4635953128239514
+            }
+          }
+        ]
+      },
+      "replans": 3,
+      "delayed": 0,
+      "samples": 38,
+      "largestGapMs": 1311,
+      "decisions": 10,
+      "forced": 4,
+      "scores": 101,
+      "maxError": 0,
+      "maxTemporal": 2.572067975997925,
+      "differences": [],
+      "unmatchedProjectMenus": 0,
+      "meanProjectDecisionMs": 2.208,
+      "eventsHash": "cb438da0221e2d7013ad0ceb12e3e052ea37c2b318fddbbff1464c3fda455dec",
+      "trainingHash": "8000b98c6c776c70e81b73023e3815c7d0fce0487761ed301c482d495ed5bf0c"
+    },
+    {
+      "index": "05",
+      "arm": "V52",
+      "delivery": {
+        "preciseHandoff": true,
+        "drops": 1,
+        "reservedMs": 26040,
+        "announcedMs": 26700,
+        "firstReceiptMs": 28660,
+        "pickupDelayMs": 1973
+      },
+      "seed": 313,
+      "scenario": "stock_advanced",
+      "item": "oak_fence_gate",
+      "status": "joint_success",
+      "completedMs": 44749,
+      "observedMs": 44749,
+      "stock": 3,
+      "received": 1,
+      "receiptMs": 11156,
+      "resumeMs": 2492,
+      "deaths": 0,
+      "failedActions": 0,
+      "handoff": [
+        "reserved",
+        "recipient"
+      ],
+      "receiver": {
+        "searches": 17,
+        "targets": 1,
+        "errors": 0,
+        "firstTargets": [
+          {
+            "ms": 27456,
+            "stack": {
+              "id": 41,
+              "position": {
+                "x": -11.378398185264397,
+                "y": 80,
+                "z": 0.3900115295495854
+              },
+              "distance": 0.19552728818491064
+            }
+          }
+        ]
+      },
+      "replans": 0,
+      "delayed": 2,
+      "samples": 46,
+      "largestGapMs": 1514,
+      "decisions": 12,
+      "forced": 2,
+      "scores": 125,
+      "maxError": 0,
+      "maxTemporal": 2.3474884033203125,
+      "differences": [],
+      "unmatchedProjectMenus": 0,
+      "meanProjectDecisionMs": 1.991,
+      "eventsHash": "a3807af8c4228553780271ad201507e38d41927527573a10686f1637ed19d221",
+      "trainingHash": "e3bd1b86c4a52a0a92398cf71148e71fb2074503761a87d355175ea847c47e64"
+    },
+    {
+      "index": "06",
+      "arm": "V51",
+      "delivery": {
+        "preciseHandoff": true,
+        "drops": 1,
+        "reservedMs": 26916,
+        "announcedMs": 27577,
+        "firstReceiptMs": 29570,
+        "pickupDelayMs": 1983
+      },
+      "seed": 313,
+      "scenario": "stock_advanced",
+      "item": "oak_fence_gate",
+      "status": "joint_success",
+      "completedMs": 44789,
+      "observedMs": 44789,
+      "stock": 3,
+      "received": 1,
+      "receiptMs": 11167,
+      "resumeMs": 2446,
+      "deaths": 0,
+      "failedActions": 0,
+      "handoff": [
+        "reserved",
+        "recipient"
+      ],
+      "receiver": {
+        "searches": 16,
+        "targets": 1,
+        "errors": 0,
+        "firstTargets": [
+          {
+            "ms": 28363,
+            "stack": {
+              "id": 47,
+              "position": {
+                "x": -11.420473086985435,
+                "y": 80,
+                "z": 0.30153760823567444
+              },
+              "distance": 0.2317057351304064
+            }
+          }
+        ]
+      },
+      "replans": 0,
+      "delayed": 2,
+      "samples": 46,
+      "largestGapMs": 1531,
+      "decisions": 12,
+      "forced": 2,
+      "scores": 125,
+      "maxError": 0,
+      "maxTemporal": 2.3474884033203125,
+      "differences": [],
+      "unmatchedProjectMenus": 0,
+      "meanProjectDecisionMs": 1.551,
+      "eventsHash": "e10835df3402f0d686e77570af6b7064465123f4d7fc14d3d5afa98fe497349d",
+      "trainingHash": "e8b2d94f7954f7bac05a9f6682d37c58a796ea7e2fdfd63894e0090c12911d68"
+    },
+    {
+      "index": "07",
+      "arm": "V51",
+      "delivery": {
+        "preciseHandoff": true,
+        "drops": 1,
+        "reservedMs": 37682,
+        "announcedMs": 38357,
+        "firstReceiptMs": 40110,
+        "pickupDelayMs": 1978
+      },
+      "seed": 314,
+      "scenario": "table_moved",
+      "item": "wooden_axe",
+      "status": "deadline",
+      "observedMs": 150000,
+      "stock": 1,
+      "received": 1,
+      "receiptMs": 10647,
+      "resumeMs": 2085,
+      "deaths": 0,
+      "failedActions": 0,
+      "handoff": [
+        "reserved",
+        "recipient"
+      ],
+      "receiver": {
+        "searches": 8,
+        "targets": 2,
+        "errors": 0,
+        "firstTargets": [
+          {
+            "ms": 38533,
+            "stack": {
+              "id": 54,
+              "position": {
+                "x": 11.88625475334466,
+                "y": 80,
+                "z": 1.1329835040317056
+              },
+              "distance": 0.5965628585630404
+            }
+          },
+          {
+            "ms": 39614,
+            "stack": {
+              "id": 54,
+              "position": {
+                "x": 12.19777819084466,
+                "y": 80,
+                "z": 1.2533448321567056
+              },
+              "distance": 0.5449871627900938
+            }
+          }
+        ]
+      },
+      "replans": 0,
+      "delayed": 1,
+      "samples": 47,
+      "largestGapMs": 60690,
+      "decisions": 11,
+      "forced": 1,
+      "scores": 119,
+      "maxError": 0,
+      "maxTemporal": 2.4326224327087402,
+      "differences": [],
+      "unmatchedProjectMenus": 1,
+      "meanProjectDecisionMs": 21.141,
+      "eventsHash": "a23000d9eaa932d74e3225089a78381932589cebf72435c662e94394e00b767d",
+      "trainingHash": "ac10ac7b398df57c8b49551683649bc3345b475b193bb6bddb4ee470c2f826eb"
+    },
+    {
+      "index": "08",
+      "arm": "V52",
+      "delivery": {
+        "preciseHandoff": true,
+        "drops": 1,
+        "reservedMs": 50643,
+        "announcedMs": 51311,
+        "firstReceiptMs": 53396,
+        "pickupDelayMs": 1988
+      },
+      "seed": 314,
+      "scenario": "table_moved",
+      "item": "wooden_axe",
+      "status": "joint_success",
+      "completedMs": 81248,
+      "observedMs": 81248,
+      "stock": 3,
+      "received": 1,
+      "receiptMs": 10290,
+      "resumeMs": 2033,
+      "deaths": 0,
+      "failedActions": 0,
+      "handoff": [
+        "reserved",
+        "recipient"
+      ],
+      "receiver": {
+        "searches": 29,
+        "targets": 1,
+        "errors": 0,
+        "firstTargets": [
+          {
+            "ms": 52182,
+            "stack": {
+              "id": 61,
+              "position": {
+                "x": 12.08984400365266,
+                "y": 80,
+                "z": 1.1863453859738493
+              },
+              "distance": 0.38670024915662327
+            }
+          }
+        ]
+      },
+      "replans": 0,
+      "delayed": 3,
+      "samples": 67,
+      "largestGapMs": 16191,
+      "decisions": 18,
+      "forced": 2,
+      "scores": 221,
+      "maxError": 0,
+      "maxTemporal": 2.4826672077178955,
+      "differences": [],
+      "unmatchedProjectMenus": 0,
+      "meanProjectDecisionMs": 1.914,
+      "eventsHash": "ba531941cd6b0f005723502678b2f9318e7a0635eb48188231c327f5c0732cbd",
+      "trainingHash": "64b973277a7e8bceaf8bb43676d1a1a8cd432cbad2702ef37e5ad5b67c8e397c"
+    }
+  ]
+}

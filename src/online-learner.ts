@@ -208,22 +208,34 @@ function distanceSquared(a: number[], x: number[]) {
   return distance
 }
 
-function recall(memory: Experience[], x: number[]) {
+function recall(memory: Experience[], x: number[], fade = false) {
   const matches = []
-  for (const example of memory) {
+  for (const [age, example] of memory.entries()) {
     const distance = distanceSquared(example.x, x)
-    if (distance < 1) matches.push({ distance, example })
+    if (distance < 1) matches.push({ distance, example, age })
   }
   const nearest = matches.sort((a, b) => a.distance - b.distance).slice(0, 3)
-  return nearest.reduce((sum, { distance, example }) => sum + (1 - distance) * utility(example.target), 0) /
+  const mean = nearest.reduce((sum, { distance, example }) => sum + (1 - distance) * utility(example.target), 0) /
     Math.max(1, nearest.length)
+  // Earned memory keeps the newest moment first, so a slot's index counts the
+  // moments stored since. A recollection fades with the age of its newest
+  // match, and a long-untested belief stops outvoting the weights.
+  return fade && nearest.length ? mean * 0.97 ** Math.min(...nearest.map(m => m.age)) : mean
 }
 
 type Layer = { input: number[]; activation: number[]; rate: number }
 type Options = {
   rules?: EvaluationControls['rules']; reserveMaterials?: boolean; learn?: boolean
   replay?: boolean; recall?: boolean; guard?: boolean; recentMemory?: boolean; boundedSearch?: boolean
+  // Opt-in episodic memory that admits by surprise and evicts what the weights already predict.
+  earnedMemory?: boolean; recencyRecall?: boolean
+  // Read failure, acquisition and deposit forecasts as the 0 to 1 quantities they estimate.
+  boundedOutcomes?: boolean
+  // A fresh success retires the failures stored for the same situation.
+  supersede?: boolean
 }
+// The four opt-in memory settings that were scored together.
+export const completeMemory = { boundedOutcomes: true, earnedMemory: true, recencyRecall: true, supersede: true } as const
 // Shared eligibility and retry state. This layer never runs a network.
 export function createActionFilter(rules: EvaluationControls['rules'], options: Options = {}) {
   let segment = ''
@@ -299,6 +311,15 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
     return utility(state.heads.map(p => dot(p.w, x))) + dot(state.policy.w, x)
   }
 
+  // Shared features let repeated failure of one action push the failure
+  // forecast of untried actions above 1 and their acquisition below 0.
+  // Those values rank an untested option below a known failure forever.
+  function decisionScore(x: number[]) {
+    if (!options.boundedOutcomes) return weightScore(x)
+    const heads = state.heads.map((p, i) => i < 3 ? bound(dot(p.w, x), 0, 1) : dot(p.w, x))
+    return utility(heads) + dot(state.policy.w, x)
+  }
+
   const planFor = (c: DecisionContext) => state.recipeInputs?.length && c.objective.item !== 'free_play'
     ? recipePlan(c) : undefined
 
@@ -312,8 +333,8 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
 
   function score(c: DecisionContext, candidate: TrainingCandidate, plan = planFor(c), menu = menuFor(c)) {
     const { x } = encode(c, candidate, segment === key(c) ? recent : empty, plan)
-    const memory = options.recall === false ? 0 : recall(state.memory, x)
-    return weightScore(x) + 0.3 * memory + residual(c, candidate, menu)
+    const memory = options.recall === false ? 0 : recall(state.memory, x, options.recencyRecall)
+    return decisionScore(x) + 0.3 * memory + residual(c, candidate, menu)
   }
 
   function choose(c: DecisionContext) {
@@ -441,6 +462,13 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
         }
         trainRanking(row, example)
       }
+      if (options.supersede && source === 'self' && row.outcome === 'succeeded') {
+        // The mirror of the rule above. A fresh success in the same situation
+        // retires the failures stored for it, so one unlucky attempt cannot
+        // stay in memory as the most surprising thing the model ever saw.
+        const similar = (e: Experience) => distanceSquared(e.x, x) < 0.1
+        state.memory = state.memory.filter(e => !e.target[0] || !similar(e))
+      }
       if (options.replay !== false && state.memory.length) {
         for (let i = 0; i < 3; i++) {
           const old = state.memory[draw(state.memory.length, true)]
@@ -449,7 +477,26 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
         }
       }
       state.updates++
-      if (options.recentMemory && source === 'self') {
+      if (options.earnedMemory && source === 'self') {
+        // A moment earns a slot by being harder to predict than the easiest
+        // stored one. What the weights already reproduce has been absorbed
+        // and is the first to go. Newest first, so order records recency.
+        const unexplained = (e: Experience) => Math.sqrt(state.heads.reduce((sum, p, j) =>
+          sum + (e.target[j] - dot(p.w, e.x)) ** 2, 0) / state.heads.length) +
+          (e.preference ? Math.max(0, 1 - weightScore(e.preference)) : 0)
+        if (state.memory.length < memorySize) state.memory.unshift(example)
+        else {
+          let weakest = 0, least = Infinity
+          state.memory.forEach((e, i) => {
+            const value = unexplained(e)
+            if (value <= least) { least = value; weakest = i }
+          })
+          if (Math.sqrt(dot(errors, errors) / errors.length) > least) {
+            state.memory.splice(weakest, 1)
+            state.memory.unshift(example)
+          }
+        }
+      } else if (options.recentMemory && source === 'self') {
         // Use the first eight slots as a FIFO once full. Newest first also
         // breaks equal-distance recall ties in favor of the latest feedback.
         state.memory.unshift(example)
@@ -469,10 +516,10 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
     const { x } = encode(c, candidate, segment === key(c) ? recent : empty, planFor(c))
     const heads = state.heads.map(p => dot(p.w, x))
     const preference = dot(state.policy.w, x)
-    const recallBonus = options.recall === false ? 0 : 0.3 * recall(state.memory, x)
+    const recallBonus = options.recall === false ? 0 : 0.3 * recall(state.memory, x, options.recencyRecall)
     const general = residual(c, candidate)
     return { heads, preference, recallBonus, ...(state.ranker ? { general } : {}),
-      total: utility(heads) + preference + recallBonus + general }
+      total: decisionScore(x) + recallBonus + general }
   }
 
   return { choose, eligible, score, explain, observe, resetContext, snapshot: () => structuredClone(state) }

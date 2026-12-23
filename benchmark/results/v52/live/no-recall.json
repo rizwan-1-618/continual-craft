@@ -1,0 +1,180 @@
+{
+  "plan": "b21be3b9f98fca3e0ecc27a80c1546d8275b9671b47145026f27aee97e6e9b9c",
+  "attempts": "39faa23cd6f5fa6c7dc5a88c08df1bb597bd02c2b6cc7ec66d5b80817b688924",
+  "paper": "54a90e9284bc9dfaceb73f76dc5362c5025a8433cb84fa05e7555fcabc5cf219",
+  "inputs": [
+    "3783772bdc7752de02a555a1f0bc774088df76b1e11ff2b6a8c07818429e0def",
+    "ffef910255e03a83089ab2040772abf222a97b273db5a8d7ed832cd746c81e79",
+    "813ec5747ef47209f58be9a07614207171da2a80145c10a3d9ea82ccb63feba1"
+  ],
+  "directions": [
+    "explore_north",
+    "explore_east",
+    "explore_south",
+    "explore_west"
+  ],
+  "arms": {
+    "noRecall": {
+      "arm": "noRecall",
+      "updates": 60,
+      "pickups": 21,
+      "targets": 21,
+      "attempts": 64,
+      "changedByRouteTerm": 0,
+      "sites": {
+        "switchA": {
+          "choices": [
+            1,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            3,
+            1,
+            3,
+            3,
+            3,
+            3
+          ],
+          "pickups": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "switchB": {
+          "choices": [
+            1,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            3,
+            1,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "pickups": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "intermittent": {
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "pickups": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "twoExits": {
+          "choices": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "pickups": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

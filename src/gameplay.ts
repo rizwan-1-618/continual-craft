@@ -19,6 +19,8 @@ export type FieldEvent = TableEvent | PickupEvent | HandoffEvent | {
 export type FieldOptions = {
   production?: boolean; building?: boolean; trackDrops?: boolean; rememberTables?: boolean
   confirmLateCraft?: boolean; protectHandoff?: boolean; preciseHandoff?: boolean; verifyGrid?: boolean; gridWaitMs?: number; confirmCells?: boolean
+  // Stop re-offering a log column or dropped item for three minutes after the bot failed to get to it.
+  rememberUnreachable?: boolean
 }
 
 type Block = NonNullable<ReturnType<Bot['blockAt']>>
@@ -70,6 +72,24 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
   const verify = options.verifiedAccess ? createVerifiedAccess(bot, move) : undefined
   function interact<T>(position: Position | undefined, signal: AbortSignal, action: () => Promise<T>) {
     return verify && position ? verify(position, signal, action) : action()
+  }
+  // Targets are anonymous to the learner: one unreachable trunk looks like
+  // any other log, so a new project segment would pick it again.
+  const unreachable = new Map<string, number>()
+  const blocked = (key: string) => {
+    const until = unreachable.get(key)
+    if (until !== undefined && until <= performance.now()) unreachable.delete(key)
+    return unreachable.has(key)
+  }
+  async function reaching<T>(key: string, action: () => Promise<T>) {
+    try {
+      return await action()
+    } catch (error) {
+      if (options.rememberUnreachable && /No walkable route found|Navigation timed out|no longer reachable|Did not pick up/.test(String(error))) {
+        unreachable.set(key, performance.now() + 180_000)
+      }
+      throw error
+    }
   }
   let supplyChest: Position | undefined
   let chestDimension: string | undefined
@@ -583,6 +603,7 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
       .sort((first, second) => Number(second.reachable) - Number(first.reachable))
       .filter(({ block }) => {
         const column = `${block.position.x},${block.position.z}`
+        if (blocked('log:' + bot.game.dimension + ':' + column)) return false
         if (offeredColumns.has(column)) return false
         offeredColumns.add(column)
         return true
@@ -594,7 +615,8 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
         produces: block.name,
         withinReach: reachable,
         distance: feet.distanceTo(block.position),
-        run: signal => gatherLog(block.position, signal),
+        run: signal => reaching(`log:${bot.game.dimension}:${block.position.x},${block.position.z}`,
+          () => gatherLog(block.position, signal)),
       })
     }
 
@@ -734,7 +756,7 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
     const drops = nearby.flatMap(entity => {
       const item = entity.getDroppedItem?.()
       return item && !handoff?.reserved(entity) && (isSupply(item.name) || isFood(item.name) ||
-        (production && productionGoals.has(item.name))) ? [{ entity, name: item.name }] : []
+        (production && productionGoals.has(item.name))) && !blocked('drop:' + entity.id) ? [{ entity, name: item.name }] : []
     }).slice(0, 5)
     for (const { entity, name } of drops) {
       actions.push({
@@ -743,10 +765,10 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
         produces: name,
         withinReach: bot.entity.position.distanceTo(entity.position) <= 3,
         distance: feet.distanceTo(entity.position),
-        run: signal => options.trackDrops
+        run: signal => reaching('drop:' + entity.id, () => options.trackDrops
           ? trackedPickup(bot, navigation.approachDrop, name, () => inventory()[name] ?? 0, entity.position.clone(),
             signal, { id: entity.id, report: options.report })
-          : collectDrop(name, inventory()[name] ?? 0, entity.position.clone(), signal),
+          : collectDrop(name, inventory()[name] ?? 0, entity.position.clone(), signal)),
       })
     }
     const animal = nearby.find(entity => entity.name && huntableAnimals.has(entity.name))

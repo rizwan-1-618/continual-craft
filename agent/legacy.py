@@ -128,9 +128,13 @@ def distance(a, b):
 
 
 class Legacy:
-    def __init__(self, state, learn=False, replay=True, recall=True, recent_memory=False):
+    def __init__(self, state, learn=False, replay=True, recall=True, recent_memory=False, bounded=False,
+                 earned=False, fade=False, supersede=False):
         self.state = deepcopy(state)
         self.learn, self.replay, self.recall, self.fifo = learn, replay, recall, recent_memory
+        # Opt-in memory settings. They mirror boundedOutcomes, earnedMemory,
+        # recencyRecall and supersede in src/online-learner.ts.
+        self.bounded, self.earned, self.fade, self.supersede = bounded, earned, fade, supersede
         self.memory = self.state['memory']
         if self.state['version'] not in ('minecraft-online-v3', 'minecraft-online-v4'):
             raise ValueError('Expected V3 or V4')
@@ -157,6 +161,12 @@ class Legacy:
     def weight(self, x):
         return utility([p['w'] @ x for p in self.state['heads']]) + self.state['policy']['w'] @ x
 
+    def decision(self, x):
+        heads = [p['w'] @ x for p in self.state['heads']]
+        if self.bounded:
+            heads[:3] = [clip(h) for h in heads[:3]]
+        return utility(heads) + self.state['policy']['w'] @ x
+
     def score(self, c):
         n = len(c['candidates'])
         logits = np.zeros(n)
@@ -180,10 +190,13 @@ class Legacy:
                 for j in np.flatnonzero(distances < 1 + 1e-12):
                     d = np.cumsum(delta[j] * delta[j])[-1]
                     if d < 1:
-                        matches.append((d, (1 - d) * utility(self.memory[j]['target'])))
+                        matches.append((d, (1 - d) * utility(self.memory[j]['target']), j))
             nearest = sorted(matches, key=lambda pair: pair[0])[:3]
-            bonus = .3 * (sum(v for d, v in nearest) / max(1, len(nearest)))
-            result.append(dict(id=a['id'], score=self.weight(x) + bonus + logits[i], recall=bonus,
+            mean = sum(v for d, v, j in nearest) / max(1, len(nearest))
+            if self.fade and nearest:
+                mean *= .97 ** min(int(j) for d, v, j in nearest)
+            bonus = .3 * mean
+            result.append(dict(id=a['id'], score=self.decision(x) + bonus + logits[i], recall=bonus,
                                general=logits[i]))
         return result
 
@@ -269,6 +282,8 @@ class Legacy:
                 if any(e['target'][0] and distance(e['x'], x) < .1 for e in self.memory):
                     self.memory[:] = [e for e in self.memory if e['target'][0] or distance(e['x'], x) >= .1]
                 self.ranking(c, example)
+            if self.supersede and source == 'self' and c['outcome'] == 'succeeded':
+                self.memory[:] = [e for e in self.memory if not e['target'][0] or distance(e['x'], x) >= .1]
             if self.replay and self.memory:
                 for _ in range(3):
                     e = self.memory[self.draw(len(self.memory), True)]
@@ -277,7 +292,20 @@ class Legacy:
                     if 'preference' in e:
                         self.imitate(e['preference'], .22)
             self.state['updates'] += 1
-            if self.fifo and source == 'self':
+            if self.earned and source == 'self':
+                def unexplained(e):
+                    miss = e['target'] - np.array([p['w'] @ e['x'] for p in self.state['heads']])
+                    return math.sqrt(miss @ miss / 4) + (
+                        max(0, 1 - self.weight(e['preference'])) if 'preference' in e else 0)
+                if len(self.memory) < 64:
+                    self.memory.insert(0, example)
+                else:
+                    values = [unexplained(e) for e in self.memory]
+                    least = min(values)
+                    if math.sqrt(errors @ errors / 4) > least:
+                        del self.memory[max(i for i, v in enumerate(values) if v == least)]
+                        self.memory.insert(0, example)
+            elif self.fifo and source == 'self':
                 self.memory.insert(0, example)
                 if len(self.memory) > 64:
                     self.memory.pop(8)
