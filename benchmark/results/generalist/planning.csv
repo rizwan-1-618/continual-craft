@@ -1,0 +1,11 @@
+id,possible,solved,impossible,stopped,immediate,falseImmediate,capped,gainedVsGreedy,lostVsGreedy
+greedy,470,433,97,97,77,25,0,0,0
+small-mixed-17,470,437,97,97,77,25,0,4,0
+large-local-17,470,370,97,97,77,25,0,0,63
+large-mixed-17,470,432,97,97,77,30,0,3,4
+small-mixed-43,470,437,97,97,77,25,0,4,0
+large-local-43,470,407,97,97,77,25,0,0,26
+large-mixed-43,470,435,97,97,77,26,0,2,0
+small-mixed-91,470,437,97,97,77,25,0,4,0
+large-local-91,470,418,97,97,77,25,0,0,15
+large-mixed-91,470,436,97,97,77,26,0,3,0

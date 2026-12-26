@@ -1,0 +1,42 @@
+{
+  "originalSessions": [
+    "spectator-0zyewp",
+    "routes52-vmNPIZ"
+  ],
+  "sha256": {
+    "bot.log": "ff22ea52bbc5724eaa3ec7be568b5561325d07d88dfd335f74395f2afb16bf6c",
+    "07-V51/wooden_tools-314-table_moved-online/events.jsonl": "a23000d9eaa932d74e3225089a78381932589cebf72435c662e94394e00b767d",
+    "08-V52/wooden_tools-314-table_moved-online/events.jsonl": "ba531941cd6b0f005723502678b2f9318e7a0635eb48188231c327f5c0732cbd",
+    "plan.json": "b21be3b9f98fca3e0ecc27a80c1546d8275b9671b47145026f27aee97e6e9b9c",
+    "attempts.jsonl": "fb73cb7362dffc4bdeaaaacf381c18b85cf0085e74db1b35dbb8e1fb20c87dd1",
+    "paper.log": "ccaf222c58dc99096e92c6d50e8668ab05bd7a82d3072dd3f7e0ebcc53268c2e"
+  },
+  "timeoutMs": 30000,
+  "gaps": [
+    {
+      "trial": "07-V51",
+      "samples": 47,
+      "first": 307,
+      "last": 89310,
+      "longGapsMs": [
+        [
+          44648,
+          89310
+        ]
+      ]
+    },
+    {
+      "trial": "08-V52",
+      "samples": 67,
+      "first": 307,
+      "last": 81247,
+      "longGapsMs": [
+        [
+          24104,
+          40295
+        ]
+      ]
+    }
+  ],
+  "partialControlAttempts": 11
+}

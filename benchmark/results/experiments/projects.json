@@ -1,0 +1,215 @@
+[
+  {
+    "session": "session-mVpzxd",
+    "spawn": {
+      "x": 214,
+      "y": 67,
+      "z": -75
+    },
+    "projects": true,
+    "frozen": true,
+    "recentMemory": false,
+    "seed": "42896",
+    "duration": 130,
+    "decisions": 52,
+    "forced": 18,
+    "stopped": 0,
+    "proposals": 6,
+    "completions": 5,
+    "replayed": 52,
+    "projectActions": 52,
+    "deposits": 12,
+    "timeline": [
+      {
+        "item": "spruce_fence_gate",
+        "quantity": 1,
+        "steps": 0,
+        "reason": "started"
+      },
+      {
+        "item": "spruce_fence_gate",
+        "quantity": 1,
+        "steps": 16,
+        "reason": "completed"
+      },
+      {
+        "item": "ladder",
+        "quantity": 3,
+        "steps": 0,
+        "reason": "started"
+      },
+      {
+        "item": "ladder",
+        "quantity": 3,
+        "steps": 8,
+        "reason": "completed"
+      },
+      {
+        "item": "spruce_slab",
+        "quantity": 6,
+        "steps": 0,
+        "reason": "started"
+      },
+      {
+        "item": "spruce_slab",
+        "quantity": 6,
+        "steps": 9,
+        "reason": "completed"
+      },
+      {
+        "item": "spruce_boat",
+        "quantity": 1,
+        "steps": 0,
+        "reason": "started"
+      },
+      {
+        "item": "spruce_boat",
+        "quantity": 1,
+        "steps": 5,
+        "reason": "completed"
+      },
+      {
+        "item": "composter",
+        "quantity": 1,
+        "steps": 0,
+        "reason": "started"
+      },
+      {
+        "item": "composter",
+        "quantity": 1,
+        "steps": 11,
+        "reason": "completed"
+      },
+      {
+        "item": "barrel",
+        "quantity": 1,
+        "steps": 0,
+        "reason": "started"
+      }
+    ],
+    "failedSkills": [
+      "gather_log_1",
+      "craft_composter"
+    ],
+    "initialSha256": "99c7c300a0e662f254254905f88f04b42a799dccffbd3315b2dd617cf5eb52cd",
+    "activitySha256": "2faa25b6b9e4d7451de0f5621a3905a3f89876f2de6a9f484a513d43fbec642c",
+    "actions": 52,
+    "succeeded": 50,
+    "deaths": 0,
+    "updates": 18229,
+    "changed": 0,
+    "l2": 0,
+    "retained": 64,
+    "sha256": "99c7c300a0e662f254254905f88f04b42a799dccffbd3315b2dd617cf5eb52cd"
+  },
+  {
+    "session": "session-48CiR0",
+    "spawn": {
+      "x": 205,
+      "y": 67,
+      "z": -74
+    },
+    "projects": true,
+    "frozen": false,
+    "recentMemory": false,
+    "seed": "42896",
+    "duration": 130,
+    "decisions": 52,
+    "forced": 17,
+    "stopped": 2,
+    "proposals": 6,
+    "completions": 3,
+    "replayed": 50,
+    "projectActions": 49,
+    "deposits": 10,
+    "timeline": [
+      {
+        "item": "spruce_fence_gate",
+        "quantity": 1,
+        "steps": 0,
+        "reason": "started"
+      },
+      {
+        "item": "spruce_fence_gate",
+        "quantity": 1,
+        "steps": 17,
+        "reason": "blocked"
+      },
+      {
+        "item": "ladder",
+        "quantity": 3,
+        "steps": 0,
+        "reason": "started"
+      },
+      {
+        "item": "ladder",
+        "quantity": 3,
+        "steps": 5,
+        "reason": "completed"
+      },
+      {
+        "item": "spruce_slab",
+        "quantity": 6,
+        "steps": 0,
+        "reason": "started"
+      },
+      {
+        "item": "spruce_slab",
+        "quantity": 6,
+        "steps": 9,
+        "reason": "completed"
+      },
+      {
+        "item": "spruce_boat",
+        "quantity": 1,
+        "steps": 0,
+        "reason": "started"
+      },
+      {
+        "item": "spruce_boat",
+        "quantity": 1,
+        "steps": 7,
+        "reason": "completed"
+      },
+      {
+        "item": "spruce_fence_gate",
+        "quantity": 1,
+        "steps": 0,
+        "reason": "started"
+      },
+      {
+        "item": "spruce_fence_gate",
+        "quantity": 1,
+        "steps": 6,
+        "reason": "blocked"
+      },
+      {
+        "item": "composter",
+        "quantity": 1,
+        "steps": 0,
+        "reason": "started"
+      }
+    ],
+    "failedSkills": [
+      "gather_log_1",
+      "craft_spruce_fence_gate",
+      "craft_spruce_fence_gate",
+      "craft_spruce_fence_gate",
+      "gather_log_1",
+      "pickup_423",
+      "craft_spruce_fence_gate",
+      "craft_spruce_fence_gate",
+      "craft_spruce_fence_gate"
+    ],
+    "initialSha256": "99c7c300a0e662f254254905f88f04b42a799dccffbd3315b2dd617cf5eb52cd",
+    "activitySha256": "bd39fb05348bd4138263c8c0cf06791aef71f0ea09dea9e9143ca2e48401e8ed",
+    "actions": 50,
+    "succeeded": 41,
+    "deaths": 0,
+    "updates": 18279,
+    "changed": 1197,
+    "l2": 1.4538386034757484,
+    "retained": 64,
+    "sha256": "4c493a6a42e9acfb64f375bbb8c80c7a34d7f1e8372c43c811d911ca4872a0dc"
+  }
+]

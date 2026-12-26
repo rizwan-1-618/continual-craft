@@ -1,7 +1,10 @@
+import { featureMenu, rank, validRanker, type Ranker } from './generalist.ts'
+import { createSearchControl } from './search-control.ts'
 import { randomUUID } from 'node:crypto'
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { trainingFeatureNames, trainingFeatures } from './training-features.ts'
 import { failedOrderRetry, orderCandidates, orderProfile } from './order-policy.ts'
+import { protectMaterials, recipeFeatureNames, recipeFeatures, recipePlan } from './recipes.ts'
 import { seededRandom } from './recovery-network.ts'
 import type { DecisionContext, TrainingCandidate, TrainingObservation, TrainingTransition } from './training-data.ts'
 import type { BenchmarkBotConfig, EvaluationControls } from './benchmark-protocol.ts'
@@ -15,6 +18,10 @@ const actionCount = trainingFeatureNames.filter(name => name.startsWith('action_
 const baseSize = trainingFeatureNames.length + directions.length
 const kindsCount = actionCount + directions.length + 1
 const inputSize = 1 + baseSize + 10 * kindsCount + layers * width
+// The last six condition groups have four unused compass-direction
+// coordinates each. Keep the v2 ordering, gates and recurrent cells intact.
+export const recipeSlots = recipeFeatureNames.map((_, i) =>
+  1 + baseSize + (4 + Math.floor(i / directions.length)) * kindsCount + actionCount + i % directions.length)
 const valueSize = 10
 const zeros = (size: number) => Array<number>(size).fill(0)
 const dot = (a: number[], b: number[]) => a.reduce((sum, value, i) => sum + value * b[i], 0)
@@ -30,7 +37,10 @@ function parameters(size: number) {
 type Parameters = ReturnType<typeof parameters>
 type Experience = { x: number[]; target: number[]; preference?: number[] }
 export type OnlineCheckpoint = {
-  version: 'minecraft-online-v2'
+  version: 'minecraft-online-v2' | 'minecraft-online-v3' | 'minecraft-online-v4'
+  ranker?: Ranker
+  recipeInputs?: string[]
+  replayRng?: number
   orderProfile?: typeof orderProfile
   features: string[]
   updates: number
@@ -54,15 +64,45 @@ export function newOnlineCheckpoint(seed = 42): OnlineCheckpoint {
     policy: parameters(inputSize), memory: [], rng: seed >>> 0 }
 }
 
+// Explicit migration only. Never reinterpret an already trained coordinate
+// or change the random stream of an archived v2 model.
+export function workshopCheckpoint(base: OnlineCheckpoint, useRecipes = true): OnlineCheckpoint {
+  validate(base)
+  if (base.version !== 'minecraft-online-v2') throw new Error('Expected a v2 starting checkpoint')
+  const vectors = [...base.heads, base.policy].flatMap(p => [p.w, p.mean, p.power])
+  for (const e of base.memory) vectors.push(e.x, ...(e.preference ? [e.preference] : []))
+  if (useRecipes && vectors.some(v => recipeSlots.some(i => v[i] !== 0))) {
+    throw new Error('Cannot replace an occupied recipe input')
+  }
+  return { ...structuredClone(base), version: 'minecraft-online-v3',
+    recipeInputs: useRecipes ? [...recipeFeatureNames] : [], replayRng: (base.rng ^ 0x9e3779b9) >>> 0 }
+}
+
+// The new branch is trained offline. The original heads, memory, random
+// streams and optimizer retain their previous online adaptation semantics.
+export function generalistCheckpoint(base: OnlineCheckpoint, ranker: Ranker): OnlineCheckpoint {
+  validate(base)
+  if (base.version !== 'minecraft-online-v3' || !base.recipeInputs?.length || !validRanker(ranker))
+    throw new Error('Expected a v3 recipe checkpoint and a valid ranker')
+  return structuredClone({ ...base, version: 'minecraft-online-v4' as const, ranker })
+}
+
 function validate(value: OnlineCheckpoint) {
   const vector = (v: unknown, n: number) => Array.isArray(v) && v.length === n &&
     v.every(number => Number.isFinite(number) && Math.abs(number) <= 1e6)
   const valid = (p: Parameters, n: number) => p && vector(p.w, n) && vector(p.mean, n) &&
     vector(p.power, n) && p.power.every(v => v >= 0)
-  if (!value || (value.orderProfile !== undefined && value.orderProfile !== orderProfile) ||
-      value.version !== 'minecraft-online-v2' || !Number.isSafeInteger(value.updates) || value.updates < 0 ||
+  const uint32 = (n: unknown) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 0xffffffff
+  const schema = value?.version === 'minecraft-online-v2'
+    ? value.recipeInputs === undefined && value.replayRng === undefined
+    : (value?.version === 'minecraft-online-v3' || value?.version === 'minecraft-online-v4') && uint32(value.replayRng) && Array.isArray(value.recipeInputs) &&
+      (value.recipeInputs.length === 0 || JSON.stringify(value.recipeInputs) === JSON.stringify(recipeFeatureNames))
+  const validHead = value?.version === 'minecraft-online-v4'
+    ? value.recipeInputs?.length && validRanker(value.ranker) : value?.ranker === undefined
+  if (!schema || !validHead || (value.orderProfile !== undefined && value.orderProfile !== orderProfile) ||
+      !Number.isSafeInteger(value.updates) || value.updates < 0 ||
       JSON.stringify(value.features) !== JSON.stringify(trainingFeatureNames) ||
-      !Number.isInteger(value.rng) || value.rng < 0 || value.rng > 0xffffffff ||
+      !uint32(value.rng) ||
       !Array.isArray(value.heads) || value.heads.length !== 4 || !value.heads.every(p => valid(p, inputSize)) ||
       !Array.isArray(value.recurrent) || value.recurrent.length !== layers * width ||
       !value.recurrent.every(p => valid(p, 1 + 2 * width)) || !valid(value.value, valueSize) || !valid(value.policy, inputSize) ||
@@ -102,7 +142,7 @@ function adjust(p: Parameters, x: number[], error: number, rate: number) {
   }
 }
 
-function encode(c: DecisionContext, choice: TrainingCandidate, recent: number[]) {
+function encode(c: DecisionContext, choice: TrainingCandidate, recent: number[], plan?: ReturnType<typeof recipePlan>) {
   const base = [...trainingFeatures(c, choice), ...directions.map(id => Number(id === choice.id))]
   const kinds = [...base.slice(0, actionCount), ...base.slice(trainingFeatureNames.length),
     Number(choice.produces === c.objective.item)]
@@ -124,6 +164,10 @@ function encode(c: DecisionContext, choice: TrainingCandidate, recent: number[])
   })
   const x = [1, ...base, ...context,
     ...recent.map((v, i) => v === 0 ? 0 : v * gate[i])]
+  if (plan) {
+    const inputs = recipeFeatures(c, choice, plan)
+    recipeSlots.forEach((slot, i) => { x[slot] = inputs[i] })
+  }
   if (x.length !== inputSize || !x.every(Number.isFinite)) throw new Error('Invalid online learner features')
   return { base, x, gate }
 }
@@ -164,51 +208,48 @@ function distanceSquared(a: number[], x: number[]) {
   return distance
 }
 
-function recall(memory: Experience[], x: number[]) {
+function recall(memory: Experience[], x: number[], fade = false) {
   const matches = []
-  for (const example of memory) {
+  for (const [age, example] of memory.entries()) {
     const distance = distanceSquared(example.x, x)
-    if (distance < 1) matches.push({ distance, example })
+    if (distance < 1) matches.push({ distance, example, age })
   }
   const nearest = matches.sort((a, b) => a.distance - b.distance).slice(0, 3)
-  return nearest.reduce((sum, { distance, example }) => sum + (1 - distance) * utility(example.target), 0) /
+  const mean = nearest.reduce((sum, { distance, example }) => sum + (1 - distance) * utility(example.target), 0) /
     Math.max(1, nearest.length)
+  // Earned memory keeps the newest moment first, so a slot's index counts the
+  // moments stored since. A recollection fades with the age of its newest
+  // match, and a long-untested belief stops outvoting the weights.
+  return fade && nearest.length ? mean * 0.97 ** Math.min(...nearest.map(m => m.age)) : mean
 }
 
 type Layer = { input: number[]; activation: number[]; rate: number }
-type Options = { rules?: EvaluationControls['rules']; learn?: boolean; replay?: boolean; recall?: boolean; guard?: boolean }
-export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Options = {}) {
-  validate(initial)
-  if (options.rules && options.learn !== false) throw new Error('Order rule overrides require frozen evaluation')
-  const rules = options.rules ?? (initial.orderProfile ? 'full' : 'legacy')
-  const state = structuredClone(initial)
-  const empty = zeros(layers * width)
-  let recent = [...empty]
-  let previous: Layer[] = []
-  const failures = new Map<string, number>()
+type Options = {
+  rules?: EvaluationControls['rules']; reserveMaterials?: boolean; learn?: boolean
+  replay?: boolean; recall?: boolean; guard?: boolean; recentMemory?: boolean; boundedSearch?: boolean
+  // Opt-in episodic memory that admits by surprise and evicts what the weights already predict.
+  earnedMemory?: boolean; recencyRecall?: boolean
+  // Read failure, acquisition and deposit forecasts as the 0 to 1 quantities they estimate.
+  boundedOutcomes?: boolean
+  // A fresh success retires the failures stored for the same situation.
+  supersede?: boolean
+}
+// The four opt-in memory settings that were scored together.
+export const completeMemory = { boundedOutcomes: true, earnedMemory: true, recencyRecall: true, supersede: true } as const
+// Shared eligibility and retry state. This layer never runs a network.
+export function createActionFilter(rules: EvaluationControls['rules'], options: Options = {}) {
   let segment = ''
-  let trace: number[][] = []
   const key = (c: DecisionContext) => JSON.stringify([c.segment, c.phase, c.objective.item, c.objective.quantity])
+  const failures = new Map<string, number>()
+  const search = options.boundedSearch ? createSearchControl() : undefined
 
-  function resetContext() {
-    failures.clear()
-    recent = [...empty]
-    previous = []
+  function reset() {
     segment = ''
-    trace = []
+    failures.clear()
+    search?.reset()
   }
 
-  function weightScore(x: number[]) {
-    return utility(state.heads.map(p => dot(p.w, x))) + dot(state.policy.w, x)
-  }
-
-  function score(c: DecisionContext, candidate: TrainingCandidate) {
-    const { x } = encode(c, candidate, segment === key(c) ? recent : empty)
-    const memory = options.recall === false ? 0 : recall(state.memory, x)
-    return weightScore(x) + 0.3 * memory
-  }
-
-  function eligible(c: DecisionContext) {
+  function allowed(c: DecisionContext) {
     if (options.guard === false) return c.candidates
     if (rules !== 'legacy' && c.objective.item !== 'free_play') {
       const counts = segment === key(c) ? failures : new Map<string, number>()
@@ -220,26 +261,108 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
     return choices.length ? choices : c.candidates
   }
 
+  function eligible(c: DecisionContext) {
+    const offered = allowed(c)
+    const choices = search && segment === key(c) ? search.filter(c, offered) : offered
+    return options.reserveMaterials ? protectMaterials(c, choices) : choices
+  }
+
+  function observe(row: TrainingTransition) {
+    if (row.outcome === 'cancelled') return reset()
+    if (key(row) !== segment) {
+      reset()
+      segment = key(row)
+    }
+    search?.observe(row)
+    // Numbered resource choices can refer to a different block on each
+    // observation. Only count failures for the stable order interactions.
+    if (rules !== 'legacy' && (row.selected === 'inspect_supply_chest' ||
+        row.selected === 'store_' + row.objective.item || row.selected === 'craft_' + row.objective.item)) {
+      if (row.outcome === 'failed') failures.set(row.selected, (failures.get(row.selected) ?? 0) + 1)
+      else failures.delete(row.selected)
+    }
+  }
+  return { eligible, observe, reset }
+}
+
+export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Options = {}) {
+  validate(initial)
+  if (options.rules && options.learn !== false) throw new Error('Order rule overrides require frozen evaluation')
+  const rules = options.rules ?? (initial.orderProfile ? 'full' : 'legacy')
+  const filter = createActionFilter(rules, options)
+  const { eligible } = filter
+  const state = structuredClone(initial)
+  const empty = zeros(layers * width)
+  let recent = [...empty]
+  let previous: Layer[] = []
+  let segment = ''
+  let trace: number[][] = []
+  const key = (c: DecisionContext) => JSON.stringify([c.segment, c.phase, c.objective.item, c.objective.quantity])
+
+  function resetContext() {
+    filter.reset()
+    recent = [...empty]
+    previous = []
+    segment = ''
+    trace = []
+  }
+
+  function weightScore(x: number[]) {
+    return utility(state.heads.map(p => dot(p.w, x))) + dot(state.policy.w, x)
+  }
+
+  // Shared features let repeated failure of one action push the failure
+  // forecast of untried actions above 1 and their acquisition below 0.
+  // Those values rank an untested option below a known failure forever.
+  function decisionScore(x: number[]) {
+    if (!options.boundedOutcomes) return weightScore(x)
+    const heads = state.heads.map((p, i) => i < 3 ? bound(dot(p.w, x), 0, 1) : dot(p.w, x))
+    return utility(heads) + dot(state.policy.w, x)
+  }
+
+  const planFor = (c: DecisionContext) => state.recipeInputs?.length && c.objective.item !== 'free_play'
+    ? recipePlan(c) : undefined
+
+  const menuFor = (c: DecisionContext) => state.ranker && c.objective.item !== 'free_play' ? featureMenu(c) : undefined
+  function residual(c: DecisionContext, candidate: TrainingCandidate, menu = menuFor(c)) {
+    if (!menu || !state.ranker) return 0
+    const i = c.candidates.findIndex(x => x.id === candidate.id)
+    const row = i < 0 ? featureMenu({ ...c, candidates: [...c.candidates, candidate] }).at(-1)! : menu[i]
+    return rank(state.ranker, row)
+  }
+
+  function score(c: DecisionContext, candidate: TrainingCandidate, plan = planFor(c), menu = menuFor(c)) {
+    const { x } = encode(c, candidate, segment === key(c) ? recent : empty, plan)
+    const memory = options.recall === false ? 0 : recall(state.memory, x, options.recencyRecall)
+    return decisionScore(x) + 0.3 * memory + residual(c, candidate, menu)
+  }
+
   function choose(c: DecisionContext) {
     let best: { id: string; value: number } | undefined
+    const plan = planFor(c)
+    const menu = menuFor(c)
     for (const candidate of eligible(c)) {
-      const value = score(c, candidate)
+      const value = score(c, candidate, plan, menu)
       if (!best || value > best.value) best = { id: candidate.id, value }
     }
     return best?.id
   }
 
-  function draw(limit: number) {
-    state.rng = (Math.imul(state.rng, 1664525) + 1013904223) >>> 0
-    return Math.floor(state.rng / 2 ** 32 * limit)
+  function draw(limit: number, replay = false) {
+    // v2 shared these draws. In v3 rehearsal cannot shift admission draws.
+    const stream = replay && state.version !== 'minecraft-online-v2' ? 'replayRng' : 'rng'
+    const next = (Math.imul(state[stream]!, 1664525) + 1013904223) >>> 0
+    state[stream] = next
+    return Math.floor(next / 2 ** 32 * limit)
   }
 
   function trainRanking(row: TrainingTransition, example: Experience) {
+    const plan = planFor(row)
     let top = -Infinity
     let difference: number[] | undefined
     for (const other of row.candidates) {
       if (other.id === row.selected || (other.failedRecently && options.guard !== false)) continue
-      const alternative = encode(row, other, recent).x
+      const alternative = encode(row, other, recent, plan).x
       const value = weightScore(alternative)
       if (value > top && alternative.some((v, i) => v !== example.x[i])) {
         top = value
@@ -311,14 +434,8 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
       resetContext()
       segment = key(row)
     }
-    // Numbered resource choices can refer to a different block on each
-    // observation. Only count failures for the stable order interactions.
-    if (rules !== 'legacy' && (row.selected === 'inspect_supply_chest' ||
-        row.selected === 'store_' + row.objective.item || row.selected === 'craft_' + row.objective.item)) {
-      if (row.outcome === 'failed') failures.set(row.selected, (failures.get(row.selected) ?? 0) + 1)
-      else failures.delete(row.selected)
-    }
-    const { base, x, gate } = encode(row, candidate, recent)
+    filter.observe(row)
+    const { base, x, gate } = encode(row, candidate, recent, planFor(row))
     const before = goalFeatures(row, row.before)
     const after = goalFeatures(row, row.after)
     const forecast = after.complete ? 1 : 0.95 * bound(dot(state.value.w, after.x), 0, 1)
@@ -345,16 +462,49 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
         }
         trainRanking(row, example)
       }
+      if (options.supersede && source === 'self' && row.outcome === 'succeeded') {
+        // The mirror of the rule above. A fresh success in the same situation
+        // retires the failures stored for it, so one unlucky attempt cannot
+        // stay in memory as the most surprising thing the model ever saw.
+        const similar = (e: Experience) => distanceSquared(e.x, x) < 0.1
+        state.memory = state.memory.filter(e => !e.target[0] || !similar(e))
+      }
       if (options.replay !== false && state.memory.length) {
         for (let i = 0; i < 3; i++) {
-          const old = state.memory[draw(state.memory.length)]
+          const old = state.memory[draw(state.memory.length, true)]
           state.heads.forEach((p, j) => adjust(p, old.x, old.target[j] - dot(p.w, old.x), 0.22))
           if (old.preference) imitate(old.preference, 0.22)
         }
       }
       state.updates++
-      const slot = state.memory.length < memorySize ? state.memory.length : draw(state.updates)
-      if (slot < memorySize) state.memory[slot] = example
+      if (options.earnedMemory && source === 'self') {
+        // A moment earns a slot by being harder to predict than the easiest
+        // stored one. What the weights already reproduce has been absorbed
+        // and is the first to go. Newest first, so order records recency.
+        const unexplained = (e: Experience) => Math.sqrt(state.heads.reduce((sum, p, j) =>
+          sum + (e.target[j] - dot(p.w, e.x)) ** 2, 0) / state.heads.length) +
+          (e.preference ? Math.max(0, 1 - weightScore(e.preference)) : 0)
+        if (state.memory.length < memorySize) state.memory.unshift(example)
+        else {
+          let weakest = 0, least = Infinity
+          state.memory.forEach((e, i) => {
+            const value = unexplained(e)
+            if (value <= least) { least = value; weakest = i }
+          })
+          if (Math.sqrt(dot(errors, errors) / errors.length) > least) {
+            state.memory.splice(weakest, 1)
+            state.memory.unshift(example)
+          }
+        }
+      } else if (options.recentMemory && source === 'self') {
+        // Use the first eight slots as a FIFO once full. Newest first also
+        // breaks equal-distance recall ties in favor of the latest feedback.
+        state.memory.unshift(example)
+        if (state.memory.length > memorySize) state.memory.splice(8, 1)
+      } else {
+        const slot = state.memory.length < memorySize ? state.memory.length : draw(state.updates)
+        if (slot < memorySize) state.memory[slot] = example
+      }
     }
     trace = row.outcome === 'failed' ? [] : [x, ...trace.slice(0, 1)]
     advance(base, target, surprise)
@@ -363,11 +513,13 @@ export function createOnlineLearner(initial = newOnlineCheckpoint(), options: Op
   // Read-only decomposition for replaying benchmark traces. The live bot
   // continues to call choose/observe and never receives a scoring label.
   function explain(c: DecisionContext, candidate: TrainingCandidate) {
-    const { x } = encode(c, candidate, segment === key(c) ? recent : empty)
+    const { x } = encode(c, candidate, segment === key(c) ? recent : empty, planFor(c))
     const heads = state.heads.map(p => dot(p.w, x))
     const preference = dot(state.policy.w, x)
-    const recallBonus = options.recall === false ? 0 : 0.3 * recall(state.memory, x)
-    return { heads, preference, recallBonus, total: utility(heads) + preference + recallBonus }
+    const recallBonus = options.recall === false ? 0 : 0.3 * recall(state.memory, x, options.recencyRecall)
+    const general = residual(c, candidate)
+    return { heads, preference, recallBonus, ...(state.ranker ? { general } : {}),
+      total: decisionScore(x) + recallBonus + general }
   }
 
   return { choose, eligible, score, explain, observe, resetContext, snapshot: () => structuredClone(state) }
@@ -380,7 +532,7 @@ export function observedTargets(row: TrainingTransition) {
   return targets(row, 0).slice(0, 3)
 }
 
-export function openOnlinePolicy(config: BenchmarkBotConfig['online']) {
+export function openOnlinePolicy(config: BenchmarkBotConfig['online'], reserveMaterials = false) {
   if (!config) throw new Error('Missing online policy configuration')
   const { path, split } = config
   const checkpoint = readOnlineCheckpoint(path)
@@ -389,14 +541,43 @@ export function openOnlinePolicy(config: BenchmarkBotConfig['online']) {
   if (controls && (split !== 'evaluation' || typeof controls.verifiedAccess !== 'boolean' ||
     !['legacy', 'retry', 'full'].includes(controls.rules))) throw new Error('Invalid frozen evaluation controls')
   const rules = controls?.rules ?? (profile ? 'full' : 'legacy')
-  const learner = createOnlineLearner(checkpoint, { learn: split === 'development', rules: controls?.rules })
+  const learner = createOnlineLearner(checkpoint, { learn: split === 'development', rules: controls?.rules, reserveMaterials })
   return {
     rules, verifiedAccess: controls?.verifiedAccess ?? profile,
     // Every experimental arm uses the same deposit recheck, independent of the movement goal.
     recheckStock: controls ? true : profile,
     choose: learner.choose,
+    choices(context: DecisionContext) {
+      const eligible = new Set(learner.eligible(context).map(x => x.id))
+      return context.candidates.map(x => {
+        const { total, recallBonus } = learner.explain(context, x)
+        return { id: x.id, eligible: eligible.has(x.id), score: total, recall: recallBonus }
+      })
+    },
     observe(row: TrainingTransition) {
       if (learner.observe(row)) saveOnlineCheckpoint(path, learner.snapshot())
     },
   }
+}
+
+// Optional starting point for unrelated geography. Preserve each group's
+// mean exploration score. Never touch the six direction-masked groups,
+// some of which carry recipe values in v3. Episodes and history gates can
+// still differentiate directions, as can subsequent feedback.
+export function neutralCompass(initial: OnlineCheckpoint): OnlineCheckpoint {
+  validate(initial)
+  const copy = structuredClone(initial)
+  const offsets = [1 + trainingFeatureNames.length,
+    ...Array.from({ length: 4 }, (_, i) => 1 + baseSize + i * kindsCount + actionCount)]
+  for (const block of [...copy.heads, copy.policy]) {
+    for (const vector of [block.w, block.mean, block.power]) {
+      for (const offset of offsets) {
+        const end = offset + directions.length
+        const mean = vector.slice(offset, end).reduce((sum, n) => sum + n, 0) / directions.length
+        vector.fill(mean, offset, end)
+      }
+    }
+  }
+  validate(copy)
+  return copy
 }

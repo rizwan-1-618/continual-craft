@@ -1,0 +1,133 @@
+{
+  "planHash": "792202d9652aaac76e31437b36636b33d05d66281be412d12b227cc4bddfaba1",
+  "baseHash": "3783772bdc7752de02a555a1f0bc774088df76b1e11ff2b6a8c07818429e0def",
+  "headHashes": {
+    "V51": "ffef910255e03a83089ab2040772abf222a97b273db5a8d7ed832cd746c81e79",
+    "V52": "813ec5747ef47209f58be9a07614207171da2a80145c10a3d9ea82ccb63feba1"
+  },
+  "budgetSeconds": 150,
+  "trials": [
+    {
+      "index": "01",
+      "arm": "V51",
+      "delivery": {
+        "preciseHandoff": true,
+        "drops": 1,
+        "reservedMs": 36372,
+        "announcedMs": 37034,
+        "firstReceiptMs": 38734,
+        "pickupDelayMs": 1968
+      },
+      "seed": 314,
+      "scenario": "table_moved",
+      "item": "wooden_axe",
+      "status": "joint_success",
+      "completedMs": 70127,
+      "observedMs": 70127,
+      "stock": 3,
+      "received": 1,
+      "receiptMs": 11162,
+      "resumeMs": 2053,
+      "deaths": 0,
+      "failedActions": 0,
+      "handoff": [
+        "reserved",
+        "recipient"
+      ],
+      "receiver": {
+        "searches": 33,
+        "targets": 1,
+        "errors": 0,
+        "firstTargets": [
+          {
+            "ms": 37524,
+            "stack": {
+              "id": 16,
+              "position": {
+                "x": 12.217978824663902,
+                "y": 80,
+                "z": 1.2182382515213712
+              },
+              "distance": 0.2557901596789149
+            }
+          }
+        ]
+      },
+      "replans": 0,
+      "delayed": 3,
+      "samples": 72,
+      "largestGapMs": 1516,
+      "decisions": 19,
+      "forced": 3,
+      "scores": 234,
+      "maxError": 0,
+      "maxTemporal": 2.520265579223633,
+      "differences": [],
+      "unmatchedProjectMenus": 0,
+      "meanProjectDecisionMs": 2.396,
+      "eventsHash": "423bd20d4154dcaa62ac7337614a05969c8886db388d01db6fa4e09f1a529b3d",
+      "trainingHash": "d884ce6b5427bed6f5c2ec90dd121700d72ad06ee7b72428f975478a93a90950"
+    },
+    {
+      "index": "02",
+      "arm": "V52",
+      "delivery": {
+        "preciseHandoff": true,
+        "drops": 1,
+        "reservedMs": 37966,
+        "announcedMs": 38625,
+        "firstReceiptMs": 40518,
+        "pickupDelayMs": 1985
+      },
+      "seed": 314,
+      "scenario": "table_moved",
+      "item": "wooden_axe",
+      "status": "joint_success",
+      "completedMs": 68297,
+      "observedMs": 68297,
+      "stock": 3,
+      "received": 1,
+      "receiptMs": 11155,
+      "resumeMs": 2050,
+      "deaths": 0,
+      "failedActions": 0,
+      "handoff": [
+        "reserved",
+        "recipient"
+      ],
+      "receiver": {
+        "searches": 29,
+        "targets": 1,
+        "errors": 0,
+        "firstTargets": [
+          {
+            "ms": 39309,
+            "stack": {
+              "id": 24,
+              "position": {
+                "x": 12.030538893187153,
+                "y": 80,
+                "z": 1.1579113535043344
+              },
+              "distance": 0.4522073296177154
+            }
+          }
+        ]
+      },
+      "replans": 0,
+      "delayed": 3,
+      "samples": 70,
+      "largestGapMs": 1514,
+      "decisions": 18,
+      "forced": 2,
+      "scores": 221,
+      "maxError": 0,
+      "maxTemporal": 2.4826672077178955,
+      "differences": [],
+      "unmatchedProjectMenus": 0,
+      "meanProjectDecisionMs": 2.031,
+      "eventsHash": "8e130902a89426af73094ce9dbff0bae06b0bfcf8c0b616d2be4cde5222d0e8f",
+      "trainingHash": "bba791e0b49baca085ad2200f2e7eae226aad094f790b2f86739488b8f4bf4bb"
+    }
+  ]
+}

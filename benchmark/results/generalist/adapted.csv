@@ -1,0 +1,49 @@
+model,reverse,replay,suite,updates,wins,cases,cost,misses
+v3,false,false,familiar,23849,384,384,7992,
+v3,false,false,transfer,23849,214,216,6405,72671 72650
+v3,false,false,repaired,23849,2,2,295,
+v3,false,false,old,23849,648,648,13731,
+v3,false,false,building,23849,160,160,3771,
+v3,false,false,negative,23849,0,40,3200,
+v3,false,true,familiar,23849,384,384,7992,
+v3,false,true,transfer,23849,214,216,6407,72671 72650
+v3,false,true,repaired,23849,2,2,295,
+v3,false,true,old,23849,648,648,13731,
+v3,false,true,building,23849,160,160,3767,
+v3,false,true,negative,23849,0,40,3200,
+v3,true,false,familiar,23849,384,384,8005,
+v3,true,false,transfer,23849,214,216,6411,72671 72650
+v3,true,false,repaired,23849,2,2,295,
+v3,true,false,old,23849,648,648,13731,
+v3,true,false,building,23849,160,160,3768,
+v3,true,false,negative,23849,0,40,3200,
+v3,true,true,familiar,23849,384,384,8014,
+v3,true,true,transfer,23849,214,216,6412,72671 72650
+v3,true,true,repaired,23849,2,2,295,
+v3,true,true,old,23849,648,648,13731,
+v3,true,true,building,23849,160,160,3764,
+v3,true,true,negative,23849,0,40,3200,
+v4,false,false,familiar,23849,384,384,7993,
+v4,false,false,transfer,23849,214,216,6404,72671 72650
+v4,false,false,repaired,23849,2,2,295,
+v4,false,false,old,23849,648,648,13731,
+v4,false,false,building,23849,160,160,3767,
+v4,false,false,negative,23849,0,40,3200,
+v4,false,true,familiar,23849,384,384,7993,
+v4,false,true,transfer,23849,214,216,6420,72671 72650
+v4,false,true,repaired,23849,2,2,295,
+v4,false,true,old,23849,648,648,13731,
+v4,false,true,building,23849,160,160,3767,
+v4,false,true,negative,23849,0,40,3200,
+v4,true,false,familiar,23849,384,384,7993,
+v4,true,false,transfer,23849,214,216,6402,72671 72650
+v4,true,false,repaired,23849,2,2,295,
+v4,true,false,old,23849,648,648,13731,
+v4,true,false,building,23849,160,160,3767,
+v4,true,false,negative,23849,0,40,3200,
+v4,true,true,familiar,23849,384,384,7993,
+v4,true,true,transfer,23849,214,216,6403,72671 72650
+v4,true,true,repaired,23849,2,2,295,
+v4,true,true,old,23849,648,648,13731,
+v4,true,true,building,23849,160,160,3767,
+v4,true,true,negative,23849,0,40,3200,

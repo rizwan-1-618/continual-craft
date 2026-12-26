@@ -1,0 +1,294 @@
+{
+  "plan": "23c87aa8568e6992c8de7c71950c9afc6f399c06bf54fbce2aa918694e325601",
+  "attempts": 64,
+  "permutations": [
+    {
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "V51": 48,
+      "V53": 48,
+      "posterior": 49,
+      "noRecall": 21
+    },
+    {
+      "order": [
+        0,
+        1,
+        3,
+        2
+      ],
+      "V51": 47,
+      "V53": 49,
+      "posterior": 47,
+      "noRecall": 32
+    },
+    {
+      "order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "V51": 45,
+      "V53": 47,
+      "posterior": 48,
+      "noRecall": 28
+    },
+    {
+      "order": [
+        0,
+        2,
+        3,
+        1
+      ],
+      "V51": 46,
+      "V53": 48,
+      "posterior": 40,
+      "noRecall": 29
+    },
+    {
+      "order": [
+        0,
+        3,
+        1,
+        2
+      ],
+      "V51": 48,
+      "V53": 47,
+      "posterior": 51,
+      "noRecall": 28
+    },
+    {
+      "order": [
+        0,
+        3,
+        2,
+        1
+      ],
+      "V51": 44,
+      "V53": 47,
+      "posterior": 46,
+      "noRecall": 13
+    },
+    {
+      "order": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "V51": 48,
+      "V53": 49,
+      "posterior": 49,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "V51": 46,
+      "V53": 48,
+      "posterior": 45,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        1,
+        2,
+        0,
+        3
+      ],
+      "V51": 46,
+      "V53": 48,
+      "posterior": 39,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "V51": 49,
+      "V53": 48,
+      "posterior": 43,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "V51": 49,
+      "V53": 48,
+      "posterior": 42,
+      "noRecall": 23
+    },
+    {
+      "order": [
+        1,
+        3,
+        2,
+        0
+      ],
+      "V51": 50,
+      "V53": 49,
+      "posterior": 46,
+      "noRecall": 23
+    },
+    {
+      "order": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "V51": 46,
+      "V53": 47,
+      "posterior": 51,
+      "noRecall": 28
+    },
+    {
+      "order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "V51": 47,
+      "V53": 47,
+      "posterior": 41,
+      "noRecall": 29
+    },
+    {
+      "order": [
+        2,
+        1,
+        0,
+        3
+      ],
+      "V51": 49,
+      "V53": 47,
+      "posterior": 43,
+      "noRecall": 21
+    },
+    {
+      "order": [
+        2,
+        1,
+        3,
+        0
+      ],
+      "V51": 47,
+      "V53": 49,
+      "posterior": 45,
+      "noRecall": 32
+    },
+    {
+      "order": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "V51": 46,
+      "V53": 46,
+      "posterior": 40,
+      "noRecall": 13
+    },
+    {
+      "order": [
+        2,
+        3,
+        1,
+        0
+      ],
+      "V51": 48,
+      "V53": 47,
+      "posterior": 48,
+      "noRecall": 28
+    },
+    {
+      "order": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "V51": 43,
+      "V53": 46,
+      "posterior": 48,
+      "noRecall": 28
+    },
+    {
+      "order": [
+        3,
+        0,
+        2,
+        1
+      ],
+      "V51": 49,
+      "V53": 46,
+      "posterior": 48,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "V51": 47,
+      "V53": 47,
+      "posterior": 41,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        3,
+        1,
+        2,
+        0
+      ],
+      "V51": 49,
+      "V53": 48,
+      "posterior": 46,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        3,
+        2,
+        0,
+        1
+      ],
+      "V51": 47,
+      "V53": 46,
+      "posterior": 41,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "V51": 46,
+      "V53": 47,
+      "posterior": 50,
+      "noRecall": 28
+    }
+  ]
+}

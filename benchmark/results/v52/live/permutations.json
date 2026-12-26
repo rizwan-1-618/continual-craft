@@ -1,0 +1,318 @@
+{
+  "plan": "eaf4f2b5390debd3b17986ae598e5db4615b3e7ebf9f7d2450de2cf6b192d7a4",
+  "attempts": 64,
+  "permutations": [
+    {
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "V51": 48,
+      "V52": 48,
+      "pooled": 48,
+      "posterior": 49,
+      "noRecall": 21
+    },
+    {
+      "order": [
+        0,
+        1,
+        3,
+        2
+      ],
+      "V51": 47,
+      "V52": 49,
+      "pooled": 48,
+      "posterior": 47,
+      "noRecall": 32
+    },
+    {
+      "order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "V51": 45,
+      "V52": 45,
+      "pooled": 45,
+      "posterior": 48,
+      "noRecall": 28
+    },
+    {
+      "order": [
+        0,
+        2,
+        3,
+        1
+      ],
+      "V51": 46,
+      "V52": 49,
+      "pooled": 47,
+      "posterior": 40,
+      "noRecall": 29
+    },
+    {
+      "order": [
+        0,
+        3,
+        1,
+        2
+      ],
+      "V51": 48,
+      "V52": 46,
+      "pooled": 48,
+      "posterior": 51,
+      "noRecall": 28
+    },
+    {
+      "order": [
+        0,
+        3,
+        2,
+        1
+      ],
+      "V51": 44,
+      "V52": 47,
+      "pooled": 45,
+      "posterior": 46,
+      "noRecall": 13
+    },
+    {
+      "order": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "V51": 48,
+      "V52": 49,
+      "pooled": 49,
+      "posterior": 49,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "V51": 46,
+      "V52": 48,
+      "pooled": 47,
+      "posterior": 45,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        1,
+        2,
+        0,
+        3
+      ],
+      "V51": 46,
+      "V52": 46,
+      "pooled": 38,
+      "posterior": 39,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "V51": 49,
+      "V52": 48,
+      "pooled": 48,
+      "posterior": 43,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "V51": 49,
+      "V52": 47,
+      "pooled": 41,
+      "posterior": 42,
+      "noRecall": 23
+    },
+    {
+      "order": [
+        1,
+        3,
+        2,
+        0
+      ],
+      "V51": 50,
+      "V52": 49,
+      "pooled": 49,
+      "posterior": 46,
+      "noRecall": 23
+    },
+    {
+      "order": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "V51": 46,
+      "V52": 48,
+      "pooled": 47,
+      "posterior": 51,
+      "noRecall": 28
+    },
+    {
+      "order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "V51": 47,
+      "V52": 46,
+      "pooled": 47,
+      "posterior": 41,
+      "noRecall": 29
+    },
+    {
+      "order": [
+        2,
+        1,
+        0,
+        3
+      ],
+      "V51": 49,
+      "V52": 47,
+      "pooled": 40,
+      "posterior": 43,
+      "noRecall": 21
+    },
+    {
+      "order": [
+        2,
+        1,
+        3,
+        0
+      ],
+      "V51": 47,
+      "V52": 49,
+      "pooled": 49,
+      "posterior": 45,
+      "noRecall": 32
+    },
+    {
+      "order": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "V51": 46,
+      "V52": 45,
+      "pooled": 37,
+      "posterior": 40,
+      "noRecall": 13
+    },
+    {
+      "order": [
+        2,
+        3,
+        1,
+        0
+      ],
+      "V51": 48,
+      "V52": 48,
+      "pooled": 48,
+      "posterior": 48,
+      "noRecall": 28
+    },
+    {
+      "order": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "V51": 43,
+      "V52": 47,
+      "pooled": 44,
+      "posterior": 48,
+      "noRecall": 28
+    },
+    {
+      "order": [
+        3,
+        0,
+        2,
+        1
+      ],
+      "V51": 49,
+      "V52": 46,
+      "pooled": 49,
+      "posterior": 48,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "V51": 47,
+      "V52": 46,
+      "pooled": 38,
+      "posterior": 41,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        3,
+        1,
+        2,
+        0
+      ],
+      "V51": 49,
+      "V52": 48,
+      "pooled": 49,
+      "posterior": 46,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        3,
+        2,
+        0,
+        1
+      ],
+      "V51": 47,
+      "V52": 46,
+      "pooled": 39,
+      "posterior": 41,
+      "noRecall": 15
+    },
+    {
+      "order": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "V51": 46,
+      "V52": 47,
+      "pooled": 46,
+      "posterior": 50,
+      "noRecall": 28
+    }
+  ]
+}

@@ -70,8 +70,7 @@ export function failureKind(message: string) {
   return 'other'
 }
 
-export function summarizeRun(batch: string, r: Result, suite: 'legacy' | 'transfer') {
-  const dir = directory(r)
+export function summarizeRun(batch: string, r: Result, suite: 'legacy' | 'transfer', dir = directory(r)) {
   const path = join(batch, dir)
   assert.deepEqual(json(join(path, 'result.json')), r)
   const { header, rows } = training(path)

@@ -2,7 +2,7 @@
 
 The directory date is the day the study started in India. The first two sessions were on 13 December. The continuation began at 00:30 IST on 14 December. Times inside the free-play CSV use UTC. Other trial durations are in milliseconds relative to each trial.
 
-[Benchmark review](../../../CLA_CRAFT_BENCHMARK.md) · [Architecture](../../../cla-craft-model.md) · [Open-world record](../../../OPEN_WORLD_SESSION.md) · [Protocol](../../PROTOCOL.md) · [Current model state](../../../CLA_CRAFT_CURRENT_STATE.md) · [Next steps](../../../CLA_CRAFT_NEXT_STEPS.md)
+[Benchmark review](../../../docs/BENCHMARK.md) · [Architecture](../../../docs/MODEL.md) · [Open-world record](../../../docs/studies/OPEN_WORLD_SESSION.md) · [Protocol](../../../docs/PROTOCOL.md) · [Current model state](../../../docs/CURRENT_STATE.md) · [Next steps](../../../docs/NEXT_STEPS.md)
 
 ## Pause after trial 111
 
@@ -16,7 +16,7 @@ The directory date is the day the study started in India. The first two sessions
 | [Development decisions](development-111.csv) | 262 | Reconstruct each selection before applying the feedback. Help actions are excluded from this choice count. The learning counter also includes completed help actions. |
 | [Pause checksums](pause-111.sha256) | 814 | Checkpoints, archived ledgers, raw trial records, route tables, observation files and these four extracts. The local archive is `.learning/experiments/transfer-cbaPyT/pause-111/`. |
 
-Use `dir` to join a trial to its decisions. A decision time is when the action outcome was logged. Scores use the preceding observation. Only an executed action has a measured outcome. [How to interpret the results](../../../CLA_CRAFT_CURRENT_STATE.md#survival-results-at-the-pause) · [Checks before resuming](../../../CLA_CRAFT_NEXT_STEPS.md#check-the-saved-state)
+Use `dir` to join a trial to its decisions. A decision time is when the action outcome was logged. Scores use the preceding observation. Only an executed action has a measured outcome. [How to interpret the results](../../../docs/CURRENT_STATE.md#survival-results-at-the-pause) · [Checks before resuming](../../../docs/NEXT_STEPS.md#check-the-saved-state)
 
 ## Route evidence
 
@@ -25,9 +25,9 @@ Use `dir` to join a trial to its decisions. A decision time is when the action o
 | [Route learning](route-trips.csv) | 164 | Four worlds. Each has 32 learning trips and nine checks with an empty buffer. A positive `margin` favors the open side with retrieval off. |
 | [Control without rehearsal](route-control.csv) | 164 | The control chose its own actions. It could still consult examples on learning trips. |
 | [Physical trips with examples restored](route-restored.csv) | 16 | Compare two final checkpoints on two cues in four worlds. `reached` is a server-verified arrival. `withoutRecall` is a prediction on the same observation. |
-| [What each retrieved example contributed](route-memory.csv) | 62 | The two candidates per restored trip have 57 matching slot contributions and five no-match rows. Only the slot column is zero-based. Sum `contribution` within a candidate. [Calculation and field definitions](../../PROTOCOL.md#checking-individual-memories) |
+| [What each retrieved example contributed](route-memory.csv) | 62 | The two candidates per restored trip have 57 matching slot contributions and five no-match rows. Only the slot column is zero-based. Sum `contribution` within a candidate. [Calculation and field definitions](../../../docs/PROTOCOL.md#checking-individual-memories) |
 
-The first three files comprise **344** physical trips. The fourth explains the last 16. For the [worked example](../../../cla-craft-model.md#how-two-failures-changed-a-live-route), use seed 701, round 41 in the first file, then seed 701, round 43 in the last two.
+The first three files comprise **344** physical trips. The fourth explains the last 16. For the [worked example](../../../docs/MODEL.md#how-two-failures-changed-a-live-route), use seed 701, round 41 in the first file, then seed 701, round 43 in the last two.
 
 ## Records preserved at the earlier pause
 
@@ -42,7 +42,7 @@ The first three files comprise **344** physical trips. The fourth explains the l
 | [Saved file checks](pause.sha256) | 33 file hashes | Includes local checkpoints, measurements and the original copies of the three changing transfer ledgers under `pause-030/`. |
 | [Transfer code checks](transfer-source.sha256) | Source files used at continuation | Checks the common controller, executor, model, course and runner code. Generated at the continuation before any resumed play. |
 
-Each parameter path uses zero-based arrays. Layer and unit labels start at one for readability. `delta = final − initial`. The multiplier is the sign and scale in the ranking equation. `directDeltaPerUnit` excludes the input value, so multiply it by the actual feature before interpreting a score change. It is blank for the goal-value and recurrent weights, which act indirectly. `Mean` and `MeanSquare` are the optimizer's running statistics. [Worked examples](../../../cla-craft-model.md#open-world-weight-changes)
+Each parameter path uses zero-based arrays. Layer and unit labels start at one for readability. `delta = final − initial`. The multiplier is the sign and scale in the ranking equation. `directDeltaPerUnit` excludes the input value, so multiply it by the actual feature before interpreting a score change. It is blank for the goal-value and recurrent weights, which act indirectly. `Mean` and `MeanSquare` are the optimizer's running statistics. [Worked examples](../../../docs/MODEL.md#open-world-weight-changes)
 
 The original episode logs, server logs and weights stay local under `.benchmark/` and `.learning/`. Their folders are excluded from Git. These commands check the local snapshot from the project root without starting Minecraft.
 

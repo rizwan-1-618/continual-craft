@@ -7,6 +7,9 @@ node_modules/
 *.log
 *.tmp
 *.tsbuildinfo
+__pycache__/
+*.py[cod]
+.venv/
 /coverage/
 
 # Private checkpoints, session recordings and benchmark worlds
