@@ -1,24 +1,41 @@
 # Continual Craft
 
-Continual Craft is a research project on **continual learning in Minecraft Survival**. We built **CLA-Craft**, an agent that uses a 1,704-parameter neural network and up to 64 stored experiences to choose its next action. When a familiar route closes or a crafting table moves halfway through an order, what helps the agent recover? We replay its decisions and rerun the same challenges to separate the effects of learned weights, episodic memory and hand-written rules.
+**CLA-Craft** is a Minecraft Survival agent built to study continual learning. If a wall blocks the path to a forest, can the agent find another way around and still remember where the wood is? We replay its decisions and repeat challenges in Minecraft Java to study how learned weights, memory and hand-written rules affect recovery.
 
-[Architecture](#how-the-agent-works) · [Training](#training-the-three-checkpoints) · [Route experiment](#experiment-1-can-the-agent-remember-a-reversed-route) · [Delivery experiment](#experiment-2-what-helped-the-agent-finish-an-order) · [Reproduce the analysis](#reproduce-the-analysis) · [All documentation](docs/README.md) · [Run the agent](docs/RUNNING.md) · [Building experiments](docs/studies/EXPERIMENTS.md) · [Generalist results](docs/studies/GENERALIST.md)
+The latest experiment on this branch pairs the **V3 search base with the V5.3 route filter**. The full model has **316,301 parameters**, including the original 1,704-parameter online learner. V5.3 adds a table of route probabilities to V5.1 without adding trainable parameters. V5.1 remains the baseline.
+
+[Latest Survival results](docs/LATEST_TESTS.md) · [Build and test V5.3](docs/studies/V53.md#how-to-build-and-test-it) · [Run the agent](docs/RUNNING.md) · [All documentation](docs/README.md)
 
 ## V5.3 route filter
 
-The [V5.3 study](docs/studies/V53.md) asks whether a small Bayesian belief per site can replace learned route scorers. It tracks which exit is productive separately from which exit can be walked. Across 200 simulated worlds it made 0.4 percentage points more productive choices than V5.1, with gains under stable or blocked conditions and small losses elsewhere. In Survival both collected 48 of 64 logs on the original course. On one run of a course with walled exits V5.3 collected 41 against 31. The same comparison found that online updates to the V5.2 sequence scorer had no useful effect. V5.1 remains the baseline. [Build and test guide](docs/studies/V53.md#how-to-build-and-test-it) · [Roadmap](docs/studies/V53.md#what-to-do-next)
+For each location and goal, the [Bayesian filter](agent/route_filter.py) tracks two probabilities for each compass direction. Can the agent walk that way? Will it find the resource? A wall lowers the first estimate. Walking through an open exit and finding nothing lowers the second. The agent can then reconsider a previously useful route when the obstruction clears.
 
-## V5.1 continual learning experiment
+In the [route study](docs/studies/V53.md), V5.3 chose a productive exit 1,163 more times than V5.1 in 288,000 attempts across 200 simulated worlds, a gain of 0.4 percentage points. Both collected 48 of 64 logs on the original Survival course. In one run with walled exits, V5.3 collected 41 logs and V5.1 collected 31.
+
+## Open-world tests · 24 December 2026
+
+- **Earned memory** is optional. With `--earned-memory`, the base learner gives hard-to-predict experiences priority in its 64 slots, discounts older matches, bounds outcome forecasts and clears stale failures after a similar success. The [memory settings](docs/MODEL.md#earned-memory-an-opt-in-alternative) apply to adaptive sessions.
+- **Returning to the chest** is a change to the [delivery rules](src/order-policy.ts). When the agent has enough goods to finish an order but is too far away to deposit them, it can walk back to the known chest.
+
+Across 16 matched 15-minute Survival runs, the updated controller finished **88 projects versus 77** for the previous controller. We tested each controller with V5.3 under both memory settings. The entire lead came from snowy seed `42896` (18–6). Across the other three seeds, the updated controller finished 70 projects and the previous one finished 71.
+
+In a separate test of fresh starts with earned memory, the agent made a delivery within 90 seconds in **26 of 47 worlds**. The [full report](docs/LATEST_TESTS.md#fresh-seeds) lists the seeds, spawn biomes, failures and replay checks.
+
+## Earlier experiments
+
+[Architecture](#how-the-agent-works) · [Training](#training-the-three-checkpoints) · [Route experiment](#experiment-1-can-the-agent-remember-a-reversed-route) · [Delivery experiment](#experiment-2-what-helped-the-agent-finish-an-order) · [Reproduce the analysis](#reproduce-the-analysis) · [Building experiments](docs/studies/EXPERIMENTS.md) · [Generalist results](docs/studies/GENERALIST.md)
+
+### V5.1 continual learning experiment
 
 The [V5.1 study](docs/studies/V51.md) expands the continual components from 1,704 to 68,140 parameters. The new model remembered changing directions more accurately than V5 on synthetic four-exit tasks. A simple rule still adapted faster to clean feedback. Both models completed 1,598/1,600 workshop orders. A [paired Survival comparison](docs/studies/V51-SURVIVAL.md) also tested the frozen models on pickaxes, ladders, gates and axes. A [delivery follow-up](docs/studies/V51-SURVIVAL.md#paired-delivery-results) found fewer pickup timeouts after changing how the agent throws items. Both versions of the V5.1 controller finished all four orders in that follow-up. [Reproduction guide](docs/RUNNING.md#v51-training-and-compatibility)
 
-## Python V5 experiment
+### Python V5 experiment
 
 We moved model scoring, memory and training into Python while TypeScript continues to observe Minecraft and execute skills. The **249,865-parameter V5** matched the smaller V3 on 1,598 of 1,600 simulated orders and on both Survival tasks. V4 also completed those orders, but struggled when just one direction led to a missing resource. V5 matched V3 on all 64 directional cases. The larger network improved validation loss without adding completed orders.
 
 The [V5 study](docs/studies/V5.md) includes the CPU and Apple GPU comparison, a controlled test of spatial recall, the online learning regression and a fix for delayed crafting feedback. See the [Python architecture](docs/MODEL.md#python-v5) and [run guide](docs/RUNNING.md#python-v5-experiments). V5 remains opt-in.
 
-## Generalist experiment
+### Generalist experiment
 
 Can a larger model handle paper, books, dyes, crops and masonry? A new **10,729-parameter** candidate completed 598 of 600 offline orders, up from 547 for the previous recipe model. Two fixtures ran short of leather. **The 1,704-parameter model matched the larger one after training on the same new local demonstrations.** In a separate inventory task, [Plancraft](https://github.com/gautierdag/plancraft) training improved the large head over local training alone. A simple planner remained competitive.
 
@@ -162,7 +179,7 @@ In a separate [open-world observation](docs/studies/OPEN_WORLD_SESSION.md), the 
 Use Node.js 22.18 or newer and npm. The offline tests require no Minecraft installation, saved checkpoints or API key.
 
 ```sh
-git clone https://github.com/rizwan-1-618/continual-craft.git
+git clone --branch experiments https://github.com/rizwan-1-618/continual-craft.git
 cd continual-craft
 npm ci --ignore-scripts
 npm run test:offline
