@@ -46,7 +46,10 @@ export function orderCandidates(c: DecisionContext, failures: ReadonlyMap<string
     if (stocked !== null && held && (enough || store?.failedRecently)) {
       // If delivery is impossible, stop instead of wandering or producing
       // surplus indefinitely. The executor verifies the actual chest count.
-      return store ? retry(store) : []
+      if (store) return retry(store)
+      // Out of storing range with the goods in hand. Walk back before giving up.
+      const back = find('return_to_chest')
+      return back && !back.failedRecently ? retry(back) : []
     }
   }
 
@@ -64,7 +67,7 @@ export function orderCandidates(c: DecisionContext, failures: ReadonlyMap<string
   }
   const needsStorage = project && !c.chestVisible && stocked === null
   const choices = c.candidates.filter(x => {
-    if (x.failedRecently || !allowed(x) || x.id === 'return_to_table') return false
+    if (x.failedRecently || !allowed(x) || x.id === 'return_to_table' || x.id === 'return_to_chest') return false
     if (remembered && x.id === 'craft_crafting_table' && item !== 'crafting_table') return false
     if (x.id.startsWith('craft_wooden_') && x.id !== 'craft_' + item) return false
     if (x.id === 'craft_chest' && item !== 'chest' && (!project || c.chestVisible || inventory.chest)) return false

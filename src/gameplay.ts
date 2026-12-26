@@ -21,6 +21,8 @@ export type FieldOptions = {
   confirmLateCraft?: boolean; protectHandoff?: boolean; preciseHandoff?: boolean; verifyGrid?: boolean; gridWaitMs?: number; confirmCells?: boolean
   // Stop re-offering a log column or dropped item for three minutes after the bot failed to get to it.
   rememberUnreachable?: boolean
+  // Offer a walk back to the supply chest when the bot holds the ordered item out of storing range.
+  returnToChest?: boolean
 }
 
 type Block = NonNullable<ReturnType<Bot['blockAt']>>
@@ -729,6 +731,24 @@ export function createGameplay(bot: Bot, options: FieldOptions & {
             () => deposit(name, chest, signal, stock ? 1 : Infinity, stock?.quantity)),
         })
       }
+    }
+
+    if (options.returnToChest && stock && localChest && counts[stock.item] && feet.distanceTo(localChest) >= 24) {
+      const destination = localChest
+      actions.push({
+        id: 'return_to_chest', description: `Carry ${stock.item} back to my supply chest at ${destination}`,
+        distance: feet.distanceTo(destination),
+        async run(signal) {
+          try {
+            await move(new GoalNear(destination.x, destination.y, destination.z, 3),
+              AbortSignal.any([signal, AbortSignal.timeout(30_000)]))
+          } catch {
+            signal.throwIfAborted()
+            throw new Error('Could not return to the supply chest')
+          }
+          return `Returned to the supply chest at ${destination}`
+        },
+      })
     }
 
     const berryPositions = bot.findBlocks({

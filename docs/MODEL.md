@@ -467,6 +467,19 @@ All three matches were exact in the compared features. Neither move delivered an
 
 The [per-slot ledger](../benchmark/results/2026-12-13/route-memory.csv) also shows a limitation. On route 704, trip 45, the blocked direction had one failure and two past successes at the same distance. They all counted, diluting its penalty to −0.106317. This time that was enough to reverse the decision. The distance measure itself has no way to date an experience or detect that a wall has moved. The [retrieval checks](PROTOCOL.md#checking-individual-memories) explain how to verify these calculations.
 
+### Earned memory, an opt-in alternative
+
+The [memory study](studies/V54.md) found three faults in the scheme above. Shared linear features let repeated failure push the failure forecast of untried actions above 1, so a known failure can outrank every untested option. Reservoir admission starves once the update count is large. A stale success and a fresh failure at the same distance count equally. Four settings in [`src/online-learner.ts`](../src/online-learner.ts), mirrored in [`agent/legacy.py`](../agent/legacy.py), address them. `completeMemory` turns on all four, and an open-world session selects them with `--earned-memory`.
+
+| Setting | Change |
+| --- | --- |
+| `boundedOutcomes` | The failure, acquisition and deposit forecasts are clipped to 0–1 before they enter the decision score. Training targets and errors are unchanged. |
+| `earnedMemory` | A self-observed moment enters a full memory when its prediction error exceeds the least unexplained stored slot, which it replaces. A slot's unexplained amount is the current root-mean-square error of the four heads on it, plus any unmet preference margin. New slots go first, so position records age. |
+| `recencyRecall` | The recall result is multiplied by 0.97 raised to the position of its newest match. A belief that has not been refreshed for 64 stored moments keeps about 14% of its weight. |
+| `supersede` | A success removes stored failures within squared distance 0.1. It mirrors the existing rule where a failure removes nearby successes. |
+
+With all four off the learner is bit-for-bit the one described above, and [a test](../tests/memory.test.ts) checks that. The TypeScript and Python learners agree on every choice of the [parity check](../training/v5-parity.ts) with these settings on.
+
 ### Rehearsing an example during training
 
 Replay serves a different purpose. The learner draws three past entries uniformly **with replacement**, without looking for a nearest neighbor. It fits the four outcome heads to each stored vector and target. If a preference is present, it also rehearses the ranking constraint. Replay does not recompute an old target, update the goal-value estimator, backpropagate through old recurrent states or advance the current sequence.

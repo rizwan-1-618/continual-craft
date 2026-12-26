@@ -319,3 +319,19 @@ test('a grouped barrel recipe preserves the empty center and collects only a mat
     assert.equal(slots[13]?.type, output === 3 ? 3 : undefined)
   }
 })
+
+test('goods held out of storing range are carried back to the chest before the project gives up', () => {
+  const model = createOnlineLearner(newOnlineCheckpoint(), { learn: false, rules: 'full' })
+  const c = menu('explore_north', 'gather_log_1')
+  c.before.inventory = { barrel: 2 }
+  assert.equal(model.choose(c), undefined)
+  c.candidates.push(...menu('return_to_chest').candidates)
+  assert.equal(model.choose(c), 'return_to_chest')
+  c.candidates.at(-1)!.failedRecently = true
+  assert.equal(model.choose(c), undefined)
+  c.candidates.at(-1)!.failedRecently = false
+  c.candidates.push(...menu('store_barrel').candidates)
+  assert.equal(model.choose(c), 'store_barrel')
+  c.before.inventory = {}
+  assert.notEqual(model.choose(c), 'return_to_chest')
+})
